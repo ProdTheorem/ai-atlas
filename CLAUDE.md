@@ -18,10 +18,10 @@ Full detail: `docs/REQUIREMENTS.md` (requirements + AC), `docs/DESIGN.md` (archi
 - [x] Owner answers the open questions in `docs/CRITIC_REVIEW.md`
 
 **M1 Skeleton + content model**
-- [ ] Vite + React + TS app builds, and `npm test` runs in CI
-- [ ] zod schema for `concept.yaml`, and an invalid file fails with the field name (AC-6)
-- [ ] Registry auto-discovers concept folders, and a placeholder concept renders at `/c/<id>`
-- [ ] `npm run new-concept <id>` scaffolds a valid folder (AC-3 test)
+- [x] Vite + React + TS app builds, and `npm test` runs in CI
+- [x] zod schema for `concept.yaml`, and an invalid file fails with the field name (AC-6)
+- [x] Registry auto-discovers concept folders, and a placeholder concept renders at `/c/<id>`
+- [x] `npm run new-concept <id>` scaffolds a valid folder (AC-3 test)
 
 **M2 Scene engine + playground**
 - [ ] Timeline type plus `defineScene`, with pure `simulate(seed, knobs)`

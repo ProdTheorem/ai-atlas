@@ -1,0 +1,8 @@
+id: swarm-vs-single
+title: Swarm vs single agent
+takeaway: Many agents finish faster only when the work splits cleanly.
+category: orchestration
+level: core
+links: []
+sources: []
+lastReviewed: 2026-12-15
