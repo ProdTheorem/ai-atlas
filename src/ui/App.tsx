@@ -1,8 +1,11 @@
 import { Link, Route, Routes, useParams } from "react-router-dom";
 import type { Concept } from "../core/registry.ts";
+import type { Scene } from "../core/scene.ts";
 import { ConceptPage } from "./ConceptPage.tsx";
+import { Playground } from "./Playground.tsx";
 
 type Props = { concepts: Map<string, Concept> };
+type AppProps = Props & { scenes: Map<string, Scene> };
 
 function Home({ concepts }: Props) {
   return (
@@ -15,6 +18,7 @@ function Home({ concepts }: Props) {
           </li>
         ))}
       </ul>
+      <p><Link to="/playground">Scene playground</Link></p>
     </main>
   );
 }
@@ -25,11 +29,12 @@ function ConceptRoute({ concepts }: Props) {
   return <main><Link to="/">← AI Atlas</Link><ConceptPage concept={concept} /></main>;
 }
 
-export function App({ concepts }: Props) {
+export function App({ concepts, scenes }: AppProps) {
   return (
     <Routes>
       <Route path="/" element={<Home concepts={concepts} />} />
       <Route path="/c/:id" element={<ConceptRoute concepts={concepts} />} />
+      <Route path="/playground" element={<Playground scenes={scenes} />} />
       <Route path="*" element={<main><h1>Not found</h1><Link to="/">Home</Link></main>} />
     </Routes>
   );

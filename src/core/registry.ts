@@ -5,7 +5,7 @@ import { ConceptError, parseConcept, type ConceptMeta } from "./schema.ts";
 export type Concept = ConceptMeta & { lesson: string };
 export type RawFiles = Record<string, string>;
 
-const folderOf = (path: string) => path.match(/concepts\/([^/]+)\/[^/]+$/)?.[1];
+export const folderOf = (path: string) => path.match(/concepts\/([^/]+)\/[^/]+$/)?.[1];
 
 /**
  * yamlFiles and lessonFiles map paths like ".../concepts/<id>/concept.yaml" to file text.
