@@ -31,9 +31,9 @@ Full detail: `docs/REQUIREMENTS.md` (requirements + AC), `docs/DESIGN.md` (archi
 - [x] Determinism test passes (AC-5), and reduced motion defaults to step mode
 
 **M3 Lesson: Swarm vs single agent** (placeholder visuals)
-- [ ] Comparison lanes plus results strip, with knobs for agents and coupling
-- [ ] Failure case visible (high coupling makes the swarm slower or costlier)
-- [ ] Meets the concept DoD (REQUIREMENTS §7)
+- [x] Comparison lanes plus results strip, with knobs for agents and coupling
+- [x] Failure case visible (high coupling makes the swarm slower or costlier)
+- [x] Meets the concept DoD (REQUIREMENTS §7)
 
 **M4 Lessons: Serial vs parallel, Acceptance criteria as a gate** (placeholder visuals)
 - [ ] Both meet the DoD, and the Gate primitive is reused

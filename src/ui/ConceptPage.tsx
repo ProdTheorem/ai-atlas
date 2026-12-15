@@ -1,4 +1,7 @@
+import { Link } from "react-router-dom";
 import type { Concept } from "../core/registry.ts";
+import type { Scene } from "../core/scene.ts";
+import { Comparison } from "./Comparison.tsx";
 
 /** Minimal lesson rendering: "#" headings and blank-line paragraphs. Real styling waits for M5. */
 function Lesson({ text }: { text: string }) {
@@ -14,7 +17,7 @@ function Lesson({ text }: { text: string }) {
   );
 }
 
-export function ConceptPage({ concept }: { concept: Concept }) {
+export function ConceptPage({ concept, scene, known }: { concept: Concept; scene?: Scene; known?: ReadonlySet<string> }) {
   return (
     <article>
       <h1>{concept.title}</h1>
@@ -26,7 +29,24 @@ export function ConceptPage({ concept }: { concept: Concept }) {
           {concept.category} · {concept.level} · reviewed {concept.lastReviewed}
         </small>
       </p>
+      {scene && <Comparison scene={scene} />}
       <Lesson text={concept.lesson} />
+      <h2>Sources</h2>
+      <ul>
+        {concept.sources.map((s) => (
+          <li key={s.url}><a href={s.url}>{s.author}</a> ({s.date}){s.note ? `: ${s.note}` : ""}</li>
+        ))}
+      </ul>
+      {concept.links.length > 0 && (
+        <>
+          <h2>Related concepts</h2>
+          <ul>
+            {concept.links.map((l) => (
+              <li key={l.to}>{known?.has(l.to) ? <Link to={`/c/${l.to}`}>{l.to}</Link> : `${l.to} (coming soon)`}: {l.rel}</li>
+            ))}
+          </ul>
+        </>
+      )}
     </article>
   );
 }

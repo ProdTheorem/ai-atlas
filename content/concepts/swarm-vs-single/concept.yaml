@@ -3,6 +3,16 @@ title: Swarm vs single agent
 takeaway: Many agents finish faster only when the work splits cleanly.
 category: orchestration
 level: core
-links: []
-sources: []
-lastReviewed: 2026-12-15
+links:
+  - to: serial-vs-parallel
+    rel: builds on
+sources:
+  - url: https://www.anthropic.com/engineering/multi-agent-research-system
+    author: Anthropic Engineering
+    date: 2025-06-13
+    note: Multi-agent research system; reports large gains on parallel research but much higher token use.
+  - url: https://cognition.ai/blog/dont-build-multi-agents
+    author: Walden Yan (Cognition)
+    date: 2025-06-12
+    note: Argues that sharing context between agents is hard and parallel agents make conflicting decisions.
+lastReviewed: 2026-12-16
