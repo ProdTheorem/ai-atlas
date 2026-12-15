@@ -123,7 +123,7 @@ ai-atlas/
 | Specification | ★ acceptance-criteria, plan-before-code, small-milestones |
 | Context | context-window, memory, retrieval (RAG), context-rot |
 | Tooling | tools/function-calling, skills, MCP, hooks |
-| Evaluation | evals, tests-as-feedback, critic/reviewer agents, LLM-as-judge |
+| Evaluation | evals, tests-as-feedback, quality-gates, critic/reviewer agents, LLM-as-judge |
 | Safety & cost | human-in-the-loop, permissions, token cost, prompt injection |
 
 ## 7. Risks
