@@ -88,7 +88,7 @@ type Event = { t: number; kind: "spawn" | "assign" | "work" | "wait" | "message"
 
 - **Graph view:** a force-directed layout (d3-force) on a calm dark canvas, coloured by category. Hovering a node dims everything except its neighbours, and learning paths draw as a glowing route.
 
-## 4. Tech stack (proposed)
+## 4. Tech stack (decided 2026-12-15)
 
 | Need | Choice | Why |
 |---|---|---|

@@ -15,7 +15,7 @@ Full detail: `docs/REQUIREMENTS.md` (requirements + AC), `docs/DESIGN.md` (archi
 ## Milestones
 **M0 Spec** (this)
 - [x] Requirements, acceptance criteria, design and critic review written
-- [ ] Owner answers the open questions in `docs/CRITIC_REVIEW.md`
+- [x] Owner answers the open questions in `docs/CRITIC_REVIEW.md`
 
 **M1 Skeleton + content model**
 - [ ] Vite + React + TS app builds, and `npm test` runs in CI
@@ -58,4 +58,4 @@ Research or scraping pipeline (a separate tool later, drafts only) · live LLM c
 - 2026-12-15: Visuals are swappable behind a `Renderer` interface. Build the playground with placeholder shapes first and do the cute style pass after the lessons work (owner).
 - 2026-12-15: The project name is "AI Atlas" (owner).
 - 2026-12-15: The primary user is the practising engineer, with the curious builder secondary (owner).
-- 2026-12-15: Static site, content as files in git, SVG scenes, simulation separate from rendering (proposed, needs owner OK).
+- 2026-12-15: Stack is Vite + React + TypeScript, a static site with content as files in git, SVG scenes and simulation separate from rendering (owner).

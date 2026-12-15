@@ -30,4 +30,4 @@ Five lenses from software engineering and teaching, at most 3 points each. Each 
 ## Open questions for the owner
 1. ~~Primary user~~: decided, practising engineer.
 2. ~~Project name~~: decided, "AI Atlas".
-3. Stack: React + SVG as proposed, or something else (Svelte, plain TS)?
+3. ~~Stack~~: decided, Vite + React + TypeScript with SVG behind a swappable `Renderer`.
