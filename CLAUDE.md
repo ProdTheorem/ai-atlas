@@ -24,11 +24,11 @@ Full detail: `docs/REQUIREMENTS.md` (requirements + AC), `docs/DESIGN.md` (archi
 - [x] `npm run new-concept <id>` scaffolds a valid folder (AC-3 test)
 
 **M2 Scene engine + playground**
-- [ ] Timeline type plus `defineScene`, with pure `simulate(seed, knobs)`
-- [ ] `Renderer` interface: the UI draws Timelines only through it, never through lesson code
-- [ ] Placeholder renderer (plain circles, boxes, labels; no styling work)
-- [ ] `/playground` page: pick any scene, set seed and knobs, play/pause/step/speed, live caption, raw event log
-- [ ] Determinism test passes (AC-5), and reduced motion defaults to step mode
+- [x] Timeline type plus `defineScene`, with pure `simulate(seed, knobs)`
+- [x] `Renderer` interface: the UI draws Timelines only through it, never through lesson code
+- [x] Placeholder renderer (plain circles, boxes, labels; no styling work)
+- [x] `/playground` page: pick any scene, set seed and knobs, play/pause/step/speed, live caption, raw event log
+- [x] Determinism test passes (AC-5), and reduced motion defaults to step mode
 
 **M3 Lesson: Swarm vs single agent** (placeholder visuals)
 - [ ] Comparison lanes plus results strip, with knobs for agents and coupling

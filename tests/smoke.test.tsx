@@ -1,17 +1,31 @@
 // @vitest-environment jsdom
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { expect, it } from "vitest";
-import { concepts } from "../src/core/content.ts";
+import { concepts, scenes } from "../src/core/content.ts";
 import { App } from "../src/ui/App.tsx";
 
 it("renders the placeholder concept at /c/<id>", () => {
   render(
     <MemoryRouter initialEntries={["/c/swarm-vs-single"]}>
-      <App concepts={concepts} />
+      <App concepts={concepts} scenes={scenes} />
     </MemoryRouter>,
   );
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Swarm vs single agent");
   expect(document.body.textContent).toContain("Many agents finish faster only when the work splits cleanly.");
   expect(screen.getByText(/Placeholder lesson/)).toBeTruthy();
+});
+
+it("playground plays a scene in step mode when reduced motion is on", async () => {
+  window.matchMedia = ((q: string) => ({ matches: q.includes("reduce"), media: q })) as typeof window.matchMedia;
+  render(
+    <MemoryRouter initialEntries={["/playground"]}>
+      <App concepts={concepts} scenes={scenes} />
+    </MemoryRouter>,
+  );
+  expect(screen.getByRole("button", { name: "Play" })).toBeTruthy(); // paused, not autoplaying
+  expect(screen.getByTestId("caption").textContent).toMatch(/Ready/);
+  fireEvent.click(screen.getByRole("button", { name: "Step forward" }));
+  expect(screen.getByTestId("caption").textContent).toBe("agent-1 joins");
+  expect(screen.getByTestId("event-log").children.length).toBeGreaterThan(1);
 });
