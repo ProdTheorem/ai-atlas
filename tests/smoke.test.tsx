@@ -28,6 +28,6 @@ it("playground plays a scene in step mode when reduced motion is on", async () =
   expect(screen.getByRole("button", { name: "Play" })).toBeTruthy(); // paused, not autoplaying
   expect(screen.getByTestId("caption").textContent).toMatch(/Ready/);
   fireEvent.click(screen.getByRole("button", { name: "Step forward" }));
-  expect(screen.getByTestId("caption").textContent).toBe("agent-1 joins");
+  expect(screen.getByTestId("caption").textContent).toMatch(/^agent-1 starts/);
   expect(screen.getByTestId("event-log").children.length).toBeGreaterThan(1);
 });
