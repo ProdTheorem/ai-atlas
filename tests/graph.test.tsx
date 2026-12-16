@@ -1,0 +1,37 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { afterEach, expect, it } from "vitest";
+import { concepts, paths, scenes } from "../src/core/content.ts";
+import { buildGraph, neighbours, unknownPathIds } from "../src/core/graph.ts";
+import { App } from "../src/ui/App.tsx";
+
+afterEach(cleanup);
+const home = () => render(<MemoryRouter><App concepts={concepts} scenes={scenes} /></MemoryRouter>);
+
+it("graph has every concept, edges from links, is deterministic, and the path ids exist", () => {
+  const g = buildGraph(concepts);
+  expect(g.nodes.map((n) => n.id).sort()).toEqual([...concepts.keys()].sort());
+  expect(g.edges.length).toBeGreaterThan(0);
+  expect(neighbours(g, "serial-vs-parallel").has("swarm-vs-single")).toBe(true);
+  expect(buildGraph(concepts)).toEqual(g);
+  for (const n of g.nodes) expect(Number.isFinite(n.x) && Number.isFinite(n.y)).toBe(true);
+  for (const p of paths) expect(unknownPathIds(p, concepts)).toEqual([]);
+});
+
+it("AC-4: home shows all concepts, clicking a node opens its page", () => {
+  home();
+  for (const id of concepts.keys()) expect(screen.getByTestId(`node-${id}`)).toBeTruthy();
+  expect(screen.getAllByTestId("edge").length).toBeGreaterThan(0);
+  fireEvent.click(screen.getByTestId("node-serial-vs-parallel"));
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Serial vs parallel");
+});
+
+it("filters dim non-matching nodes, and the list view is a fallback", () => {
+  home();
+  fireEvent.click(screen.getByRole("button", { name: "evaluation" }));
+  expect(screen.getByTestId("node-swarm-vs-single").getAttribute("opacity")).toBe("0.15");
+  expect(screen.getByTestId("node-acceptance-criteria").getAttribute("opacity")).toBe("1");
+  fireEvent.click(screen.getByRole("button", { name: "List view" }));
+  expect(screen.getByTestId("concept-list").children.length).toBe(1);
+});

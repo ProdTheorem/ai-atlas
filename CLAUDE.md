@@ -44,8 +44,8 @@ Full detail: `docs/REQUIREMENTS.md` (requirements + AC), `docs/DESIGN.md` (archi
 - [x] Switching renderer needs zero edits in `content/` (AC-9 test), and the playground can toggle renderers
 
 **M6 Concept graph + home**
-- [ ] Force graph from `links[]`, with hover highlighting, click to open and filters (AC-4)
-- [ ] One learning path highlighted, plus a list-view fallback
+- [x] Force graph from `links[]`, with hover highlighting, click to open and filters (AC-4)
+- [x] One learning path highlighted, plus a list-view fallback
 
 **M7 Polish + deploy**
 - [ ] Keyboard and accessibility pass (AC-7), plus the "review due" flag
