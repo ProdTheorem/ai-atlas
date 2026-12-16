@@ -21,7 +21,17 @@ export type Knobs = Record<string, number>;
 /** One lane of a scene, such as "with" or "without" the technique. Gets a fresh Rng from the same seed. */
 export type LaneFn = (rng: Rng, knobs: Knobs) => SimEvent[];
 
+/** Optional wording for the comparison UI. Lane order: the first lane is "without", the second "with". */
+export type Presentation = Readonly<{
+  laneLabels: Readonly<Record<string, string>>;
+  /** One button per failure case: sets a knob to a value. */
+  failures: readonly { label: string; knob: string; value: number }[];
+  metrics?: readonly (keyof Metrics)[];
+  verdict: (tl: Readonly<Record<string, Timeline>>) => string;
+}>;
+
 export type Scene = Readonly<{
+  presentation?: Presentation;
   knobs: Readonly<Record<string, KnobSpec>>;
   lanes: Readonly<Record<string, LaneFn>>;
   /** Shown as the "toy model" assumptions (FR-4.2). */

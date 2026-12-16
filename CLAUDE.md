@@ -36,7 +36,7 @@ Full detail: `docs/REQUIREMENTS.md` (requirements + AC), `docs/DESIGN.md` (archi
 - [x] Meets the concept DoD (REQUIREMENTS §7)
 
 **M4 Lessons: Serial vs parallel, Acceptance criteria as a gate** (placeholder visuals)
-- [ ] Both meet the DoD, and the Gate primitive is reused
+- [x] Both meet the DoD, and the Gate primitive is reused
 - [ ] Learning check run with at least 2 people (AC-8)
 
 **M5 Visual style pass**

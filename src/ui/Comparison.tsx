@@ -6,7 +6,6 @@ import { renderers } from "./renderers/index.ts";
 
 const TICK_MS = 600;
 const VIEWPORT = { width: 480, height: 200 };
-const LANE_LABEL: Record<string, string> = { single: "Single agent (without)", swarm: "Swarm (with)" };
 
 const prefersReducedMotion = () =>
   typeof window !== "undefined" && typeof window.matchMedia === "function" &&
@@ -34,7 +33,9 @@ export function Comparison({ scene }: { scene: Scene }) {
 
   const set = (name: string, v: number) => setKnobs({ ...k, [name]: v });
   const go = (t: number) => { setPlaying(false); setTick(Math.max(-1, Math.min(end, t))); };
-  const [a, b] = [timelines.single, timelines.swarm];
+  const pres = scene.presentation;
+  const [a, b] = lanes.map(([, tl]) => tl);
+  const short = (n: string) => (pres?.laneLabels[n] ?? n).replace(/ \(.*\)$/, "");
   const sign = (n: number) => (n > 0 ? `+${n}` : `${n}`);
 
   return (
@@ -50,9 +51,9 @@ export function Comparison({ scene }: { scene: Scene }) {
           </label>
         ))}
         <label>Seed <input type="number" value={seed} onChange={(e) => setSeed(Number(e.target.value) || 0)} /></label>{" "}
-        <button onClick={() => setKnobs({ ...k, coupling: scene.knobs.coupling?.max ?? k.coupling })}>
-          Show the failure case
-        </button>
+        {pres?.failures.map((f) => (
+          <button key={f.label} onClick={() => setKnobs({ ...k, [f.knob]: f.value })}>{f.label}</button>
+        ))}
       </fieldset>
 
       <div role="group" aria-label="Playback">
@@ -72,7 +73,7 @@ export function Comparison({ scene }: { scene: Scene }) {
           const now = tl.events.filter((e) => e.t === tick);
           return (
             <div key={name} data-testid={`lane-${name}`} style={{ flex: "1 1 440px" }}>
-              <h3>{LANE_LABEL[name] ?? name}</h3>
+              <h3>{pres?.laneLabels[name] ?? name}</h3>
               {renderer.draw(state, VIEWPORT)}
               <p>Cost so far: {state.metrics.cost}</p>
               <ul aria-live="polite" data-testid={`caption-${name}`}>
@@ -87,17 +88,13 @@ export function Comparison({ scene }: { scene: Scene }) {
         <h3>Results</h3>
         {finished && a && b ? (
           <table>
-            <thead><tr><th></th><th>Single</th><th>Swarm</th><th>Swarm vs single</th></tr></thead>
+            <thead><tr><th></th><th>{short(lanes[0][0])}</th><th>{short(lanes[1][0])}</th><th>Difference</th></tr></thead>
             <tbody>
-              {(["ticks", "cost", "rework"] as const).map((m) => (
+              {(pres?.metrics ?? ["ticks", "cost", "rework"]).map((m) => (
                 <tr key={m}><th>{m}</th><td>{a.metrics[m]}</td><td>{b.metrics[m]}</td><td>{sign(b.metrics[m] - a.metrics[m])}</td></tr>
               ))}
               <tr><td colSpan={4}>
-                {b.metrics.ticks < a.metrics.ticks && b.metrics.cost <= a.metrics.cost
-                  ? "The swarm is faster and not costlier here."
-                  : b.metrics.ticks < a.metrics.ticks
-                    ? "The swarm is faster but costs more: you pay for speed."
-                    : "The swarm does not pay off here: it is no faster and costs more. Coupling eats the gain."}
+                {pres?.verdict(timelines) ?? ""}
               </td></tr>
             </tbody>
           </table>
