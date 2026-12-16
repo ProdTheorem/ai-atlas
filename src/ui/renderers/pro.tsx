@@ -3,7 +3,7 @@ import type { ActorState } from "../../core/state.ts";
 import type { Renderer } from "./renderer.ts";
 
 export const theme = {
-  bg: "#150f26", panel: "#1d1533", line: "#4a3a85", violet: "#8b6fe0", violetSoft: "#c4b5fd",
+  bg: "#150f26", panel: "#1d1533", line: "#6b5ba8", violet: "#8b6fe0", violetSoft: "#c4b5fd",
   text: "#e4dff7", muted: "#9a90b5", ok: "#4ade80", okBg: "#14231c", okLine: "#2a7a4b",
   bad: "#f87171", badBg: "#2a1417", badLine: "#c0453f", warn: "#fbbf24",
 };
@@ -95,8 +95,8 @@ export const proRenderer: Renderer = {
           return (
             <g key={a.id} transform={`translate(${p.x},${p.y})`} textAnchor="middle" fontSize="11" fontFamily="system-ui, sans-serif">
               {a.kind === "agent" ? <Agent a={a} /> : a.kind === "gate" ? <Gate a={a} /> : <Card a={a} w={cardW} />}
-              <text y={a.kind === "agent" ? 40 : 38} fill={theme.text} fontSize={rest.length > 6 ? 9 : 11}>{a.id.replace(/^(step|output|subtask)-/, "$1 ").replace(/^(\w+) (\d+)$/, (_m, w, n) => (rest.length > 6 ? `${w[0]}${n}` : `${w} ${n}`))}</text>
-              <text y={a.kind === "agent" ? 53 : 51} fill={toneOf(a.status).ink} fontSize="10">{a.status}</text>
+              <text y={a.kind === "agent" ? 40 : 38} fill={theme.text} fontSize={rest.length > 6 ? 10 : 11}>{a.id.replace(/^(step|output|subtask)-/, "$1 ").replace(/^(\w+) (\d+)$/, (_m, w, n) => (rest.length > 6 ? `${w[0]}${n}` : `${w} ${n}`))}</text>
+              <text y={a.kind === "agent" ? 53 : 51} fill={toneOf(a.status).ink} fontSize="11">{a.status}</text>
             </g>
           );
         })}

@@ -7,6 +7,9 @@ import { renderers } from "./renderers/index.ts";
 
 const TICK_MS = 600;
 const VIEWPORT = { width: 480, height: 200 };
+const METRIC_LABEL: Record<string, string> = {
+  ticks: "Time (ticks)", cost: "Cost (units)", rework: "Rework loops", defectsCaught: "Defects caught by the gate",
+};
 
 export function Comparison({ scene }: { scene: Scene }) {
   const [seed, setSeed] = useState(1);
@@ -49,23 +52,34 @@ export function Comparison({ scene }: { scene: Scene }) {
               onChange={(e) => set(name, Number(e.target.value))} /> {k[name]}
           </label>
         ))}
-        <label>Style <select value={rendererId} onChange={(e) => setRendererId(e.target.value)}>
-          {renderers.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
-        </select></label>{" "}
-        <label>Seed <input type="number" value={seed} onChange={(e) => setSeed(Number(e.target.value) || 0)} /></label>{" "}
-        {pres?.failures.map((f) => (
-          <button key={f.label} onClick={() => setKnobs({ ...k, [f.knob]: f.value })}>{f.label}</button>
-        ))}
+        <details>
+          <summary>Advanced: seed and style</summary>
+          <label>Style <select value={rendererId} onChange={(e) => setRendererId(e.target.value)}>
+            {renderers.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+          </select></label>{" "}
+          <label>Seed <input type="number" value={seed} onChange={(e) => setSeed(Number(e.target.value) || 0)} /></label>
+        </details>
+        {pres && (
+          <div role="group" aria-label="Failure cases" className="row">
+            <span>Try a failure case:</span>
+            {pres.failures.map((f) => (
+              <button key={f.label} aria-pressed={k[f.knob] === f.value} onClick={() => setKnobs({ ...k, [f.knob]: f.value })}>{f.label}</button>
+            ))}
+          </div>
+        )}
       </fieldset>
 
+      <p className="hint">Press <strong>Start</strong>, watch both lanes, then try a failure case. Changing a setting returns to a paused start.</p>
       <div role="group" aria-label="Playback">
         <button onClick={() => go(-1)}>Restart</button>
         <button onClick={() => go(tick - 1)} disabled={tick < 0}>Step back</button>
-        <button onClick={() => (prefersReducedMotion() ? go(finished ? -1 : tick + 1) : finished ? (setTick(-1), setPlaying(true)) : setPlaying(!playing))}>
+        <button className="primary" onClick={() => (prefersReducedMotion() ? go(finished ? -1 : tick + 1) : finished ? (setTick(-1), setPlaying(true)) : setPlaying(!playing))}>
           {playing ? "Pause" : tick < 0 ? "Start" : finished ? "Replay" : "Play"}
         </button>
         <button onClick={() => go(tick + 1)} disabled={finished}>Step forward</button>{" "}
         <span>tick {Math.max(tick, 0)}/{end}</span>
+        <progress max={end} value={Math.max(tick, 0)} aria-label="Playback progress" />
+        <strong data-testid="status">{finished ? "Finished" : playing ? "Playing" : tick < 0 ? "Not started" : "Paused"}</strong>
       </div>
 
       <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
@@ -80,7 +94,7 @@ export function Comparison({ scene }: { scene: Scene }) {
               <h3>{pres?.laneLabels[name] ?? name}</h3>
               {renderer.draw(idle, VIEWPORT)}
               <p>Cost so far: {state.metrics.cost}</p>
-              <ul aria-live="polite" data-testid={`caption-${name}`}>
+              <ul aria-live={playing ? "off" : "polite"} data-testid={`caption-${name}`}>
                 {(now.length ? now : [{ caption: state.caption }]).map((e, i) => <li key={i}>{e.caption}</li>)}
               </ul>
             </div>
@@ -89,23 +103,23 @@ export function Comparison({ scene }: { scene: Scene }) {
       </div>
 
       <div data-testid="results" aria-live="polite">
-        <h3>Results</h3>
+        <h3>Results <small>(this toy model, single run, seed {seed})</small></h3>
         {finished && a && b ? (
-          <table>
-            <thead><tr><th></th><th>{short(lanes[0][0])}</th><th>{short(lanes[1][0])}</th><th>Difference</th></tr></thead>
-            <tbody>
-              {(pres?.metrics ?? ["ticks", "cost", "rework"]).map((m) => (
-                <tr key={m}><th>{m}</th><td>{a.metrics[m]}</td><td>{b.metrics[m]}</td><td>{sign(b.metrics[m] - a.metrics[m])}</td></tr>
-              ))}
-              <tr><td colSpan={4}>
-                {pres?.verdict(timelines) ?? ""}
-              </td></tr>
-            </tbody>
-          </table>
+          <>
+            <p className="verdict"><strong>{pres?.verdict(timelines) ?? ""}</strong></p>
+            <table>
+              <thead><tr><th></th><th>{short(lanes[0][0])}</th><th>{short(lanes[1][0])}</th><th>Difference</th></tr></thead>
+              <tbody>
+                {(pres?.metrics ?? ["ticks", "cost", "rework"]).map((m) => (
+                  <tr key={m}><th>{METRIC_LABEL[m] ?? m}</th><td>{a.metrics[m]}</td><td>{b.metrics[m]}</td><td>{sign(b.metrics[m] - a.metrics[m])}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </>
         ) : <p>Results appear when playback ends.</p>}
       </div>
 
-      <details open>
+      <details>
         <summary>Toy model assumptions</summary>
         <ul>{scene.assumptions.map((s) => <li key={s}>{s}</li>)}</ul>
       </details>

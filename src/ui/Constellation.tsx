@@ -26,6 +26,7 @@ export function Constellation({ concepts, path }: { concepts: Map<string, Concep
   const [hover, setHover] = useState<string | null>(null);
   const graph = useMemo(() => buildGraph(concepts, W, H), [concepts]);
   const visible = (c: { category: string; level: string }) => (!cats.size || cats.has(c.category)) && (!levels.size || levels.has(c.level));
+  const shown = graph.nodes.filter(visible).length;
   const near = hover ? neighbours(graph, hover) : null;
   const pathEdges = new Set((path?.ids ?? []).slice(1).map((id, i) => [path!.ids[i], id].sort().join("|")));
   const pos = new Map(graph.nodes.map((n) => [n.id, n]));
@@ -45,8 +46,10 @@ export function Constellation({ concepts, path }: { concepts: Map<string, Concep
         {LEVELS.map((l) => (
           <button key={l} aria-pressed={levels.has(l)} onClick={() => toggle(levels, l, setLevels)}>{l}</button>
         ))}
-        <button onClick={() => setView(view === "graph" ? "list" : "graph")}>{view === "graph" ? "List view" : "Graph view"}</button>
+        {(cats.size > 0 || levels.size > 0) && <button onClick={() => { setCats(new Set()); setLevels(new Set()); }}>Clear filters</button>}
+        <button className="view-toggle" onClick={() => setView(view === "graph" ? "list" : "graph")}>{view === "graph" ? "List view" : "Graph view"}</button>
       </div>
+      <p role="status" className="hint">{shown} of {graph.nodes.length} concepts shown{shown === 0 ? ": none match these filters, so clear a filter." : ""}</p>
       {view === "graph" ? (
         <svg width="100%" viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Concepts as stars; links as lines" data-testid="graph">
           <rect width={W} height={H} rx="12" fill={theme.bg} stroke={theme.line} strokeWidth="0.5" />
@@ -66,8 +69,8 @@ export function Constellation({ concepts, path }: { concepts: Map<string, Concep
             const c = concepts.get(n.id)!;
             const r = RADIUS[n.level], on = visible(n);
             return (
-              <g key={n.id} role="link" tabIndex={0} aria-label={`${n.title}: ${c.takeaway}`} data-testid={`node-${n.id}`}
-                style={{ cursor: "pointer" }} opacity={!on ? 0.15 : dim(n.id) ? 0.35 : 1}
+              <g key={n.id} role="link" tabIndex={on ? 0 : -1} aria-label={`${n.title}: ${c.takeaway}`} data-testid={`node-${n.id}`}
+                style={{ cursor: "pointer" }} opacity={!on ? 0.3 : dim(n.id) ? 0.4 : 1} aria-hidden={!on || undefined}
                 onClick={() => nav(`/c/${n.id}`)} onKeyDown={(e) => e.key === "Enter" && nav(`/c/${n.id}`)}
                 onMouseEnter={() => setHover(n.id)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(n.id)} onBlur={() => setHover(null)}>
                 <circle cx={n.x} cy={n.y} r={r + 5} fill="transparent" />

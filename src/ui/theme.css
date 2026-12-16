@@ -49,3 +49,21 @@ details { background: var(--surface); border: 1px solid var(--line); border-radi
 summary { cursor: pointer; color: var(--muted); }
 article > p:first-of-type { font-size: 17px; }
 article h1 + p { color: var(--text); }
+
+/* UX pass 1: visible pressed, active, primary and focus states (critic feedback). */
+:root { --line-2: #7a69bd; }
+button { transition: background 0.12s, border-color 0.12s, transform 0.06s; }
+button:active:not(:disabled) { transform: translateY(1px); background: var(--line); }
+button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent-soft); color: #0f0a1f; font-weight: 600; }
+button[aria-pressed="true"]::before { content: "✓ "; }
+button[aria-pressed="true"]:hover:not(:disabled) { background: var(--accent-soft); }
+button.primary { background: var(--accent); border-color: var(--accent-soft); color: #0f0a1f; font-weight: 600; padding: 5px 18px; }
+button.primary:hover:not(:disabled) { background: var(--accent-soft); }
+.view-toggle { margin-left: auto; }
+.hint { color: var(--muted); font-size: 13px; margin: 8px 0; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; color: var(--muted); font-size: 13px; }
+progress { width: 140px; height: 8px; accent-color: var(--accent); }
+.verdict { font-size: 16px; color: var(--accent-soft); margin: 4px 0 10px; }
+g[role="link"]:hover circle:nth-child(2) { stroke-width: 3; }
+g[role="link"]:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 2px; border-radius: 50%; }
+svg *  { transition: fill 0.3s, stroke 0.3s; }
