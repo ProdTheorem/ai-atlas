@@ -1,0 +1,20 @@
+id: eval-gate-vs-vibes
+title: Eval gate vs vibes
+takeaway: A regression eval set catches what a spot check misses, but a tiny set gives false confidence.
+category: evaluation
+level: core
+links:
+  - to: acceptance-criteria
+    rel: builds on the gate idea
+  - to: serial-vs-parallel
+    rel: changes made in parallel can break each other
+sources:
+  - url: https://hamel.dev/blog/posts/evals/
+    author: Hamel Husain
+    date: 2024-03-29
+    note: Your AI product needs evals; argues for systematic evals over ad hoc checking.
+  - url: https://www.anthropic.com/engineering/building-effective-agents
+    author: Anthropic (Erik Schluntz, Barry Zhang)
+    date: 2024-12-19
+    note: Building effective agents; stresses measuring performance and iterating.
+lastReviewed: 2026-12-16
