@@ -31,8 +31,8 @@ export function stateAt(events: readonly SimEvent[], step: number): SceneState {
       case "work": put(e.actor, "agent", "working"); put(e.target, "task", "in progress", e.actor); break;
       case "wait": put(e.actor, "agent", "waiting"); break;
       case "message": put(e.actor, "agent", "messaging"); break;
-      case "gate-pass": put(e.target, "gate", "passed"); break;
-      case "gate-fail": put(e.target, "gate", "failed"); break;
+      case "gate-pass": put(e.actor, "gate", "passed"); if (e.target && actors.has(e.target)) put(e.target, "gate", "passed"); break;
+      case "gate-fail": put(e.actor, "gate", "failed"); if (e.target && actors.has(e.target)) put(e.target, "gate", "failed"); break;
       case "merge": put(e.actor, "agent", "merging"); put(e.target, "task", "merged", e.actor); break;
       case "done":
         if (e.target) { put(e.target, "task", "done"); put(e.actor, "agent", "idle"); }

@@ -40,8 +40,8 @@ Full detail: `docs/REQUIREMENTS.md` (requirements + AC), `docs/DESIGN.md` (archi
 - [ ] Learning check run with at least 2 people (AC-8)
 
 **M5 Visual style pass**
-- [ ] "Cute" renderer (agent blobs, gates, context jars) behind the same `Renderer` interface
-- [ ] Switching renderer needs zero edits in `content/` (AC-9 test), and the playground can toggle renderers
+- [x] "Pro" dark-purple renderer (agent tiles, checkpoint gate, status cards) behind the same `Renderer` interface (replaces the "cute" idea, owner decision)
+- [x] Switching renderer needs zero edits in `content/` (AC-9 test), and the playground can toggle renderers
 
 **M6 Concept graph + home**
 - [ ] Force graph from `links[]`, with hover highlighting, click to open and filters (AC-4)
@@ -59,3 +59,4 @@ Research or scraping pipeline (a separate tool later, drafts only) · live LLM c
 - 2026-12-15: The project name is "AI Atlas" (owner).
 - 2026-12-15: The primary user is the practising engineer, with the curious builder secondary (owner).
 - 2026-12-15: Stack is Vite + React + TypeScript, a static site with content as files in git, SVG scenes and simulation separate from rendering (owner).
+- 2026-12-16: M5 style is a restrained dark-purple "pro" look (flat cards, no glow), not cute (owner).
