@@ -16,7 +16,8 @@ export function Comparison({ scene }: { scene: Scene }) {
   const [knobs, setKnobs] = useState<Knobs>({});
   const [tick, setTick] = useState(-1); // -1 = nothing has happened yet
   const [playing, setPlaying] = useState(() => !prefersReducedMotion()); // reduced motion: step mode
-  const renderer = renderers[0];
+  const [rendererId, setRendererId] = useState(renderers[0].id);
+  const renderer = renderers.find((r) => r.id === rendererId) ?? renderers[0];
   const k = resolveKnobs(scene, knobs);
   const timelines = useMemo(() => simulate(scene, seed, knobs), [scene, seed, knobs]);
   const lanes = Object.entries(timelines);
@@ -50,6 +51,9 @@ export function Comparison({ scene }: { scene: Scene }) {
               onChange={(e) => set(name, Number(e.target.value))} /> {k[name]}
           </label>
         ))}
+        <label>Style <select value={rendererId} onChange={(e) => setRendererId(e.target.value)}>
+          {renderers.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+        </select></label>{" "}
         <label>Seed <input type="number" value={seed} onChange={(e) => setSeed(Number(e.target.value) || 0)} /></label>{" "}
         {pres?.failures.map((f) => (
           <button key={f.label} onClick={() => setKnobs({ ...k, [f.knob]: f.value })}>{f.label}</button>

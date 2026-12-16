@@ -1,6 +1,7 @@
 import { placeholderRenderer } from "./placeholder.tsx";
+import { proRenderer } from "./pro.tsx";
 import type { Renderer } from "./renderer.ts";
 
 export type { Renderer, Viewport } from "./renderer.ts";
-/** M5 adds the "cute" renderer here; nothing in content/ changes. */
-export const renderers: Renderer[] = [placeholderRenderer];
+/** First entry is the default. Adding a renderer never touches content/ (AC-9). */
+export const renderers: Renderer[] = [proRenderer, placeholderRenderer];
