@@ -65,11 +65,12 @@ export const proRenderer: Renderer = {
   name: "Pro (dark purple)",
   draw(state, { width, height }) {
     const agents = state.actors.filter((a) => a.kind === "agent");
-    const rest = state.actors.filter((a) => a.kind !== "agent");
+    const gates = state.actors.filter((a) => a.kind === "gate");
+    const rest = state.actors.filter((a) => a.kind !== "agent" && !gates.includes(a));
     const pos = new Map<string, { x: number; y: number }>();
     const row = (list: ActorState[], y: number) =>
       list.forEach((a, i) => pos.set(a.id, { x: ((i + 1) * width) / (list.length + 1), y }));
-    row(agents, 56);
+    row([...agents, ...gates], 56); // gates are fixed checkpoints beside the agents
     row(rest, height - 62);
     const cardW = Math.max(30, Math.min(64, width / (rest.length + 1) - 8));
     const mk = `pro-arrow-${state.step}`;

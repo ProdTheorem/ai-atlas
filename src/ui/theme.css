@@ -1,0 +1,51 @@
+/* Site theme: restrained dark purple, flat surfaces, no glow. Element selectors only, so markup stays plain. */
+:root {
+  --bg: #0f0a1f; --surface: #1d1533; --surface-2: #261b45; --line: #3a2e63; --line-2: #4a3a85;
+  --text: #e4dff7; --muted: #9a90b5; --accent: #8b6fe0; --accent-soft: #c4b5fd;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 28px 20px 64px; }
+h1 { font-size: 30px; letter-spacing: -0.02em; line-height: 1.2; margin: 18px 0 8px; }
+h2 { font-size: 20px; margin: 32px 0 8px; }
+h3 { font-size: 16px; margin: 12px 0 6px; }
+a { color: var(--accent-soft); text-underline-offset: 3px; }
+a:hover { color: #fff; }
+small { color: var(--muted); }
+ul, ol { padding-left: 20px; }
+li::marker { color: var(--accent); }
+
+fieldset { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 14px 18px; margin: 14px 0; }
+legend { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; padding: 0 6px; }
+label { color: var(--muted); font-size: 13px; }
+input[type="range"] { accent-color: var(--accent); vertical-align: middle; width: 200px; }
+input[type="number"], select {
+  background: var(--bg); color: var(--text); border: 1px solid var(--line-2); border-radius: 8px; padding: 4px 8px; font: inherit; font-size: 13px;
+}
+input[type="number"] { width: 72px; }
+button {
+  background: var(--surface-2); color: var(--text); border: 1px solid var(--line-2); border-radius: 8px;
+  padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer;
+}
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: 0.4; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 2px; }
+[role="group"][aria-label="Playback"] { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 12px 0 16px; color: var(--muted); font-size: 13px; }
+
+section[aria-label="Comparison scene"] > div[style] > div { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 8px 16px 12px; }
+section[aria-label="Comparison scene"] h3 { color: var(--accent-soft); }
+svg { max-width: 100%; height: auto; display: block; }
+[data-testid^="caption"] { list-style: none; padding: 0; color: var(--text); font-size: 13px; }
+
+[data-testid="results"] { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 4px 18px 14px; margin-top: 16px; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+thead th { color: var(--muted); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+tbody th { color: var(--muted); font-weight: 500; }
+td[colspan] { color: var(--accent-soft); border-bottom: 0; padding-top: 12px; }
+
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 8px 18px; margin: 16px 0; }
+summary { cursor: pointer; color: var(--muted); }
+article > p:first-of-type { font-size: 17px; }
+article h1 + p { color: var(--text); }
