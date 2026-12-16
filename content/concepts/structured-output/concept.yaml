@@ -1,0 +1,20 @@
+id: structured-output
+title: Structured output vs free text
+takeaway: A schema removes format failures, but it checks shape, not truth, so wrong values still ship.
+category: specification
+level: core
+links:
+  - to: acceptance-criteria
+    rel: a schema is the cheapest acceptance check
+  - to: eval-gate-vs-vibes
+    rel: shape checks do not replace evals of the values
+sources:
+  - url: https://openai.com/index/introducing-structured-outputs-in-the-api/
+    author: OpenAI
+    date: 2024-08-06
+    note: Structured Outputs in the API; schema-constrained generation instead of prompting for JSON.
+  - url: https://arxiv.org/abs/2307.09702
+    author: Brandon T. Willard, Rémi Louf
+    date: 2023-07-19
+    note: Efficient Guided Generation for LLMs; constrains decoding to a grammar or schema.
+lastReviewed: 2026-12-17

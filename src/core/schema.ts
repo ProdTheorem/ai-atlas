@@ -10,7 +10,7 @@ export const conceptSchema = z.strictObject({
   id: conceptId,
   title: z.string().min(1),
   takeaway: z.string().min(1),
-  category: z.enum(["orchestration", "specification", "context", "tooling", "evaluation", "safety"]),
+  category: z.enum(["orchestration", "specification", "context", "tooling", "evaluation", "safety", "models"]),
   level: z.enum(["intro", "core", "advanced"]),
   links: z.array(z.strictObject({ to: conceptId, rel: z.string().min(1) })),
   sources: z.array(

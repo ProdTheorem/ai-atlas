@@ -1,0 +1,20 @@
+id: small-vs-large-model
+title: Small vs large model
+takeaway: A small model is far cheaper and faster on easy work, but its error rate climbs on hard tasks, so measure on your own mix.
+category: models
+level: core
+links:
+  - to: eval-gate-vs-vibes
+    rel: measure on your own tasks before switching
+  - to: swarm-vs-single
+    rel: both trade extra cost against quality
+sources:
+  - url: https://arxiv.org/abs/2305.05176
+    author: Lingjiao Chen, Matei Zaharia, James Zou
+    date: 2023-05-09
+    note: FrugalGPT; cheaper models handle many queries, with costly ones kept for the hard cases.
+  - url: https://arxiv.org/abs/2203.15556
+    author: Jordan Hoffmann et al.
+    date: 2022-03-29
+    note: Training compute-optimal LLMs; a smaller model trained on more data can match a larger one.
+lastReviewed: 2026-12-17

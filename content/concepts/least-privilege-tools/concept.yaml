@@ -1,0 +1,20 @@
+id: least-privilege-tools
+title: Least privilege for agent tools
+takeaway: A narrow tool allowlist blocks most damaging actions, but a too-tight one stalls real work and cannot stop misuse of an allowed tool.
+category: safety
+level: core
+links:
+  - to: acceptance-criteria
+    rel: permissions are a gate before the action
+  - to: agent-skills-vs-prompt-dump
+    rel: both limit what the agent is given
+sources:
+  - url: https://genai.owasp.org/llmrisk/llm062025-excessive-agency/
+    author: OWASP GenAI Security Project
+    date: 2024-11-18
+    note: LLM06 Excessive Agency; recommends minimising the tools, permissions and autonomy given to an LLM app.
+  - url: https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/
+    author: Simon Willison
+    date: 2025-06-16
+    note: The lethal trifecta for AI agents; private data, untrusted content and external communication together are dangerous.
+lastReviewed: 2026-12-17
