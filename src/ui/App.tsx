@@ -1,6 +1,8 @@
 import { Link, Route, Routes, useParams } from "react-router-dom";
 import type { Concept } from "../core/registry.ts";
 import type { Scene } from "../core/scene.ts";
+import { paths } from "../core/content.ts";
+import { Constellation } from "./Constellation.tsx";
 import { ConceptPage } from "./ConceptPage.tsx";
 import { Playground } from "./Playground.tsx";
 
@@ -11,13 +13,8 @@ function Home({ concepts }: Props) {
   return (
     <main>
       <h1>AI Atlas</h1>
-      <ul>
-        {[...concepts.values()].map((c) => (
-          <li key={c.id}>
-            <Link to={`/c/${c.id}`}>{c.title}</Link>: {c.takeaway}
-          </li>
-        ))}
-      </ul>
+      <p>A field guide to working with AI. Pick a star.</p>
+      <Constellation concepts={concepts} path={paths[0]} />
       <p><Link to="/playground">Scene playground</Link></p>
     </main>
   );
