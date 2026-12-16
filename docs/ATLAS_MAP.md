@@ -34,7 +34,7 @@ Each needs: one with-vs-without scene, a knob, a failure case, dated sources (Do
 | `evaluator-optimizer-loop` | orchestration | Generate-and-critique loop vs one shot | No stop condition, cost balloons |
 | `agent-stop-conditions` | orchestration | Iteration caps and checkpoints vs none | Errors compound over many steps |
 | `prompt-chain-vs-single-call` | specification | Checked chain vs one call | Latency and cost for no gain |
-| `router-vs-one-big-model` | orchestration | Route to cheap or strong model | Hard case sent to the weak path |
+| `router-vs-one-big-model` ⭐ owner pick | orchestration | Route each task to the cheapest model that does it well (e.g. pattern-following lessons to a small model, new design work to a strong one) vs one big model for everything. Knobs: task difficulty mix, routing threshold. Metrics: cost, quality, latency | A hard case is misjudged as easy and sent to the weak path; or routing overhead outweighs the savings on uniform work |
 | `semantic-cache` | operations | Cache vs none | Similar query gets a wrong cached answer |
 | `agent-skills-vs-prompt-dump` | tooling | Load a skill on demand vs everything in the prompt | Skill not triggered, or too many skills crowd the context |
 | `agent-native-cli` | tooling | Agent drives a CLI with a machine-readable contract vs clicking a UI | Unclear contract, so the agent guesses flags |
