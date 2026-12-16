@@ -46,7 +46,7 @@ export function stateAt(events: readonly SimEvent[], step: number): SceneState {
     t: last?.t ?? 0,
     actors: [...actors.values()],
     arrows: last?.kind === "message" && last.actor && last.target ? [{ from: last.actor, to: last.target }] : [],
-    caption: last ? describe(last) : "Ready. Press play or step forward.",
+    caption: last ? describe(last) : "Ready. Press Start or step forward.",
     metrics: metricsOf(applied),
   };
 }

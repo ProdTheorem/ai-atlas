@@ -2,15 +2,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { resolveKnobs, simulate, type Knobs, type Scene } from "../core/scene.ts";
 import { stateAt } from "../core/state.ts";
+import { prefersReducedMotion } from "./motion.ts";
 import { renderers } from "./renderers/index.ts";
 
 const SPEEDS = [0.5, 1, 2, 4];
 const BASE_MS = 700;
 const VIEWPORT = { width: 640, height: 220 };
-
-const prefersReducedMotion = () =>
-  typeof window !== "undefined" && typeof window.matchMedia === "function" &&
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function Playground({ scenes }: { scenes: Map<string, Scene> }) {
   const ids = [...scenes.keys()];
@@ -22,7 +19,7 @@ export function Playground({ scenes }: { scenes: Map<string, Scene> }) {
   const [rendererId, setRendererId] = useState(renderers[0].id);
   const [step, setStep] = useState(0);
   const [speed, setSpeed] = useState(1);
-  const [playing, setPlaying] = useState(() => !prefersReducedMotion()); // reduced motion: step mode by default
+  const [playing, setPlaying] = useState(false); // nothing plays until the reader presses Play
 
   const timelines = useMemo(() => (scene ? simulate(scene, seed, knobs) : {}), [scene, seed, knobs]);
   const laneName = lane in timelines ? lane : Object.keys(timelines)[0];
@@ -69,7 +66,7 @@ export function Playground({ scenes }: { scenes: Map<string, Scene> }) {
       <div role="group" aria-label="Playback">
         <button onClick={() => go(0)}>Restart</button>
         <button onClick={() => go(step - 1)} disabled={step === 0}>Step back</button>
-        <button onClick={() => (step >= events.length ? (setStep(0), setPlaying(true)) : setPlaying(!playing))}>
+        <button onClick={() => (prefersReducedMotion() ? go(step >= events.length ? 0 : step + 1) : step >= events.length ? (setStep(0), setPlaying(true)) : setPlaying(!playing))}>
           {playing ? "Pause" : "Play"}
         </button>
         <button onClick={() => go(step + 1)} disabled={step >= events.length}>Step forward</button>{" "}

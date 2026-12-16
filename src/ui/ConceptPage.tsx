@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { reviewDue } from "../core/review.ts";
 import type { Concept } from "../core/registry.ts";
 import type { Scene } from "../core/scene.ts";
 import { Comparison } from "./Comparison.tsx";
@@ -27,6 +28,7 @@ export function ConceptPage({ concept, scene, known }: { concept: Concept; scene
       <p>
         <small>
           {concept.category} · {concept.level} · reviewed {concept.lastReviewed}
+          {reviewDue(concept.lastReviewed) && <strong data-testid="review-due"> · review due</strong>}
         </small>
       </p>
       {scene && <Comparison scene={scene} />}

@@ -2,20 +2,17 @@
 import { useEffect, useMemo, useState } from "react";
 import { resolveKnobs, simulate, type Knobs, type Scene } from "../core/scene.ts";
 import { stateAt } from "../core/state.ts";
+import { prefersReducedMotion } from "./motion.ts";
 import { renderers } from "./renderers/index.ts";
 
 const TICK_MS = 600;
 const VIEWPORT = { width: 480, height: 200 };
 
-const prefersReducedMotion = () =>
-  typeof window !== "undefined" && typeof window.matchMedia === "function" &&
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
 export function Comparison({ scene }: { scene: Scene }) {
   const [seed, setSeed] = useState(1);
   const [knobs, setKnobs] = useState<Knobs>({});
   const [tick, setTick] = useState(-1); // -1 = nothing has happened yet
-  const [playing, setPlaying] = useState(() => !prefersReducedMotion()); // reduced motion: step mode
+  const [playing, setPlaying] = useState(false); // nothing plays until the reader presses Start
   const [rendererId, setRendererId] = useState(renderers[0].id);
   const renderer = renderers.find((r) => r.id === rendererId) ?? renderers[0];
   const k = resolveKnobs(scene, knobs);
@@ -24,7 +21,7 @@ export function Comparison({ scene }: { scene: Scene }) {
   const end = Math.max(...lanes.map(([, tl]) => tl.metrics.ticks));
   const finished = tick >= end;
 
-  useEffect(() => { setTick(-1); }, [seed, knobs]);
+  useEffect(() => { setTick(-1); setPlaying(false); }, [seed, knobs]); // any change returns to a paused start
   useEffect(() => {
     if (!playing) return;
     if (finished) { setPlaying(false); return; }
@@ -33,6 +30,7 @@ export function Comparison({ scene }: { scene: Scene }) {
   }, [playing, tick, finished]);
 
   const set = (name: string, v: number) => setKnobs({ ...k, [name]: v });
+  // Reduced motion: Start/Play steps once per press and never autoplays.
   const go = (t: number) => { setPlaying(false); setTick(Math.max(-1, Math.min(end, t))); };
   const pres = scene.presentation;
   const [a, b] = lanes.map(([, tl]) => tl);
@@ -63,8 +61,8 @@ export function Comparison({ scene }: { scene: Scene }) {
       <div role="group" aria-label="Playback">
         <button onClick={() => go(-1)}>Restart</button>
         <button onClick={() => go(tick - 1)} disabled={tick < 0}>Step back</button>
-        <button onClick={() => (finished ? (setTick(-1), setPlaying(true)) : setPlaying(!playing))}>
-          {playing ? "Pause" : "Play"}
+        <button onClick={() => (prefersReducedMotion() ? go(finished ? -1 : tick + 1) : finished ? (setTick(-1), setPlaying(true)) : setPlaying(!playing))}>
+          {playing ? "Pause" : tick < 0 ? "Start" : finished ? "Replay" : "Play"}
         </button>
         <button onClick={() => go(tick + 1)} disabled={finished}>Step forward</button>{" "}
         <span>tick {Math.max(tick, 0)}/{end}</span>
@@ -74,11 +72,13 @@ export function Comparison({ scene }: { scene: Scene }) {
         {lanes.map(([name, tl]) => {
           const upTo = tl.events.filter((e) => e.t <= tick);
           const state = stateAt(tl.events, upTo.length);
+          // Before Start, draw the agents idle (the leading spawn events) so the panel is not empty.
+          const idle = tick < 0 ? stateAt(tl.events, tl.events.filter((e) => e.kind === "spawn" && e.t === 0).length) : state;
           const now = tl.events.filter((e) => e.t === tick);
           return (
             <div key={name} data-testid={`lane-${name}`} style={{ flex: "1 1 440px" }}>
               <h3>{pres?.laneLabels[name] ?? name}</h3>
-              {renderer.draw(state, VIEWPORT)}
+              {renderer.draw(idle, VIEWPORT)}
               <p>Cost so far: {state.metrics.cost}</p>
               <ul aria-live="polite" data-testid={`caption-${name}`}>
                 {(now.length ? now : [{ caption: state.caption }]).map((e, i) => <li key={i}>{e.caption}</li>)}
