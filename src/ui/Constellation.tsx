@@ -7,7 +7,7 @@ import { theme } from "./renderers/pro.tsx";
 
 const W = 680, H = 360;
 const COLOURS: Record<Concept["category"], string> = {
-  orchestration: "#a78bfa", specification: "#f0abfc", context: "#67e8f9", tooling: "#fbbf24", evaluation: "#4ade80", safety: "#f87171",
+  orchestration: "#a78bfa", specification: "#f0abfc", context: "#67e8f9", tooling: "#fbbf24", evaluation: "#4ade80", safety: "#f87171", models: "#60a5fa",
 };
 const RADIUS = { intro: 9, core: 12, advanced: 15 } as const;
 const CATEGORIES = Object.keys(COLOURS) as Concept["category"][];
