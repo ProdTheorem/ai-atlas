@@ -30,7 +30,10 @@ it("a concept page does not play until Start is pressed, and a knob change retur
 });
 
 it("keyboard: graph nodes are focusable and open with Enter", () => {
+  window.matchMedia = ((q: string) => ({ matches: q.includes("reduce"), media: q })) as typeof window.matchMedia;
   page("/");
+  fireEvent.keyDown(screen.getByTestId("graph"), { key: "+" });
+  fireEvent.keyDown(screen.getByTestId("graph"), { key: "+" }); // zoom in by keyboard to reveal concepts
   const node = screen.getByTestId("node-acceptance-criteria");
   expect(node.getAttribute("tabindex")).toBe("0");
   fireEvent.keyDown(node, { key: "Enter" });

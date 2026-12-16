@@ -6,11 +6,19 @@ export const conceptId = z
   .string()
   .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "must be kebab-case, like swarm-vs-single");
 
+/** The learning areas of docs/ATLAS_MAP.md, in map order. Single source for the graph, legend and colours. */
+export const categoryEnum = z.enum([
+  "foundations", "specification", "context", "tooling", "orchestration",
+  "evaluation", "safety", "models", "operations", "workflow",
+]);
+export const CATEGORIES = categoryEnum.options;
+export type Category = z.infer<typeof categoryEnum>;
+
 export const conceptSchema = z.strictObject({
   id: conceptId,
   title: z.string().min(1),
   takeaway: z.string().min(1),
-  category: z.enum(["orchestration", "specification", "context", "tooling", "evaluation", "safety", "models"]),
+  category: categoryEnum,
   level: z.enum(["intro", "core", "advanced"]),
   links: z.array(z.strictObject({ to: conceptId, rel: z.string().min(1) })),
   sources: z.array(
