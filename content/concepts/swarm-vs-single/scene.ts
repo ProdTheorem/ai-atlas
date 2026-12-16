@@ -81,6 +81,16 @@ function swarm(rng: Rng, k: { agents: number; coupling: number }): SimEvent[] {
 }
 
 export default defineScene({
+  presentation: {
+    laneLabels: { single: "Single agent (without)", swarm: "Swarm (with)" },
+    failures: [{ label: "Show the failure case", knob: "coupling", value: 10 }],
+    verdict: ({ single: a, swarm: b }) =>
+      b.metrics.ticks < a.metrics.ticks && b.metrics.cost <= a.metrics.cost
+        ? "The swarm is faster and not costlier here."
+        : b.metrics.ticks < a.metrics.ticks
+          ? "The swarm is faster but costs more: you pay for speed."
+          : "The swarm does not pay off here: it is no faster and costs more. Coupling eats the gain.",
+  },
   knobs: {
     agents: { label: "Agents in the swarm", min: 2, max: 5, default: 3 },
     coupling: { label: "Coupling (0 = independent subtasks, 10 = each needs the last)", min: 0, max: 10, default: 2 },

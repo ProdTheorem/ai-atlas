@@ -26,6 +26,7 @@ it("playground plays a scene in step mode when reduced motion is on", async () =
     </MemoryRouter>,
   );
   expect(screen.getByRole("button", { name: "Play" })).toBeTruthy(); // paused, not autoplaying
+  fireEvent.change(screen.getByLabelText(/^Scene/), { target: { value: "swarm-vs-single" } }); // do not depend on scene order
   expect(screen.getByTestId("caption").textContent).toMatch(/Ready/);
   fireEvent.click(screen.getByRole("button", { name: "Step forward" }));
   expect(screen.getByTestId("caption").textContent).toMatch(/^agent-1 starts/);

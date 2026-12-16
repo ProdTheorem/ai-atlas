@@ -1,0 +1,16 @@
+id: acceptance-criteria
+title: Acceptance criteria as a gate
+takeaway: A gate with clear, checkable criteria stops defects shipping; vague or over-strict ones fail in opposite ways.
+category: evaluation
+level: core
+links:
+  - to: serial-vs-parallel
+    rel: gates check merged parallel work
+  - to: swarm-vs-single
+    rel: swarm output needs checking too
+sources:
+  - url: https://www.anthropic.com/engineering/building-effective-agents
+    author: Anthropic (Erik Schluntz, Barry Zhang)
+    date: 2024-12-19
+    note: Building effective agents; describes gates in prompt chains and the evaluator-optimizer loop.
+lastReviewed: 2026-12-16

@@ -1,0 +1,20 @@
+id: serial-vs-parallel
+title: Serial vs parallel
+takeaway: Parallel work only saves time on subtasks that do not depend on each other.
+category: orchestration
+level: core
+links:
+  - to: swarm-vs-single
+    rel: same trade-off at agent level
+  - to: acceptance-criteria
+    rel: parallel results need a gate
+sources:
+  - url: https://dl.acm.org/doi/10.1145/1465482.1465560
+    author: Gene M. Amdahl
+    date: 1967-04-18
+    note: Validity of the single processor approach to achieving large scale computing capabilities; the serial part of a job limits the speed-up.
+  - url: https://www.anthropic.com/engineering/multi-agent-research-system
+    author: Anthropic Engineering
+    date: 2025-06-13
+    note: Parallel subagents help on breadth-first work, with much higher token use.
+lastReviewed: 2026-12-16
