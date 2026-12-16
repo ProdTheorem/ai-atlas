@@ -30,7 +30,9 @@ it("AC-4: home shows all concepts, clicking a node opens its page", () => {
 it("filters dim non-matching nodes, and the list view is a fallback", () => {
   home();
   fireEvent.click(screen.getByRole("button", { name: "evaluation" }));
-  expect(screen.getByTestId("node-swarm-vs-single").getAttribute("opacity")).toBe("0.15");
+  expect(screen.getByRole("button", { name: "evaluation" }).getAttribute("aria-pressed")).toBe("true"); // pressed state is exposed
+  expect(screen.getByRole("button", { name: "Clear filters" })).toBeTruthy();
+  expect(screen.getByTestId("node-swarm-vs-single").getAttribute("opacity")).toBe("0.3");
   expect(screen.getByTestId("node-acceptance-criteria").getAttribute("opacity")).toBe("1");
   fireEvent.click(screen.getByRole("button", { name: "List view" }));
   expect(screen.getByTestId("concept-list").children.length).toBe(1);
