@@ -12,7 +12,7 @@ export function scaffoldConcept(root: string, id: string, today = new Date().toI
     "concept.yaml": `id: ${id}
 title: ${title}
 takeaway: TODO one plain sentence a beginner can remember.
-category: orchestration # orchestration | specification | context | tooling | evaluation | safety
+category: orchestration # foundations | specification | context | tooling | orchestration | evaluation | safety | models | operations | workflow
 level: intro # intro | core | advanced
 links: [] # - { to: other-concept-id, rel: builds-on }
 sources: [] # - { url: "https://...", author: "...", date: ${today}, note: "..." }

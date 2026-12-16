@@ -1,13 +1,15 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it } from "vitest";
 import { concepts, paths, scenes } from "../src/core/content.ts";
 import { buildGraph, neighbours, unknownPathIds } from "../src/core/graph.ts";
 import { App } from "../src/ui/App.tsx";
 
 afterEach(cleanup);
+beforeEach(() => { window.matchMedia = ((q: string) => ({ matches: q.includes("reduce"), media: q })) as typeof window.matchMedia; }); // reduced motion: zoom jumps, no tween
 const home = () => render(<MemoryRouter><App concepts={concepts} scenes={scenes} /></MemoryRouter>);
+const zoomIn = () => { fireEvent.click(screen.getByRole("button", { name: "Zoom in" })); fireEvent.click(screen.getByRole("button", { name: "Zoom in" })); };
 
 it("graph has every concept, edges from links, is deterministic, and the path ids exist", () => {
   const g = buildGraph(concepts);
@@ -21,6 +23,7 @@ it("graph has every concept, edges from links, is deterministic, and the path id
 
 it("AC-4: home shows all concepts, clicking a node opens its page", () => {
   home();
+  zoomIn();
   for (const id of concepts.keys()) expect(screen.getByTestId(`node-${id}`)).toBeTruthy();
   expect(screen.getAllByTestId("edge").length).toBeGreaterThan(0);
   fireEvent.click(screen.getByTestId("node-serial-vs-parallel"));
@@ -29,6 +32,7 @@ it("AC-4: home shows all concepts, clicking a node opens its page", () => {
 
 it("filters dim non-matching nodes, and the list view is a fallback", () => {
   home();
+  zoomIn();
   fireEvent.click(screen.getByRole("button", { name: "evaluation" }));
   expect(screen.getByRole("button", { name: "evaluation" }).getAttribute("aria-pressed")).toBe("true"); // pressed state is exposed
   expect(screen.getByRole("button", { name: "Clear filters" })).toBeTruthy();
