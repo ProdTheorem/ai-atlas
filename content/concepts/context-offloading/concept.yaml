@@ -1,0 +1,20 @@
+id: context-offloading
+title: Context offloading
+takeaway: Keeping big tool output outside the context window saves budget, but only if retrieval finds the line that matters.
+category: context
+level: core
+links:
+  - to: swarm-vs-single
+    rel: every agent pays for its own context
+  - to: agent-skills-vs-prompt-dump
+    rel: another way to protect the context budget
+sources:
+  - url: https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents
+    author: Anthropic Engineering
+    date: 2025-09-29
+    note: Effective context engineering for AI agents; context is a finite resource to be curated.
+  - url: https://github.com/mksglu/context-mode
+    author: mksglu (project README)
+    date: 2026-12-16
+    note: Date is when it was read, not published. Plugin that sandboxes tool output and searches it. Its savings figures are the author's own claims, not used here.
+lastReviewed: 2026-12-16

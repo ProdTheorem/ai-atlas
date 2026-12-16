@@ -1,0 +1,16 @@
+id: agent-skills-vs-prompt-dump
+title: Agent skills vs prompt dump
+takeaway: Loading a skill only when it is needed saves context, but only if its description makes the agent pick it.
+category: tooling
+level: core
+links:
+  - to: context-offloading
+    rel: also protects the context budget
+  - to: swarm-vs-single
+    rel: every agent pays for the instructions it loads
+sources:
+  - url: https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills
+    author: Anthropic Engineering
+    date: 2025-10-16
+    note: Equipping agents for the real world with Agent Skills; skills load progressively instead of all at once.
+lastReviewed: 2026-12-16
