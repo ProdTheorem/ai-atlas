@@ -1,0 +1,176 @@
+/* App shell and sidebar (issue #56): flat dark purple, no glow. */
+.shell {
+  display: flex;
+  min-height: 100vh;
+}
+.shell > .content {
+  flex: 1;
+  min-width: 0;
+}
+.sidebar {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  width: 248px;
+  flex: none;
+  height: 100vh;
+  overflow-y: auto;
+  padding: 16px 12px 32px;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  font-size: 14px;
+}
+.sidebar[data-folded] {
+  display: none;
+}
+.side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.side-brand {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.side-fold,
+.side-unfold,
+.side-menu {
+  padding: 2px 8px;
+  line-height: 1.4;
+}
+.side-unfold {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 5;
+}
+.side-menu {
+  display: none;
+}
+.side-search input {
+  width: 100%;
+}
+.side-hits,
+.side-tree,
+.side-tree ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.side-hits {
+  margin-top: 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+}
+.side-hits li {
+  padding: 4px 8px;
+}
+.side-muted {
+  color: var(--muted);
+}
+.side-here {
+  margin: 12px 0 0;
+  padding: 6px 8px;
+  border-left: 2px solid var(--accent);
+  color: var(--muted);
+}
+.side-here [aria-current] {
+  color: var(--text);
+}
+.side-nav {
+  display: flex;
+  flex-direction: column;
+  margin-top: 16px;
+}
+.side-nav > a {
+  padding: 5px 8px;
+  border-radius: 6px;
+  color: var(--text);
+  text-decoration: none;
+}
+.side-nav > a:hover,
+.side-tree a:hover {
+  background: var(--surface-2);
+}
+.side-nav > a.active {
+  background: var(--surface-2);
+  color: var(--accent-soft);
+}
+.side-tree {
+  margin: 0 0 4px 10px;
+  border-left: 1px solid var(--line);
+}
+.side-tree details {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  margin: 0;
+}
+.side-tree summary {
+  padding: 2px 0 2px 6px;
+  cursor: pointer;
+  color: var(--muted);
+}
+.side-tree summary a {
+  color: var(--text);
+  text-decoration: none;
+  border-radius: 4px;
+  padding: 1px 4px;
+}
+.side-tree summary a.side-muted {
+  color: var(--muted);
+}
+.side-tree ul {
+  margin-left: 22px;
+}
+.side-tree ul a {
+  display: block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  color: var(--muted);
+  text-decoration: none;
+}
+.side-tree ul a[aria-current='page'] {
+  color: var(--accent-soft);
+  background: var(--surface-2);
+}
+.side-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border: 1.5px solid;
+  border-radius: 50%;
+}
+
+/* Narrow screens: the sidebar becomes a menu button that opens it over the page. */
+@media (max-width: 760px) {
+  .side-menu {
+    display: block;
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    z-index: 6;
+  }
+  .side-unfold {
+    display: none;
+  }
+  .sidebar,
+  .sidebar[data-folded] {
+    display: none;
+  }
+  .sidebar[data-menu='open'] {
+    display: block;
+    position: fixed;
+    z-index: 7;
+    left: 0;
+    width: min(300px, 85vw);
+  }
+  .shell > .content main {
+    padding-top: 52px;
+  }
+}
