@@ -16,7 +16,7 @@ const METRIC_HELP: Record<string, string> = {
 };
 const VIEWPORT = { width: 480, height: 200 };
 const METRIC_LABEL: Record<string, string> = {
-  ticks: "Time (ticks)", cost: "Cost (units)", rework: "Rework loops", defectsCaught: "Defects caught by the gate",
+  ticks: "Time (steps)", cost: "Cost (units)", rework: "Rework loops", defectsCaught: "Defects caught by the gate",
 };
 
 export function Comparison({ scene }: { scene: Scene }) {
@@ -89,15 +89,15 @@ export function Comparison({ scene }: { scene: Scene }) {
           </label>
         ))}
         <details>
-          <summary>Advanced: seed and style</summary>
+          <summary>More options: seed, style, share link</summary>
           <label>Style <select value={rendererId} onChange={(e) => setRendererId(e.target.value)}>
             {renderers.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
           </select></label>{" "}
-          <label>Seed <input type="number" value={seed} onChange={(e) => setSeed(Number(e.target.value) || 0)} /></label>
+          <label>Seed <input type="number" value={seed} onChange={(e) => setSeed(Number(e.target.value) || 0)} /></label>{" "}
+          <button onClick={() => { void navigator.clipboard?.writeText(window.location.href); setCopied(true); }}>
+            {copied ? "Link copied" : "Copy link to this setup"}
+          </button>
         </details>
-        <button onClick={() => { void navigator.clipboard?.writeText(window.location.href); setCopied(true); }}>
-          {copied ? "Link copied" : "Copy link to this setup"}
-        </button>
         {pres && (
           <div role="group" aria-label="Failure cases" className="row">
             <span>Try a failure case:</span>

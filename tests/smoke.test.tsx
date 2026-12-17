@@ -15,7 +15,7 @@ it("renders the placeholder concept at /c/<id>", () => {
   );
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Swarm vs single agent");
   expect(document.body.textContent).toContain("Many agents finish faster only when the work splits cleanly.");
-  expect(screen.getByText(/What just happened/)).toBeTruthy();
+  expect(screen.getByText(/The idea/)).toBeTruthy();
 });
 
 it("playground plays a scene in step mode when reduced motion is on", async () => {
