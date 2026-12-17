@@ -12,7 +12,7 @@ A visual field guide to working with AI for practising engineers: trade-offs, fa
 ## Where things live
 | What | Where |
 |---|---|
-| Work to do | GitHub issues (labels: `inbox`, `ready`, `owner-only`, `type:*`, `area:*`, `size:*`, `model:*`) |
+| Work to do | GitHub issues on the board https://github.com/users/ProdTheorem/projects/1 (columns Inbox → Ready → In progress → Done; add new issues to it with `gh project item-add 1 --owner ProdTheorem --url <issue>`) (labels: `inbox`, `ready`, `owner-only`, `type:*`, `area:*`, `size:*`, `model:*`) |
 | Architecture | `docs/ARCHITECTURE.md` |
 | Decisions (dated) | `docs/DECISIONS.md` |
 | Learning areas, trend signals | `docs/ATLAS_MAP.md` |
