@@ -541,26 +541,51 @@ button.link {
   cursor: pointer;
   list-style: none;
   padding: 4px 10px;
-  border: 1px solid currentColor;
+  border: 1px solid var(--line-2);
   border-radius: 6px;
+  font-size: 14px;
 }
+.filter summary::-webkit-details-marker {
+  display: none;
+}
+.filter[open] summary {
+  border-color: var(--accent);
+  color: var(--accent-soft);
+}
+/* Light popover: thin border, small padding, no shadow or glow. */
 .filter-panel {
   position: absolute;
   z-index: 5;
-  top: calc(100% + 4px);
+  top: calc(100% + 6px);
   left: 0;
   display: grid;
-  gap: 8px;
-  padding: 10px;
-  min-width: 240px;
-  background: #1a1428;
-  border: 1px solid #3a2f55;
+  gap: 6px;
+  padding: 8px;
+  min-width: 220px;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 8px;
+  animation: popover-in 150ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 .filter-panel > div {
   display: flex;
-  gap: 6px;
+  gap: 4px;
   flex-wrap: wrap;
+}
+.filter-panel button {
+  padding: 2px 8px;
+  font-size: 13px;
+}
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .filter-panel {
+    animation: none;
+  }
 }
 /* People & repos layer (issue #83): flat side panel, no glow */
 .layer-toggle {
