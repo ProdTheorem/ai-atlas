@@ -4,6 +4,6 @@ order: 4
 aim: Build your own agent or LLM feature that holds up in production, from one call to a measured loop.
 path:
   novice: [structured-output, prompt-chain-vs-single-call, plan-then-execute]
-  practitioner: [mcp-tool-design, retries-and-fallbacks, memory-and-compaction, eval-gate-vs-vibes]
-  expert: [evaluator-optimizer-loop, llm-judge-calibration, observability-tracing, swarm-vs-single]
+  practitioner: [mcp-tool-design, retries-and-fallbacks, memory-and-compaction, agentic-rag, eval-gate-vs-vibes]
+  expert: [evaluator-optimizer-loop, llm-judge-calibration, prompt-optimization, observability-tracing, swarm-vs-single]
 practitioners: [anthropics-skills, openai-codex, armin-ronacher]

@@ -1,0 +1,35 @@
+id: speculative-decoding
+title: Speculative decoding
+takeaway: A small draft model proposes several tokens and the large model checks them in one pass, so output is faster with the same answer, unless most drafts are rejected.
+category: models
+level: core
+links:
+  - to: small-vs-large-model
+    rel: uses a small model to speed up the large one instead of replacing it
+sources:
+  - url: https://arxiv.org/abs/2211.17192
+    author: Yaniv Leviathan, Matan Kalman, Yossi Matias
+    date: 2022-11-30
+    note: Fast inference from transformers via speculative decoding. URL not checked by fetch.
+  - url: https://arxiv.org/abs/2302.01318
+    author: Charlie Chen et al. (DeepMind)
+    date: 2023-02-02
+    note: Accelerating large language model decoding with speculative sampling. URL not checked by fetch.
+lastReviewed: 2026-12-17
+hook: 'A large model writes one token per pass; a small draft model can guess several ahead and the large model checks them all at once.'
+watchHint: 'Compare ticks and quality. Then see how many verify passes each lane needs, and press the failure case.'
+predict:
+  prompt: 'Both lanes must produce the same answer. Which finishes sooner?'
+  metric: ticks
+  choices:
+    - text: 'The large model alone: no draft model to run, no wasted work.'
+      lane: without
+    - text: 'Draft plus verify: several tokens are accepted per large-model pass.'
+      lane: with
+example: 'A chat service serves a large model. A small model from the same family drafts four tokens at a time. When the drafts match, each large-model pass yields several tokens, and answers arrive faster with the same text.'
+check:
+  question: 'Why can speculative decoding make output slower?'
+  answer: 'When the large model rejects most drafts, each round still pays for drafting and verifying but yields about one token. Speed depends on how often the draft model guesses right.'
+models:
+  tiers: [mid, frontier]
+  why: 'The speed-up matters most for large models, where each pass is slow and a matching small draft model exists.'

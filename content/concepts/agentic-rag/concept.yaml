@@ -1,0 +1,37 @@
+id: agentic-rag
+title: Agentic RAG vs one-shot retrieval
+takeaway: Letting an agent search, read and re-query finds what one search misses, but each extra search costs time and money, so simple questions do not need it.
+category: context
+level: core
+links:
+  - to: rag-hybrid-retrieval
+    rel: builds on retrieval; this lets the agent run it repeatedly
+  - to: agent-stop-conditions
+    rel: the search loop needs a step limit
+sources:
+  - url: https://arxiv.org/abs/2005.11401
+    author: Patrick Lewis et al.
+    date: 2020-05-22
+    note: Retrieval-augmented generation for knowledge-intensive tasks; the one-shot pattern. URL not checked by fetch.
+  - url: https://arxiv.org/abs/2310.11511
+    author: Akari Asai et al.
+    date: 2023-10-17
+    note: Self-RAG, a model that decides when to retrieve and critiques what it found. URL not checked by fetch.
+lastReviewed: 2026-12-17
+hook: 'One search cannot find a document you cannot yet name; an agent can read, then search again, at the price of time.'
+watchHint: 'Count searches per question in each lane and see which questions end wrong. Then press the simple-questions failure case.'
+predict:
+  prompt: 'Many questions need two linked documents. Which lane answers more of them correctly?'
+  metric: quality
+  choices:
+    - text: 'Retrieve once: one good search is enough for most questions.'
+      lane: without
+    - text: 'The agent: it reads the first result, then searches again for the second.'
+      lane: with
+example: "A user asks 'Which team owns the service that failed last night?' One search finds the incident page. Only after reading it can the agent search for the owning team."
+check:
+  question: 'When is an agentic retrieval loop not worth its extra latency?'
+  answer: 'When questions are simple and one search finds the answer. The loop then repeats work and costs time for almost no gain. Use it for multi-hop questions, and cap the steps.'
+models:
+  tiers: [mid, frontier]
+  why: 'Deciding what to search for next needs a model that reads results well.'

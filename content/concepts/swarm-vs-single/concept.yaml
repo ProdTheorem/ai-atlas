@@ -15,6 +15,10 @@ sources:
     author: Walden Yan (Cognition)
     date: 2025-06-12
     note: Argues that sharing context between agents is hard and parallel agents make conflicting decisions.
+  - url: https://arxiv.org/abs/2503.13657
+    author: Mert Cemri et al.
+    date: 2025-03-17
+    note: Why do multi-agent LLM systems fail? Names 14 failure modes in three groups (specification, inter-agent misalignment, task verification). Taxonomy as recalled from the paper; URL not checked by fetch.
 lastReviewed: 2026-12-16
 hook: 'More agents finish faster only when the work splits cleanly, and each extra agent adds handoff cost.'
 watchHint: 'Watch which agents wait on a previous result, and where clashes add rework.'

@@ -136,12 +136,15 @@ export default defineScene({
   ],
   presentation: {
     laneLabels: { single: 'One agent (without)', fleet: 'Fleet of agents (with)' },
-    failures: [{ label: 'Show the failure case: reviewer swamped', knob: 'agents', value: 6 }],
+    failures: [
+      { label: 'Show the failure case: incomplete verification', knob: 'agents', value: 6 },
+    ],
     metrics: ['ticks', 'cost', 'rework', 'defectsCaught'],
     verdict: ({ single: a, fleet: b }) => {
       const [x, y] = [escaped(a), escaped(b)]
       const note = `Defects shipped: ${x} with one agent, ${y} with the fleet.`
-      if (y > x) return `${note} The reviewer cannot keep up, so unchecked work ships.`
+      if (y > x)
+        return `${note} Verification is incomplete: the reviewer cannot keep up, so unchecked work ships.`
       return b.metrics.ticks < a.metrics.ticks
         ? `${note} The fleet is faster and the reviewer keeps up.`
         : `${note} The fleet is no faster here: you pay for agents without gain.`
