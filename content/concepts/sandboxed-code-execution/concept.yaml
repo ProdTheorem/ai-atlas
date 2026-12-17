@@ -1,0 +1,37 @@
+id: sandboxed-code-execution
+title: Sandboxed code execution
+takeaway: Running agent-written code in an isolated sandbox contains a buggy or injected script, but only if the sandbox is really sealed.
+category: safety
+level: core
+links:
+  - to: least-privilege-tools
+    rel: a sandbox is least privilege for code
+  - to: prompt-injection-defence
+    rel: injected scripts are contained, not prevented
+sources:
+  - url: https://www.anthropic.com/engineering/building-effective-agents
+    author: Anthropic (Erik Schluntz, Barry Zhang)
+    date: 2024-12-19
+    note: Building effective agents; recommends extensive testing in sandboxed environments, with guardrails, for autonomous agents. URL not re-checked this session.
+  - url: https://genai.owasp.org/llmrisk/llm062025-excessive-agency/
+    author: OWASP GenAI Security Project
+    date: 2024-11-18
+    note: LLM06 Excessive Agency; recommends limiting the permissions and autonomy of what an LLM app can run. URL not re-checked this session.
+lastReviewed: 2026-12-17
+hook: 'Code an agent writes can be wrong or hijacked, so run it where the worst case is a deleted scratch folder.'
+watchHint: 'Check which bad scripts touch real data, and which legitimate scripts the sandbox blocks.'
+predict:
+  prompt: 'Some scripts are buggy or injected. Which lane stops more of them from touching real data?'
+  metric: defectsCaught
+  choices:
+    - text: 'Running on the host stops more: it has real tools and nothing gets in the way.'
+      lane: without
+    - text: 'The sandbox stops more: damage lands in a throwaway scratch area.'
+      lane: with
+example: 'An agent writes a cleanup script with a bad path and an injected line that uploads a file. On the host, real files are deleted and one leaks. In a sandbox with no network and a scratch disk, the script wipes only the scratch copy, and the upload fails.'
+check:
+  question: 'Your sandbox leaves outbound network open so installs work. What goes wrong, and what is the fix?'
+  answer: 'An injected script can send data out, so containment is only partial. Seal the network, or allow only a short list of hosts, and bring dependencies in before the run.'
+models:
+  tiers: [small, mid, frontier]
+  why: 'Every tier writes buggy code sometimes; the sandbox does not depend on model quality.'
