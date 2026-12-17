@@ -31,7 +31,10 @@ it('a concept page does not play until Start is pressed, and a knob change retur
   expect(screen.getByText(/tick 0\//)).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Start' }))
   expect(screen.getByRole('button', { name: 'Pause' })).toBeTruthy()
-  fireEvent.change(screen.getAllByRole('slider', { hidden: true })[0], { target: { value: '4' } })
+  const knob = screen
+    .getAllByRole('slider', { hidden: true })
+    .find((s) => s.dataset.testid !== 'timeline')!
+  fireEvent.change(knob, { target: { value: '4' } })
   expect(screen.getByRole('button', { name: 'Start' })).toBeTruthy()
 })
 
