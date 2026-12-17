@@ -1,0 +1,16 @@
+id: semantic-cache
+title: Semantic cache
+takeaway: Reusing answers for similar questions cuts cost and latency, but a loose similarity threshold serves a wrong cached answer to a question that only looked alike.
+category: operations
+level: core
+links:
+  - to: small-vs-large-model
+    rel: both are ways to cut cost per query
+  - to: eval-gate-vs-vibes
+    rel: measure the wrong-hit rate on real queries
+sources:
+  - url: https://arxiv.org/abs/2411.05276
+    author: Bang Chen et al.
+    date: 2024-11-08
+    note: GPTCache; an open-source semantic cache for LLM queries. Not checked by fetch tonight.
+lastReviewed: 2026-12-17

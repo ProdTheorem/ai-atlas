@@ -1,0 +1,16 @@
+id: plan-then-execute
+title: Plan then execute
+takeaway: Writing a plan before acting cuts wrong turns on complex tasks, but it is wasted time on simple ones and a flawed plan gets followed faithfully.
+category: workflow
+level: core
+links:
+  - to: acceptance-criteria
+    rel: a plan is easier to check against criteria
+  - to: swarm-vs-single
+    rel: both add structure to coordinate work
+sources:
+  - url: https://arxiv.org/abs/2305.04091
+    author: Lei Wang et al.
+    date: 2023-05-06
+    note: Plan-and-Solve Prompting; asking the model to plan before solving. Not checked by fetch tonight.
+lastReviewed: 2026-12-17
