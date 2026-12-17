@@ -30,6 +30,10 @@ A visual field guide to working with AI for practising engineers: trade-offs, fa
 3. Only `ready` issues get built: one session per issue, one branch, one PR with `Closes #N`, merged when CI is green. Status comes from merged PRs, not hand-edited lists.
 4. A session reads this file, its issue, and only the files it changes. Report acceptance criteria as pass/fail and stop to ask when something is unclear.
 
+## Skills
+
+- Building a lesson (concept folder): follow `.claude/skills/add-lesson/SKILL.md`.
+
 ## Owner rules
 
 - Stop at 50% weekly usage.
