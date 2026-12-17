@@ -1,0 +1,33 @@
+id: evaluator-optimizer-loop
+title: Evaluator-optimizer loop
+takeaway: A generate-and-critique loop lifts quality, but only a stop condition keeps its cost from growing after quality has plateaued.
+category: orchestration
+level: core
+links:
+  - to: agent-stop-conditions
+    rel: the loop needs one to end
+  - to: acceptance-criteria
+    rel: the evaluator applies criteria like these
+sources:
+  - url: https://www.anthropic.com/engineering/building-effective-agents
+    author: Anthropic (Erik Schluntz, Barry Zhang)
+    date: 2024-12-19
+    note: Building effective agents; describes the evaluator-optimizer workflow. URL not re-checked in this session.
+lastReviewed: 2026-12-17
+hook: 'A second pass that critiques and revises can beat a one-shot answer, but each round costs money and later rounds add less.'
+watchHint: 'Compare final quality and total cost. In the failure case, see how little the last rounds add.'
+predict:
+  prompt: 'The same task runs as one shot and as a critique loop with a stop condition. What happens to final quality?'
+  metric: quality
+  choices:
+    - text: 'One shot ships the first draft, so quality stays where it started.'
+      lane: without
+    - text: 'The loop critiques and revises the draft, so quality ends higher at a higher cost.'
+      lane: with
+example: "An agent drafts a SQL migration. A second model reviews it against a checklist and finds a missing index; the agent fixes it. Stopping at 'checklist passes' ends the loop. With no stop rule, the reviewer keeps finding style nits and the bill grows."
+check:
+  question: 'Your loop has run eight rounds and quality has barely moved. What is missing, and what do you add?'
+  answer: 'A stop condition. Add a quality bar the evaluator can check and a hard cap on rounds, so the loop ends once the bar is met or gains fall to almost nothing.'
+models:
+  tiers: [small, mid, frontier]
+  why: 'A stronger evaluator gives sharper feedback; every tier still needs a stop rule.'
