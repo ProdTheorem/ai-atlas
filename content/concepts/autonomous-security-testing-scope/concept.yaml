@@ -1,0 +1,33 @@
+id: autonomous-security-testing-scope
+title: Scope guard for autonomous security testing
+takeaway: A scope guard that checks every action against written authorisation stops out-of-scope actions, but a guard that is too narrow stalls real work and one that is too broad stops nothing.
+category: safety
+level: core
+links:
+  - to: least-privilege-tools
+    rel: a scope list is least privilege applied to targets
+  - to: acceptance-criteria
+    rel: authorisation is a checkable gate before each action
+sources:
+  - url: https://csrc.nist.gov/pubs/sp/800/115/final
+    author: Karen Scarfone, Murugiah Souppaya, Amanda Cody, Angela Orebaugh (NIST)
+    date: 2008-09-30
+    note: SP 800-115, Technical Guide to Information Security Testing and Assessment; says testing needs written rules of engagement and approval. URL not checked.
+lastReviewed: 2026-12-17
+hook: 'An agent that tests for weaknesses will act on whatever it can reach, so authorisation has to be checked on every action, not assumed once.'
+watchHint: 'Count actions taken on assets nobody authorised, and which authorised assets get blocked and delayed.'
+predict:
+  prompt: 'The same agent tests six assets, some of which the team does not own. What happens with and without a scope guard?'
+  metric: defectsCaught
+  choices:
+    - text: 'With no guard, the agent also acts on assets it has no authority over.'
+      lane: without
+    - text: 'The guard blocks actions on unauthorised assets before they happen.'
+      lane: with
+example: "A team asks an agent to check its staging servers for weak settings. A vendor's server sits on the same network. Without a scope list, the agent probes it too. With a guard that checks each action against the written list of owned assets, that action is refused and logged."
+check:
+  question: 'Your scope list is a wildcard for the whole network. What goes wrong, and what is the fix?'
+  answer: 'The guard approves everything, so out-of-scope actions still happen and the team feels safe anyway. List named assets that the team owns or has written permission to test, and review the list before each run.'
+models:
+  tiers: [small, mid, frontier]
+  why: 'The guard is plain code outside the model, so it holds at every tier; stronger models just reach more assets.'
