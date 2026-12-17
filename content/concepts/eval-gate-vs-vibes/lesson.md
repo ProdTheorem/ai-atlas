@@ -5,3 +5,9 @@ Both lanes make the same six prompt changes. Each one fixes its target case but 
 # When to use / when not to
 
 Build the eval set from real failures and keep it growing. Do not trust a pass from a tiny set. A larger set costs more per change, so size it to the risk. Set coverage to 1 to see false confidence, or raise fragility to see how often fixes break things.
+
+# What to notice
+
+- How many regressions the gate lane stops that the vibes lane ships.
+- Spot checks pass a change that fixes its own case but breaks something unseen; the gate catches it.
+- Compare the time added by running the evals.

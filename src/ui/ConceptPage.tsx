@@ -10,6 +10,7 @@ function Lesson({ text }: { text: string }) {
   return (
     <>
       {blocks.map((b, i) => {
+        if (b.startsWith("- ")) return <ul key={i}>{b.split(/\n(?=- )/).map((li, j) => <li key={j}>{li.replace(/^- /, "").replace(/\n/g, " ")}</li>)}</ul>;
         const h = b.match(/^(#{1,3})\s+(.*)$/s);
         if (h) return h[1].length === 1 ? <h2 key={i}>{h[2]}</h2> : <h3 key={i}>{h[2]}</h3>;
         return <p key={i}>{b.replace(/\n/g, " ")}</p>;

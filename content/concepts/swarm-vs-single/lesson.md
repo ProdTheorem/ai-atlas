@@ -5,3 +5,9 @@ Both lanes get the same task and seed. The single agent works through the subtas
 # When to use / when not to
 
 Use a swarm when subtasks are independent, such as researching separate questions or editing separate files. Keep one agent when subtasks build on each other, when the whole task fits in one context, or when cost matters more than wall-clock time. Raise coupling to 10 to see the swarm lose on both time and cost.
+
+# What to notice
+
+- How adding agents speeds up independent work.
+- Press the high coupling case: agents wait on each other and cost more.
+- Compare cost as well as time.
