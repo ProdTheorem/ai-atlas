@@ -42,15 +42,36 @@ const direction = (k: MetricName, a: number, b: number) =>
   a === b ? 'same' : (METRIC_BETTER[k] === 'higher') === b > a ? 'better' : 'worse'
 const TIE = 'tie'
 
-/** One guided flow: Predict (with an optional real case as context) → Watch → Results. */
+/** The concept page's steps. The scene owns Predict, Watch and Result; the page owns the rest. */
+export type Step = 'hook' | 'predict' | 'watch' | 'result' | 'check' | 'next'
+
+/**
+ * The scene part of the guided flow: Predict → Watch → Result, then the lesson's end screen.
+ * It stays mounted for the whole lesson and shows only the current step, so the run survives
+ * moving between steps.
+ */
 export function Comparison({
   scene,
   predict,
-  intro,
+  step,
+  onStep,
+  onFinished,
+  hint,
+  afterResults,
+  finale,
 }: {
   scene: Scene
   predict?: Predict
-  intro?: ReactNode
+  step: Step
+  onStep: (s: Step) => void
+  /** Told whether the run has reached its end, so the page can allow Continue. */
+  onFinished?: (done: boolean) => void
+  /** Shown on Watch before Start: what to look for. */
+  hint?: ReactNode
+  /** Shown on Result under the table: takeaway and explanation. */
+  afterResults?: ReactNode
+  /** The end screen (Next card); a "Try a failure case" row follows it. */
+  finale?: ReactNode
 }) {
   // Seed and knobs live in the URL (?seed=2&difficulty=5), so a setup can be shared as a link.
   const [params, setParams] = useSearchParams()
@@ -86,8 +107,10 @@ export function Comparison({
       setParams(next, { replace: true, state: routerState }) // keeps the map view for "Back to map"
   }, [seed, knobs]) // eslint-disable-line react-hooks/exhaustive-deps
   const [guess, setGuess] = useState<string | null>(null)
+  const [exploring, setExploring] = useState(false)
   useEffect(() => {
-    setTick(-1)
+    // On Result, a setting change shows that setup's results at once; elsewhere it returns to a paused start.
+    setTick(step === 'result' ? end : -1)
     setPlaying(false)
     setCopied(false)
     setGuess(null)
@@ -102,6 +125,7 @@ export function Comparison({
     const id = setTimeout(() => setTick((t) => t + 1), TICK_MS)
     return () => clearTimeout(id)
   }, [playing, tick, finished])
+  useEffect(() => onFinished?.(finished), [finished]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const set = (name: string, v: number) => setKnobs({ ...k, [name]: v })
   // Reduced motion: Start/Play steps once per press and never autoplays.
@@ -139,8 +163,7 @@ export function Comparison({
         }[direction(metric, val(a.metrics, metric), val(b.metrics, metric))]
       : TIE
   const choiceLabel = (c: string) => (c === TIE ? 'About the same' : short(c))
-  const [mainKnob, ...moreKnobs] = Object.entries(scene.knobs)
-  const knobInput = ([name, spec]: (typeof moreKnobs)[number]) => (
+  const knobInput = ([name, spec]: [string, Scene['knobs'][string]]) => (
     <label key={name} style={{ display: 'block' }}>
       {spec.label ?? name}{' '}
       <input
@@ -155,136 +178,78 @@ export function Comparison({
     </label>
   )
   const sign = (n: number) => (n > 0 ? `+${n}` : `${n}`)
+  const metricsShown = pres?.metrics ?? ['ticks', 'cost', 'rework']
+  const playLabel = playing ? 'Pause' : tick < 0 ? 'Start' : finished ? 'Replay' : 'Play'
+  const play = () => {
+    if (tick < 0 && !guess && !playing) setNudge(true)
+    else setNudge(false)
+    return prefersReducedMotion()
+      ? go(finished ? -1 : tick + 1)
+      : finished
+        ? (setTick(-1), setPlaying(true))
+        : setPlaying(!playing)
+  }
 
   return (
     <section aria-label="Comparison scene">
-      <h2 id="step-predict">Predict</h2>
-      {intro}
-      <fieldset className="predict" data-testid="predict" disabled={tick >= 0}>
-        <legend className="sr-only">Your prediction</legend>
-        <p>{prompt}</p>
-        <div className="row">
-          {[...lanes.map(([n]) => n), TIE].map((c) => (
-            <label key={c}>
-              <input
-                type="radio"
-                name="predict"
-                value={c}
-                checked={guess === c}
-                onChange={() => setGuess(c)}
-              />{' '}
-              {choiceLabel(c)}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-
-      <h2 id="step-watch">Watch</h2>
-      <p>
-        <strong>Toy model</strong> (an illustration, not a benchmark)
-      </p>
-      <fieldset>
-        <legend>Knobs</legend>
-        {mainKnob && knobInput(mainKnob)}
-        <details>
-          <summary>More options: {moreKnobs.length ? 'other knobs, ' : ''}seed, share link</summary>
-          {moreKnobs.map(knobInput)}
-          {showStyle && (
-            <label>
-              Style{' '}
-              <select value={rendererId} onChange={(e) => setRendererId(e.target.value)}>
-                {renderers.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}{' '}
-          <label>
-            Seed{' '}
-            <input
-              type="number"
-              value={seed}
-              onChange={(e) => setSeed(Number(e.target.value) || 0)}
-            />
-          </label>{' '}
-          <button
-            onClick={() => {
-              void navigator.clipboard?.writeText(window.location.href)
-              setCopied(true)
-            }}
-          >
-            {copied ? 'Link copied' : 'Copy link to this setup'}
-          </button>
-        </details>
-        {pres && (
-          <div role="group" aria-label="Failure cases" className="row">
-            <span>Try a failure case:</span>
-            {pres.failures.map((f) => (
-              <button
-                key={f.label}
-                aria-pressed={k[f.knob] === f.value}
-                onClick={() => setKnobs({ ...k, [f.knob]: f.value })}
-              >
-                {f.label}
-              </button>
+      <div className="step" hidden={step !== 'predict'}>
+        <h2 id="step-predict" tabIndex={-1}>
+          Predict
+        </h2>
+        <fieldset className="predict" data-testid="predict" disabled={tick >= 0}>
+          <legend className="sr-only">Your prediction</legend>
+          <p>{prompt}</p>
+          <div className="row">
+            {[...lanes.map(([n]) => n), TIE].map((c) => (
+              <label key={c}>
+                <input
+                  type="radio"
+                  name="predict"
+                  value={c}
+                  checked={guess === c}
+                  onChange={() => {
+                    setGuess(c)
+                    setNudge(false)
+                    onStep('watch') // auto-advance: a pick is the answer to this step
+                  }}
+                />{' '}
+                {choiceLabel(c)}
+              </label>
             ))}
           </div>
-        )}
-      </fieldset>
-
-      <p className="hint">
-        Press <strong>Start</strong>, watch both lanes, then try a failure case. Changing a setting
-        returns to a paused start.
-      </p>
-      {nudge && (
-        <p className="nudge" role="status">
-          Tip: pick a prediction above first, so the results can show how close you were. You can
-          still watch without one.
-        </p>
-      )}
-      <div role="group" aria-label="Playback">
-        <button onClick={() => go(-1)}>Restart</button>
-        <button onClick={() => go(tick - 1)} disabled={tick < 0}>
-          Step back
-        </button>
-        <button
-          className="primary"
-          onClick={() => {
-            if (tick < 0 && !guess && !playing) setNudge(true)
-            else setNudge(false)
-            return prefersReducedMotion()
-              ? go(finished ? -1 : tick + 1)
-              : finished
-                ? (setTick(-1), setPlaying(true))
-                : setPlaying(!playing)
-          }}
-        >
-          {playing ? 'Pause' : tick < 0 ? 'Start' : finished ? 'Replay' : 'Play'}
-        </button>
-        <button onClick={() => go(tick + 1)} disabled={finished}>
-          Step forward
-        </button>{' '}
-        <span>
-          tick {Math.max(tick, 0)}/{end}
-        </span>
-        <input
-          type="range"
-          className="scrub"
-          min={0}
-          max={end}
-          step={1}
-          value={Math.max(tick, 0)}
-          onChange={(e) => go(Number(e.target.value))}
-          aria-label="Playback progress"
-        />
-        <strong data-testid="status">
-          {finished ? 'Finished' : playing ? 'Playing' : tick < 0 ? 'Not started' : 'Paused'}
-        </strong>
+        </fieldset>
       </div>
 
-      <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+      <div className="step" hidden={step !== 'watch'}>
+        <h2 id="step-watch" tabIndex={-1}>
+          Watch
+        </h2>
+        {hint && <div className="watch-hint">{hint}</div>}
+        {nudge && (
+          <p className="nudge" role="status">
+            Tip: go back and pick a prediction first, so the results can show how close you were.
+            You can still watch without one.
+          </p>
+        )}
+        <div role="group" aria-label="Playback">
+          <button className="primary" onClick={play}>
+            {playLabel}
+          </button>
+          <button onClick={() => go(tick + 1)} disabled={finished}>
+            Step forward
+          </button>
+          <strong data-testid="status">
+            {finished ? 'Finished' : playing ? 'Playing' : tick < 0 ? 'Not started' : 'Paused'}
+          </strong>
+          <small className="toy">Toy model: an illustration, not a benchmark</small>
+        </div>
+      </div>
+
+      <div
+        className="lanes"
+        hidden={!(step === 'watch' || (step === 'result' && exploring))}
+        style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}
+      >
         {lanes.map(([name, tl]) => {
           const upTo = tl.events.filter((e) => e.t <= tick)
           const state = stateAt(tl.events, upTo.length)
@@ -309,112 +274,199 @@ export function Comparison({
         })}
       </div>
 
-      <div data-testid="results" aria-live="polite">
-        <h2 id="step-results">
-          Results <small>(this toy model, single run, seed {seed})</small>
-        </h2>
-        {finished && a && b ? (
-          <>
-            <p className="verdict">
-              <strong>{pres?.verdict(timelines) ?? ''}</strong>
-            </p>
-            <table>
+      <div className="step" hidden={step !== 'result'}>
+        <div data-testid="results" aria-live="polite">
+          <h2 id="step-result" tabIndex={-1}>
+            Results <small>(this toy model, single run, seed {seed})</small>
+          </h2>
+          {finished && a && b ? (
+            <>
+              <p className="verdict">
+                <strong>{pres?.verdict(timelines) ?? ''}</strong>
+              </p>
+              <table>
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>{short(lanes[0][0])}</th>
+                    <th>{short(lanes[1][0])}</th>
+                    <th>Difference</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {metricsShown.map((m) => (
+                    <tr key={m}>
+                      <th>{METRIC_LABEL[m] ?? m}</th>
+                      <td>{val(a.metrics, m)}</td>
+                      <td>{val(b.metrics, m)}</td>
+                      <td
+                        className={`diff-${direction(m, val(a.metrics, m), val(b.metrics, m))}`}
+                        data-testid={`diff-${m}`}
+                      >
+                        {sign(val(b.metrics, m) - val(a.metrics, m))}
+                        <span className="sr-only">
+                          {' '}
+                          ({direction(m, val(a.metrics, m), val(b.metrics, m))})
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+                {guess && (
+                  <tfoot>
+                    <tr
+                      data-testid="prediction-row"
+                      className={guess === actual ? 'right' : 'wrong'}
+                    >
+                      <th>Your prediction</th>
+                      <td colSpan={3}>
+                        You picked <strong>{choiceLabel(guess)}</strong> to do better on{' '}
+                        {metricName}; actual: <strong>{choiceLabel(actual)}</strong>.{' '}
+                        {guess === actual
+                          ? 'Right.'
+                          : 'Not this time: look at the captions to see why.'}
+                      </td>
+                    </tr>
+                  </tfoot>
+                )}
+              </table>
+            </>
+          ) : (
+            <p>Results appear when playback ends.</p>
+          )}
+        </div>
+
+        {afterResults}
+
+        <details
+          className="drawer"
+          data-testid="explore"
+          onToggle={(e) => setExploring(e.currentTarget.open)}
+        >
+          <summary>Explore the model</summary>
+          <p className="hint">
+            Change a setting and the results above update for it. The scene shows above while this
+            is open.
+          </p>
+          <fieldset>
+            <legend>Knobs</legend>
+            {Object.entries(scene.knobs).map(knobInput)}
+            {showStyle && (
+              <label>
+                Style{' '}
+                <select value={rendererId} onChange={(e) => setRendererId(e.target.value)}>
+                  {renderers.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}{' '}
+            <label>
+              Seed{' '}
+              <input
+                type="number"
+                value={seed}
+                onChange={(e) => setSeed(Number(e.target.value) || 0)}
+              />
+            </label>{' '}
+            <button
+              onClick={() => {
+                void navigator.clipboard?.writeText(window.location.href)
+                setCopied(true)
+              }}
+            >
+              {copied ? 'Link copied' : 'Copy link to this setup'}
+            </button>
+          </fieldset>
+          <div className="row" role="group" aria-label="Scrub">
+            <button onClick={() => go(tick - 1)} disabled={tick < 0}>
+              Step back
+            </button>
+            <span>
+              tick {Math.max(tick, 0)}/{end}
+            </span>
+            <input
+              type="range"
+              className="scrub"
+              min={0}
+              max={end}
+              step={1}
+              value={Math.max(tick, 0)}
+              onChange={(e) => go(Number(e.target.value))}
+              aria-label="Playback progress"
+            />
+          </div>
+          <div className="row">
+            <button onClick={runMany}>Run {SEEDS} seeds and average</button>
+          </div>
+          {many && a && b && (
+            <table data-testid="many-seeds">
+              <caption>
+                Average over seeds 1 to {SEEDS} with the current knobs (the same toy model, not a
+                benchmark)
+              </caption>
               <thead>
                 <tr>
                   <th></th>
                   <th>{short(lanes[0][0])}</th>
                   <th>{short(lanes[1][0])}</th>
-                  <th>Difference</th>
                 </tr>
               </thead>
               <tbody>
-                {(pres?.metrics ?? ['ticks', 'cost', 'rework']).map((m) => (
+                {metricsShown.map((m) => (
                   <tr key={m}>
                     <th>{METRIC_LABEL[m] ?? m}</th>
-                    <td>{val(a.metrics, m)}</td>
-                    <td>{val(b.metrics, m)}</td>
-                    <td
-                      className={`diff-${direction(m, val(a.metrics, m), val(b.metrics, m))}`}
-                      data-testid={`diff-${m}`}
-                    >
-                      {sign(val(b.metrics, m) - val(a.metrics, m))}
-                      <span className="sr-only">
-                        {' '}
-                        ({direction(m, val(a.metrics, m), val(b.metrics, m))})
-                      </span>
-                    </td>
+                    <td>{val(many[lanes[0][0]], m).toFixed(1)}</td>
+                    <td>{val(many[lanes[1][0]], m).toFixed(1)}</td>
                   </tr>
                 ))}
               </tbody>
-              {guess && (
-                <tfoot>
-                  <tr data-testid="prediction-row" className={guess === actual ? 'right' : 'wrong'}>
-                    <th>Your prediction</th>
-                    <td colSpan={3}>
-                      You picked <strong>{choiceLabel(guess)}</strong> to do better on {metricName};
-                      actual: <strong>{choiceLabel(actual)}</strong>.{' '}
-                      {guess === actual
-                        ? 'Right.'
-                        : 'Not this time: look at the captions to see why.'}
-                    </td>
-                  </tr>
-                </tfoot>
-              )}
             </table>
-          </>
-        ) : (
-          <p>Results appear when playback ends.</p>
-        )}
-      </div>
-
-      <div>
-        <button onClick={runMany}>Run {SEEDS} seeds and average</button>
-        {many && a && b && (
-          <table data-testid="many-seeds">
-            <caption>
-              Average over seeds 1 to {SEEDS} with the current knobs (the same toy model, not a
-              benchmark)
-            </caption>
-            <thead>
-              <tr>
-                <th></th>
-                <th>{short(lanes[0][0])}</th>
-                <th>{short(lanes[1][0])}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {(pres?.metrics ?? ['ticks', 'cost', 'rework']).map((m) => (
-                <tr key={m}>
-                  <th>{METRIC_LABEL[m] ?? m}</th>
-                  <td>{val(many[lanes[0][0]], m).toFixed(1)}</td>
-                  <td>{val(many[lanes[1][0]], m).toFixed(1)}</td>
-                </tr>
+          )}
+          <details>
+            <summary>Metric glossary</summary>
+            <dl>
+              {metricsShown.map((m) => (
+                <div key={m}>
+                  <dt>{METRIC_LABEL[m] ?? m}</dt>
+                  <dd>{METRIC_HELP[m] ?? ''}</dd>
+                </div>
               ))}
-            </tbody>
-          </table>
-        )}
+            </dl>
+          </details>
+          <details>
+            <summary>Toy model assumptions</summary>
+            <ul>
+              {scene.assumptions.map((s) => (
+                <li key={s}>{s}</li>
+              ))}
+            </ul>
+          </details>
+        </details>
       </div>
 
-      <details>
-        <summary>Metric glossary</summary>
-        <dl>
-          {(pres?.metrics ?? ['ticks', 'cost', 'rework']).map((m) => (
-            <div key={m}>
-              <dt>{METRIC_LABEL[m] ?? m}</dt>
-              <dd>{METRIC_HELP[m] ?? ''}</dd>
-            </div>
-          ))}
-        </dl>
-      </details>
-
-      <details>
-        <summary>Toy model assumptions</summary>
-        <ul>
-          {scene.assumptions.map((s) => (
-            <li key={s}>{s}</li>
-          ))}
-        </ul>
-      </details>
+      <div className="step" hidden={step !== 'next'}>
+        {finale}
+        {pres && pres.failures.length > 0 && (
+          <div role="group" aria-label="Failure cases" className="row failures">
+            <span>Try a failure case:</span>
+            {pres.failures.map((f) => (
+              <button
+                key={f.label}
+                aria-pressed={k[f.knob] === f.value}
+                onClick={() => {
+                  setKnobs({ ...k, [f.knob]: f.value })
+                  onStep('predict') // predict again for the new setup
+                }}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
     </section>
   )
 }

@@ -1,8 +1,9 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { reviewDue } from '../core/review.ts'
 import type { Concept } from '../core/registry.ts'
 import type { Scene } from '../core/scene.ts'
-import { Comparison } from './Comparison.tsx'
+import { Comparison, type Step } from './Comparison.tsx'
 
 /** Minimal lesson rendering: "#" headings and blank-line paragraphs. Real styling waits for M5. */
 function Lesson({ text, sub = false }: { text: string; sub?: boolean }) {
@@ -29,22 +30,43 @@ function Lesson({ text, sub = false }: { text: string; sub?: boolean }) {
   )
 }
 
-/** Split the lesson at its headings: the explanation comes before the scene, the rest after it. */
-const BEFORE = new Set(['The idea', 'Watch for'])
+/** Split the lesson at its headings: "Watch for" is the hint before Watch; the rest explains the result. */
+const HINT = 'Watch for'
 function splitLesson(text: string) {
   const parts = text.split(/^(?=# )/m).filter((p) => p.trim())
   const title = (p: string) => p.match(/^# (.*)/)?.[1].trim() ?? ''
   return {
-    before: parts
-      .filter((p) => BEFORE.has(title(p)))
+    hint: parts.filter((p) => title(p) === HINT).join('\n\n'),
+    explain: parts
+      .filter((p) => title(p) !== HINT)
       .sort((a, b) => (title(a) === 'The idea' ? -1 : title(b) === 'The idea' ? 1 : 0))
       .join('\n\n'),
-    after: parts.filter((p) => !BEFORE.has(title(p))).join('\n\n'),
   }
 }
 
+/**
+ * Optional lesson fields a concept may gain (#58). Read here when present, so the Hook step and
+ * the Watch hint use them without further changes; until then they fall back to the example and
+ * the lesson's "Watch for" section.
+ */
+type LessonExtras = { hook?: string; watchHint?: string }
+
+const STEP_LABEL: Record<Step, string> = {
+  hook: 'Hook',
+  predict: 'Predict',
+  watch: 'Watch',
+  result: 'Result',
+  check: 'Check',
+  next: 'Next',
+}
+
+/** Enter continues, unless it already means something where focus is. */
+const ownsEnter = (t: EventTarget | null) =>
+  t instanceof Element &&
+  !!t.closest('a, button, input, select, textarea, summary, [contenteditable]')
+
 /** Where the reader goes after this concept: the next stop on a learning path, if any. */
-export type NextStop = { id: string; title: string; path: string }
+export type NextStop = { id: string; title: string; path: string; why?: string }
 
 export function ConceptPage({
   concept,
@@ -66,87 +88,128 @@ export function ConceptPage({
   /** Router state carried on concept links, so "Back to map" keeps the map view. */
   linkState?: unknown
 }) {
-  const { before, after } = splitLesson(concept.lesson)
+  const { hint, explain } = splitLesson(concept.lesson)
+  const { hook, watchHint } = concept as Concept & LessonExtras
+
+  // One step on screen at a time. The dots cover the lesson; "next" is the end screen after them.
+  const steps: Step[] = [
+    'hook',
+    ...(scene ? (['predict', 'watch'] as const) : []),
+    'result',
+    ...(concept.check ? (['check'] as const) : []),
+  ]
+  const order: Step[] = [...steps, 'next']
+  const [step, setStep] = useState<Step>('hook')
+  const [watchDone, setWatchDone] = useState(false)
+  const at = order.indexOf(step)
+  const canContinue = step !== 'next' && (step !== 'watch' || watchDone)
+  const advance = useCallback(() => {
+    if (canContinue) setStep(order[at + 1])
+  }, [canContinue, at]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => setStep('hook'), [concept.id])
+  // Move focus to the new step's heading (not on first load), so Enter and screen readers follow.
+  const first = useRef(true)
+  useEffect(() => {
+    if (first.current) {
+      first.current = false
+      return
+    }
+    document.getElementById(`step-${step}`)?.focus()
+    window.scrollTo?.({ top: 0 })
+  }, [step])
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Enter' && !e.defaultPrevented && !ownsEnter(e.target)) advance()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [advance])
+
   const example = concept.example && (
     <section aria-label="Worked example" className="example">
       <h3>A real case</h3>
       <p>{concept.example}</p>
     </section>
   )
-  return (
-    <article>
-      <h1>{concept.title}</h1>
-      <p>
+  const lanes = Object.values(scene?.presentation?.laneLabels ?? {})
+  const hookBody = hook ? (
+    <p className="hook-text">{hook}</p>
+  ) : (
+    (example ?? (
+      <p className="hook-text">
+        {lanes.length === 2
+          ? `Same task, two ways: ${lanes[0]} and ${lanes[1]}. Which comes out ahead?`
+          : `What changes when you use ${concept.title.toLowerCase()}?`}
+      </p>
+    ))
+  )
+  const watchFor = watchHint ? <p>{watchHint}</p> : hint && <Lesson text={hint} sub />
+  const explanation = (
+    <section aria-label="What the results mean" className="explain">
+      <p className="takeaway">
         <strong>Takeaway:</strong> {concept.takeaway}
       </p>
-      <p>
-        <small>
-          {concept.category} · {concept.level} · reviewed {concept.lastReviewed}
-          {reviewDue(concept.lastReviewed) && (
-            <strong data-testid="review-due"> · review due</strong>
-          )}
-        </small>
-      </p>
-      <Lesson text={before} />
-      {scene ? (
-        <>
-          <Comparison scene={scene} predict={concept.predict} intro={example} />
-          {after && (
-            <section aria-label="What the results mean">
-              <Lesson text={after} sub />
-            </section>
-          )}
-        </>
+      <Lesson text={explain} sub />
+      {hook && example}
+    </section>
+  )
+  // One line on why the next stop comes next: the link between the two concepts, if any, and the path.
+  const rel = next && concept.links.find((l) => l.to === next.id)?.rel
+  const why =
+    next &&
+    (next.why ??
+      (rel
+        ? rel.split(' ').length <= 3
+          ? `This concept ${rel} it; next stop on the ${next.path} path.`
+          : `${rel[0].toUpperCase()}${rel.slice(1)}. Next stop on the ${next.path} path.`
+        : `Next stop on the ${next.path} path.`))
+  const finale = (
+    <nav aria-label="Next" className="next-step" data-testid="next-step">
+      <h2 id="step-next" tabIndex={-1}>
+        Next
+      </h2>
+      {next ? (
+        <Link className="next-card" to={`/c/${next.id}`} state={linkState}>
+          <small>Next on this path · {next.path}</small>
+          <strong>{next.title}</strong>
+          <span>{why}</span>
+        </Link>
       ) : (
-        <>
-          {example}
-          <Lesson text={after} />
-        </>
+        <Link className="next-card" to={mapHref}>
+          <small>End of this concept</small>
+          <strong>Back to map</strong>
+          <span>Pick your next concept from the map.</span>
+        </Link>
       )}
-      {concept.check && (
-        <section aria-label="Check yourself" className="check">
-          <h2 id="step-check">Check</h2>
-          <p>{concept.check.question}</p>
-          <details>
-            <summary>Show answer</summary>
-            <p>{concept.check.answer}</p>
-          </details>
-        </section>
-      )}
-      <nav aria-label="Next" className="next-step" data-testid="next-step">
-        <h2 id="step-next">Next</h2>
+      {next && (
         <div className="row">
-          {next && (
-            <Link className="button primary" to={`/c/${next.id}`} state={linkState}>
-              Next on this path: {next.title} <small>({next.path})</small>
-            </Link>
-          )}
           <Link className="button" to={mapHref}>
             Back to map
           </Link>
         </div>
-        {concept.links.length > 0 && (
-          <>
-            <h3>Related concepts</h3>
-            <ul>
-              {concept.links.map((l) => (
-                <li key={l.to}>
-                  {known?.has(l.to) ? (
-                    <Link to={`/c/${l.to}`} state={linkState}>
-                      {titles?.get(l.to) ?? l.to}
-                    </Link>
-                  ) : (
-                    `${titles?.get(l.to) ?? l.to} (coming soon)`
-                  )}
-                  : {l.rel}
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-      </nav>
-      <footer>
-        <h2>Sources</h2>
+      )}
+      {concept.links.length > 0 && (
+        <>
+          <h3>Related concepts</h3>
+          <ul>
+            {concept.links.map((l) => (
+              <li key={l.to}>
+                {known?.has(l.to) ? (
+                  <Link to={`/c/${l.to}`} state={linkState}>
+                    {titles?.get(l.to) ?? l.to}
+                  </Link>
+                ) : (
+                  `${titles?.get(l.to) ?? l.to} (coming soon)`
+                )}
+                : {l.rel}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <details>
+        <summary>Sources</summary>
         <ul>
           {concept.sources.map((s) => (
             <li key={s.url}>
@@ -154,7 +217,99 @@ export function ConceptPage({
             </li>
           ))}
         </ul>
-      </footer>
+      </details>
+    </nav>
+  )
+
+  return (
+    <article className="lesson">
+      <header>
+        <h1>{concept.title}</h1>
+        <p className="meta">
+          <small>
+            {concept.category} · {concept.level} · reviewed {concept.lastReviewed}
+            {reviewDue(concept.lastReviewed) && (
+              <strong data-testid="review-due"> · review due</strong>
+            )}
+          </small>
+        </p>
+        <ol className="progress" aria-label="Lesson progress" data-testid="progress">
+          {steps.map((s, i) => (
+            <li
+              key={s}
+              className={i < at ? 'done' : i === at ? 'current' : undefined}
+              aria-current={i === at ? 'step' : undefined}
+            >
+              <span className="sr-only">{STEP_LABEL[s]}</span>
+            </li>
+          ))}
+        </ol>
+      </header>
+
+      <section className="step" aria-label="Hook" hidden={step !== 'hook'}>
+        <h2 id="step-hook" tabIndex={-1} className="sr-only">
+          Hook
+        </h2>
+        {hookBody}
+      </section>
+
+      {scene ? (
+        <Comparison
+          scene={scene}
+          predict={concept.predict}
+          step={step}
+          onStep={setStep}
+          onFinished={setWatchDone}
+          hint={watchFor}
+          afterResults={explanation}
+          finale={finale}
+        />
+      ) : (
+        <>
+          <div className="step" hidden={step !== 'result'}>
+            <h2 id="step-result" tabIndex={-1}>
+              The idea
+            </h2>
+            {watchFor}
+            {explanation}
+          </div>
+          <div className="step" hidden={step !== 'next'}>
+            {finale}
+          </div>
+        </>
+      )}
+
+      {concept.check && (
+        <section aria-label="Check yourself" className="step check" hidden={step !== 'check'}>
+          <h2 id="step-check" tabIndex={-1}>
+            Check
+          </h2>
+          <p>{concept.check.question}</p>
+          <details>
+            <summary>Show answer</summary>
+            <p>{concept.check.answer}</p>
+          </details>
+        </section>
+      )}
+
+      {step !== 'next' && (
+        <div className="step-actions">
+          {at > 0 && <button onClick={() => setStep(order[at - 1])}>Back</button>}
+          <button
+            className="primary"
+            data-testid="continue"
+            onClick={advance}
+            disabled={!canContinue}
+          >
+            {step === 'predict' ? 'Skip prediction' : 'Continue'}
+          </button>
+          <small className="hint">
+            {step === 'watch' && !watchDone
+              ? 'Continue opens when the run ends.'
+              : 'Or press Enter.'}
+          </small>
+        </div>
+      )}
     </article>
   )
 }

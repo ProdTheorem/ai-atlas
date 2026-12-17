@@ -12,16 +12,6 @@ const page = (url: string) =>
       <App concepts={concepts} scenes={scenes} />
     </MemoryRouter>,
   )
-const h2s = () => screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent ?? '')
-
-it('a concept page reads Predict → Watch → Results → Check → Next', () => {
-  page('/c/swarm-vs-single')
-  const order = ['Predict', 'Watch', 'Results', 'Check', 'Next'].map((t) =>
-    h2s().findIndex((h) => (t === 'Results' ? h.startsWith(t) : h === t)),
-  )
-  expect(order.every((i) => i >= 0)).toBe(true)
-  expect([...order].sort((a, b) => a - b)).toEqual(order)
-})
 
 it('shows the next stop on a path, and only "Back to map" off a path', () => {
   const [first, second] = paths[0].ids
