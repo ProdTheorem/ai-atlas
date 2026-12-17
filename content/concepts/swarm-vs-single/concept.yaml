@@ -16,3 +16,10 @@ sources:
     date: 2025-06-12
     note: Argues that sharing context between agents is hard and parallel agents make conflicting decisions.
 lastReviewed: 2026-12-16
+predict:
+  prompt: "With the default settings, which lane finishes first?"
+  metric: ticks
+example: "Researching five unrelated competitors splits cleanly, so five agents finish much faster than one. Refactoring one tightly coupled module does not: agents clash and spend the gain on merging."
+check:
+  question: "When does adding more agents make a task slower?"
+  answer: "When the pieces are coupled. Agents re-send context, make conflicting choices and need rework at the merge, so coordination eats the parallel gain and the cost goes up too."

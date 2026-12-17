@@ -18,3 +18,10 @@ sources:
     date: 2024-12-19
     note: Describes routing as a workflow pattern, including sending easy questions to smaller models. Not checked by fetch tonight.
 lastReviewed: 2026-12-17
+predict:
+  prompt: "Which lane spends less on the same mixed workload?"
+  metric: cost
+example: "A support inbox gets mostly password-reset questions and a few billing disputes. A router sends resets to a small, cheap model and disputes to the large one, cutting spend by about two thirds."
+check:
+  question: "Routing saves money, but some answers on hard tickets get worse. Why?"
+  answer: "The router misjudged some hard tasks as easy and sent them to the weak model. Measure routing accuracy, add a fallback when the small model is unsure, and bias borderline cases toward the strong model."

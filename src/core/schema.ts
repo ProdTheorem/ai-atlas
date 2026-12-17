@@ -25,6 +25,13 @@ export const conceptSchema = z.strictObject({
     z.strictObject({ url: z.url(), author: z.string().min(1), date: isoDate, note: z.string().optional() }),
   ),
   lastReviewed: isoDate,
+  // Learning flow v2. All optional: the page falls back to a generic prompt or hides the section.
+  predict: z.strictObject({
+    prompt: z.string().min(1),
+    metric: z.enum(["ticks", "cost", "rework", "defectsCaught"]).optional(),
+  }).optional(),
+  example: z.string().min(1).optional(),
+  check: z.strictObject({ question: z.string().min(1), answer: z.string().min(1) }).optional(),
 });
 
 export type ConceptMeta = z.infer<typeof conceptSchema>;

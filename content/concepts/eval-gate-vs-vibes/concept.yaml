@@ -18,3 +18,10 @@ sources:
     date: 2024-12-19
     note: Building effective agents; stresses measuring performance and iterating.
 lastReviewed: 2026-12-16
+predict:
+  prompt: "Which lane catches more regressions before they ship?"
+  metric: defectsCaught
+example: "A prompt tweak makes a support bot friendlier. Three spot checks look great. A 200-case eval set shows refund questions now get the wrong policy 8% of the time, and the change is held back."
+check:
+  question: "Your eval set has 5 cases and all pass. Why might that be false confidence?"
+  answer: "Five cases cover very little of the input space, so a regression on anything else slips through. Grow the set from real failures and from traffic, and watch the pass rate per slice."
