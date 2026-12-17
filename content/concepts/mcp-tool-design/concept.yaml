@@ -1,0 +1,37 @@
+id: mcp-tool-design
+title: Designing tools for agents
+takeaway: A few tools with clear, distinct descriptions beat a long list of vague ones, which cause wrong picks and retries.
+category: tooling
+level: core
+links:
+  - to: least-privilege-tools
+    rel: fewer tools is both safer and easier to choose from
+  - to: structured-output
+    rel: tool inputs and results need clear schemas
+sources:
+  - url: https://www.anthropic.com/engineering/writing-tools-for-agents
+    author: Anthropic (Ken Aizawa and colleagues)
+    date: 2025-09-11
+    note: Writing effective tools for agents; consolidate tools, name them clearly, describe them precisely. URL and date not checked here.
+  - url: https://www.anthropic.com/engineering/building-effective-agents
+    author: Anthropic (Erik Schluntz, Barry Zhang)
+    date: 2024-12-19
+    note: Building effective agents; advises putting effort into the agent-computer interface and tool documentation.
+lastReviewed: 2026-12-17
+hook: 'Every tool you add is another choice the agent can get wrong, so tool names and descriptions matter as much as prompts.'
+watchHint: 'Count wrong tool picks and retries in each lane, and compare cost per task.'
+predict:
+  prompt: 'The same six tasks run with 20 vague tools versus 6 clear ones. What happens?'
+  metric: rework
+  choices:
+    - text: 'The agent often picks the wrong tool and retries, so cost and rework climb.'
+      lane: without
+    - text: 'The agent mostly picks the right tool first time, with few retries.'
+      lane: with
+example: "An agent has both 'search_docs' and 'find_documents', each described as 'searches things'. It picks one at random, gets irrelevant results and retries. Merging them into one tool, described as 'full-text search over the help centre, returns titles and links', ends the guessing."
+check:
+  question: 'You cut your tools from 40 to 6 but errors stay high. What do you check next?'
+  answer: 'Look at the descriptions. Thin or overlapping ones still cause wrong picks. State what each tool does, when to use it and what it returns, and make the tools clearly different.'
+models:
+  tiers: [small, mid, frontier]
+  why: 'Smaller models are more thrown by long tool lists; clear descriptions help every tier.'
