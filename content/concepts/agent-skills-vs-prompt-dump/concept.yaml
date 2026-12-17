@@ -14,3 +14,10 @@ sources:
     date: 2025-10-16
     note: Equipping agents for the real world with Agent Skills; skills load progressively instead of all at once.
 lastReviewed: 2026-12-16
+predict:
+  prompt: "Which lane spends less context cost to finish the same tasks?"
+  metric: cost
+example: "A coding agent has 30 house guides (release steps, migrations, style). Pasting them all into the system prompt burns thousands of tokens per call. As skills, only the one-line descriptions load, and the agent opens the release guide when it is asked to ship."
+check:
+  question: "A skill exists for database migrations, but the agent never uses it. What is the most likely cause?"
+  answer: "Its description does not match how tasks are phrased, so the agent never picks it. Rewrite the description with the words users actually use, such as 'schema change' or 'add a column'."

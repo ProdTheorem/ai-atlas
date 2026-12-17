@@ -46,8 +46,24 @@ export function ConceptPage({ concept, scene, known }: { concept: Concept; scene
       </p>
       <Lesson text={before} />
       {scene && <h2>Try it</h2>}
-      {scene && <Comparison scene={scene} />}
+      {concept.example && (
+        <section aria-label="Worked example" className="example">
+          <h2>A real case</h2>
+          <p>{concept.example}</p>
+        </section>
+      )}
+      {scene && <Comparison scene={scene} predict={concept.predict} />}
       <Lesson text={after} />
+      {concept.check && (
+        <section aria-label="Check yourself" className="check">
+          <h2>Check yourself</h2>
+          <p>{concept.check.question}</p>
+          <details>
+            <summary>Show answer</summary>
+            <p>{concept.check.answer}</p>
+          </details>
+        </section>
+      )}
       <h2>Sources</h2>
       <ul>
         {concept.sources.map((s) => (

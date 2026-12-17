@@ -18,3 +18,10 @@ sources:
     date: 2025-06-16
     note: The lethal trifecta for AI agents; private data, untrusted content and external communication together are dangerous.
 lastReviewed: 2026-12-17
+predict:
+  prompt: "Which lane blocks more damaging actions?"
+  metric: defectsCaught
+example: "A docs agent only needs to read the repo and open pull requests. Giving it just those tools means a prompt injection in a README cannot make it delete branches or push to main."
+check:
+  question: "Least privilege is on, yet the agent still did damage with an allowed tool. How?"
+  answer: "An allowlist limits which tools run, not how they are used. A permitted 'write file' can still overwrite something important. Add scoped arguments, review steps or sandboxes for risky allowed tools."

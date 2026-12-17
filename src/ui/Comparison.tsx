@@ -19,7 +19,10 @@ const METRIC_LABEL: Record<string, string> = {
   ticks: "Time (steps)", cost: "Cost (units)", rework: "Rework loops", defectsCaught: "Defects caught by the gate",
 };
 
-export function Comparison({ scene }: { scene: Scene }) {
+export type Predict = { prompt: string; metric?: "ticks" | "cost" | "rework" | "defectsCaught" };
+const TIE = "tie";
+
+export function Comparison({ scene, predict }: { scene: Scene; predict?: Predict }) {
   // Seed and knobs live in the URL (?seed=2&difficulty=5), so a setup can be shared as a link.
   const [params, setParams] = useSearchParams();
   const [seed, setSeed] = useState(() => Number(params.get("seed")) || 1);
@@ -48,7 +51,8 @@ export function Comparison({ scene }: { scene: Scene }) {
     for (const [name, v] of Object.entries(knobs)) next.set(name, String(v));
     if (next.toString() !== params.toString()) setParams(next, { replace: true });
   }, [seed, knobs]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { setTick(-1); setPlaying(false); setCopied(false); }, [seed, knobs]); // any change returns to a paused start
+  const [guess, setGuess] = useState<string | null>(null);
+  useEffect(() => { setTick(-1); setPlaying(false); setCopied(false); setGuess(null); }, [seed, knobs]); // any change returns to a paused start
   useEffect(() => {
     if (!playing) return;
     if (finished) { setPlaying(false); return; }
@@ -74,6 +78,21 @@ export function Comparison({ scene }: { scene: Scene }) {
     }
     setMany(sums);
   };
+  // Predict-then-reveal: the reader picks the lane that comes out ahead on one metric before Start.
+  const metric = predict?.metric ?? "ticks";
+  const metricName = (METRIC_LABEL[metric] ?? metric).replace(/ \(.*\)$/, "").toLowerCase();
+  const prompt = predict?.prompt ?? `Before you press Start: which lane will do better on ${metricName}?`;
+  const actual = a && b ? (a.metrics[metric] === b.metrics[metric] ? TIE
+    : (metric === "defectsCaught") === (b.metrics[metric] > a.metrics[metric]) ? lanes[1][0] : lanes[0][0]) : TIE;
+  const choiceLabel = (c: string) => (c === TIE ? "About the same" : short(c));
+  const [mainKnob, ...moreKnobs] = Object.entries(scene.knobs);
+  const knobInput = ([name, spec]: (typeof moreKnobs)[number]) => (
+    <label key={name} style={{ display: "block" }}>
+      {spec.label ?? name}{" "}
+      <input type="range" min={spec.min} max={spec.max} step={spec.step ?? 1} value={k[name]}
+        onChange={(e) => set(name, Number(e.target.value))} /> {k[name]}
+    </label>
+  );
   const sign = (n: number) => (n > 0 ? `+${n}` : `${n}`);
 
   return (
@@ -81,15 +100,10 @@ export function Comparison({ scene }: { scene: Scene }) {
       <p><strong>Toy model</strong> (an illustration, not a benchmark)</p>
       <fieldset>
         <legend>Knobs</legend>
-        {Object.entries(scene.knobs).map(([name, spec]) => (
-          <label key={name} style={{ display: "block" }}>
-            {spec.label ?? name}{" "}
-            <input type="range" min={spec.min} max={spec.max} step={spec.step ?? 1} value={k[name]}
-              onChange={(e) => set(name, Number(e.target.value))} /> {k[name]}
-          </label>
-        ))}
+        {mainKnob && knobInput(mainKnob)}
         <details>
-          <summary>More options: seed, style, share link</summary>
+          <summary>More options: {moreKnobs.length ? "other knobs, " : ""}seed, style, share link</summary>
+          {moreKnobs.map(knobInput)}
           <label>Style <select value={rendererId} onChange={(e) => setRendererId(e.target.value)}>
             {renderers.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
           </select></label>{" "}
@@ -106,6 +120,16 @@ export function Comparison({ scene }: { scene: Scene }) {
             ))}
           </div>
         )}
+      </fieldset>
+
+      <fieldset className="predict" data-testid="predict" disabled={tick >= 0}>
+        <legend>Predict first</legend>
+        <p>{prompt}</p>
+        <div className="row">
+          {[...lanes.map(([n]) => n), TIE].map((c) => (
+            <label key={c}><input type="radio" name="predict" value={c} checked={guess === c} onChange={() => setGuess(c)} /> {choiceLabel(c)}</label>
+          ))}
+        </div>
       </fieldset>
 
       <p className="hint">Press <strong>Start</strong>, watch both lanes, then try a failure case. Changing a setting returns to a paused start.</p>
@@ -153,6 +177,17 @@ export function Comparison({ scene }: { scene: Scene }) {
                   <tr key={m}><th>{METRIC_LABEL[m] ?? m}</th><td>{a.metrics[m]}</td><td>{b.metrics[m]}</td><td>{sign(b.metrics[m] - a.metrics[m])}</td></tr>
                 ))}
               </tbody>
+              {guess && (
+                <tfoot>
+                  <tr data-testid="prediction-row" className={guess === actual ? "right" : "wrong"}>
+                    <th>Your prediction</th>
+                    <td colSpan={3}>
+                      You picked <strong>{choiceLabel(guess)}</strong> to do better on {metricName}; actual: <strong>{choiceLabel(actual)}</strong>.{" "}
+                      {guess === actual ? "Right." : "Not this time: look at the captions to see why."}
+                    </td>
+                  </tr>
+                </tfoot>
+              )}
             </table>
           </>
         ) : <p>Results appear when playback ends.</p>}

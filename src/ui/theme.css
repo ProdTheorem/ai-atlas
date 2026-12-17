@@ -71,3 +71,12 @@ svg *  { transition: fill 0.3s, stroke 0.3s; }
 @keyframes twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.8); } }
 .twinkle { animation: twinkle 2.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .twinkle { animation: none; } }
+
+/* Learning flow v2: predict, worked example, check question. Flat, no glow. */
+.predict p { margin: 0 0 8px; color: var(--text); }
+.predict .row { display: flex; gap: 18px; flex-wrap: wrap; }
+.predict input[type="radio"] { accent-color: var(--accent); }
+.predict:disabled { opacity: 0.7; }
+tr.wrong td { color: #f0a8b8; }
+tr.right td { color: #a8e0c0; }
+.example, .check { border-left: 3px solid var(--accent); padding-left: 14px; }

@@ -14,3 +14,10 @@ sources:
     date: 2023-05-06
     note: Plan-and-Solve Prompting; asking the model to plan before solving. Not checked by fetch tonight.
 lastReviewed: 2026-12-17
+predict:
+  prompt: "Which lane needs fewer rework loops?"
+  metric: rework
+example: "Asked to migrate an app from one auth library to another, an agent first lists the files, the order and the tests to run. It then avoids changing the login page before the session code it depends on."
+check:
+  question: "When is planning first a waste?"
+  answer: "On simple, one-step tasks the plan costs time and catches nothing. It also hurts when the plan itself is wrong, because the agent follows it faithfully. Plan for multi-step work and review the plan when the stakes are high."
