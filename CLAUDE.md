@@ -18,6 +18,7 @@ A visual field guide to working with AI for practising engineers: trade-offs, fa
 | Learning areas, trend signals | `docs/ATLAS_MAP.md` |
 | Research summaries | `docs/research/` |
 | What belongs in the Atlas | `CRITERIA.md`, `CONTRIBUTING.md` |
+| Owner's vocabulary log (append new terms) | `docs/VOCABULARY.md` |
 | Old specs, milestones | `docs/archive/` (historical, as of M0–M7) |
 
 ## Work loop
