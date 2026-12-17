@@ -15,7 +15,7 @@ Add agents while review keeps up: finish time falls and every defect is still ca
 
 # Failure mode
 
-The review bottleneck: output appears faster than humans can check it. Fixes: cap fleet size at review capacity, add automated gates before human review, and keep changes small enough to check quickly.
+No or incomplete verification, a failure group in the taxonomy of Cemri et al. (task verification): output appears faster than humans can check it. Fixes: cap fleet size at review capacity, add automated gates before human review, and keep changes small enough to check quickly.
 
 # Watch for
 

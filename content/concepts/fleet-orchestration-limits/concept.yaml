@@ -13,6 +13,10 @@ sources:
     author: Anthropic (engineering team)
     date: 2025-06-13
     note: How we built our multi-agent research system; covers when parallel agents pay off and their coordination cost. URL not checked this session.
+  - url: https://arxiv.org/abs/2503.13657
+    author: Mert Cemri et al.
+    date: 2025-03-17
+    note: Why do multi-agent LLM systems fail? Names 14 failure modes in three groups (specification, inter-agent misalignment, task verification). Taxonomy as recalled from the paper; URL not checked by fetch.
 lastReviewed: 2026-12-17
 hook: 'Ten agents can write code faster than one person can read it, so unchecked output piles up and defects ship.'
 watchHint: 'Watch the reviewer queue grow in the fleet lane, then count which outputs get skimmed and ship with a defect.'

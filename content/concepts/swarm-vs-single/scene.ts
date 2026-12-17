@@ -171,13 +171,15 @@ export default defineScene({
   ],
   presentation: {
     laneLabels: { single: 'Single agent (without)', swarm: 'Swarm (with)' },
-    failures: [{ label: 'Show the failure case', knob: 'coupling', value: 10 }],
+    failures: [
+      { label: 'Show the failure case: inter-agent misalignment', knob: 'coupling', value: 10 },
+    ],
     verdict: ({ single: a, swarm: b }) =>
       b.metrics.ticks < a.metrics.ticks && b.metrics.cost <= a.metrics.cost
         ? 'The swarm is faster and not costlier here.'
         : b.metrics.ticks < a.metrics.ticks
           ? 'The swarm is faster but costs more: you pay for speed.'
-          : 'The swarm does not pay off here: it is no faster and costs more. Coupling eats the gain.',
+          : 'The swarm does not pay off here: inter-agent misalignment (clashes, lost context) eats the gain and adds cost.',
   },
   knobs: {
     agents: { label: 'Agents in the swarm', min: 2, max: 5, default: 3 },

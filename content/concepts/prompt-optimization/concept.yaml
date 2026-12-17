@@ -1,0 +1,37 @@
+id: prompt-optimization
+title: Prompt optimization against a metric
+takeaway: A program can tune a prompt against an eval set better than hand edits, but only if the eval set is big enough that it cannot be memorised.
+category: evaluation
+level: core
+links:
+  - to: eval-gate-vs-vibes
+    rel: needs a measured eval set
+  - to: evaluator-optimizer-loop
+    rel: a loop that improves output; this one improves the prompt
+sources:
+  - url: https://arxiv.org/abs/2310.03714
+    author: Omar Khattab et al.
+    date: 2023-10-05
+    note: DSPy, compiling declarative language-model calls into self-improving pipelines. URL not checked by fetch.
+  - url: https://arxiv.org/abs/2507.19457
+    author: Lakshya A Agrawal et al.
+    date: 2025-07-25
+    note: GEPA, reflective prompt evolution that is reported to beat reinforcement learning on some tasks. Vendor-neutral paper; claim not verified here. URL not checked by fetch.
+lastReviewed: 2026-12-17
+hook: 'Hand-tuned prompts rest on a few cases you happened to read; a program can search far more, but it also overfits a small eval set.'
+watchHint: 'Compare each lane’s score on unseen cases, not the score it reports on its own eval set. Then press the failure case.'
+predict:
+  prompt: 'A program tunes a prompt on a big eval set while an engineer tweaks by hand. Which prompt does better on unseen cases?'
+  metric: quality
+  choices:
+    - text: 'The hand-tweaked prompt: a person knows what good looks like.'
+      lane: without
+    - text: 'The tuned prompt: it tried many more candidates against many cases.'
+      lane: with
+example: 'A team tunes a support-bot prompt on 5 saved tickets. It scores 5 out of 5, then fails on new tickets, because it learned those five rather than the task.'
+check:
+  question: 'Your tuned prompt scores 95% on the eval set. What do you check before shipping it?'
+  answer: 'Score it on held-out cases it never saw during tuning. A big gap between the two scores means the prompt was overfit to the eval set.'
+models:
+  tiers: [small, mid, frontier]
+  why: 'Smaller models are more sensitive to wording, so tuning pays off most there, and so does overfitting.'
