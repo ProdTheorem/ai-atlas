@@ -7,14 +7,14 @@ blurb: HashiCorp co-founder and Ghostty author who adopted agents step by step, 
 practices:
   - name: Engineer the harness
     why: Each time an agent makes a mistake, change its instructions or tools so it cannot make that mistake again.
-    concepts: [agent-skills-vs-prompt-dump, agent-native-cli]
+    concepts: [harness-engineering, agent-skills-vs-prompt-dump, agent-native-cli]
     source:
       url: https://mitchellh.com/writing/my-ai-adoption-journey
       date: 2026-02-05
       note: Post "My AI Adoption Journey", step 5 "Engineer the Harness" (AGENTS.md and better tools)
   - name: End-of-day agents
     why: Start agents on research or triage before stopping work, so time you are away still produces something to review.
-    concepts: [human-in-the-loop-review]
+    concepts: [background-agents, human-in-the-loop-review]
     source:
       url: https://mitchellh.com/writing/my-ai-adoption-journey
       date: 2026-02-05

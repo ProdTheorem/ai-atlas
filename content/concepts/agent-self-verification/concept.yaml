@@ -1,0 +1,37 @@
+id: agent-self-verification
+title: Agent self-verification
+takeaway: Letting the agent run tests, linters and the app catches its bugs before you see them, but only as well as the checks are good.
+category: evaluation
+level: core
+links:
+  - to: acceptance-criteria
+    rel: criteria say what the agent should check against
+  - to: human-in-the-loop-review
+    rel: your review stays, but sees fewer obvious bugs
+sources:
+  - url: https://www.anthropic.com/engineering/building-effective-agents
+    author: Anthropic (Erik Schluntz, Barry Zhang)
+    date: 2024-12-19
+    note: 'Says agents should gain "ground truth" from the environment at each step, such as tool results or code execution. URL not checked by fetch.'
+  - url: https://www.anthropic.com/engineering/claude-code-best-practices
+    author: Anthropic (Boris Cherny)
+    date: 2025-04-18
+    note: 'Recommends giving the agent tests or other ways to check its work. URL not checked by fetch.'
+lastReviewed: 2026-12-17
+hook: 'An agent that cannot run your tests will say it is done; one that can will find its own bugs first.'
+watchHint: 'Watch bugs reaching review: the unchecked lane ships them, the checking lane fixes some first.'
+predict:
+  prompt: 'Which lane sends fewer bugs to your review?'
+  metric: rework
+  choices:
+    - text: 'The agent that only reports done, since it makes fewer bugs overall.'
+      lane: without
+    - text: 'The agent that runs checks, since it catches and fixes many bugs first.'
+      lane: with
+example: 'You give the agent the test command and a lint script in AGENTS.md. It fixes two failing tests itself before it opens the PR.'
+check:
+  question: 'When does self-verification fail?'
+  answer: 'When the checks are weak or missing. Green tests that cover nothing give false confidence, and the run adds time and cost.'
+models:
+  tiers: [mid, frontier]
+  why: 'Running a check, reading failures and fixing them takes a capable agent loop.'
