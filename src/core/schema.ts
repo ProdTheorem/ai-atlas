@@ -14,6 +14,9 @@ export const categoryEnum = z.enum([
 export const CATEGORIES = categoryEnum.options;
 export type Category = z.infer<typeof categoryEnum>;
 
+export const TIERS = ["small", "mid", "frontier"] as const;
+export type Tier = (typeof TIERS)[number];
+
 export const conceptSchema = z.strictObject({
   id: conceptId,
   title: z.string().min(1),
@@ -32,6 +35,8 @@ export const conceptSchema = z.strictObject({
   }).optional(),
   example: z.string().min(1).optional(),
   check: z.strictObject({ question: z.string().min(1), answer: z.string().min(1) }).optional(),
+  /** Optional hint: which model tiers this technique matters most for. */
+  models: z.strictObject({ tiers: z.array(z.enum(TIERS)).min(1), why: z.string().min(1) }).optional(),
 });
 
 export type ConceptMeta = z.infer<typeof conceptSchema>;

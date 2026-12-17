@@ -25,3 +25,6 @@ example: "Running the lint, unit and type-check jobs in parallel cuts a 9-minute
 check:
   question: "You split work across four workers but it got no faster. What is the likely reason?"
   answer: "The subtasks depend on each other, so workers wait in a chain and you pay coordination overhead for nothing. Parallelise only independent pieces."
+models:
+  tiers: [small, mid]
+  why: "Fan-out is affordable with cheap, fast tiers."

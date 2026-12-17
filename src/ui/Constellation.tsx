@@ -5,7 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { buildGalaxy } from "../core/galaxy.ts";
 import { buildGraph, neighbours, type LearningPath } from "../core/graph.ts";
 import type { Concept } from "../core/registry.ts";
-import { CATEGORIES, type Category } from "../core/schema.ts";
+import { CATEGORIES, TIERS, type Category } from "../core/schema.ts";
 import { AREA_COLOURS, areaLabel } from "./areas.ts";
 import { useSearchParams } from "react-router-dom";
 import { backdrop, DEFAULT_STAR, Star, STAR_VARIANTS, type StarVariant } from "./Star.tsx";
@@ -27,6 +27,7 @@ export function Constellation({ concepts, path }: { concepts: Map<string, Concep
   const [view, setView] = useState<"graph" | "list">("graph");
   const [cats, setCats] = useState<Set<string>>(new Set());
   const [levels, setLevels] = useState<Set<string>>(new Set());
+  const [tiers, setTiers] = useState<Set<string>>(new Set());
   const [hover, setHover] = useState<string | null>(null);
   const graph = useMemo(() => buildGraph(concepts), [concepts]);
   const galaxy = useMemo(() => buildGalaxy(concepts, graph), [concepts, graph]);
@@ -75,7 +76,8 @@ export function Constellation({ concepts, path }: { concepts: Map<string, Concep
   useEffect(() => () => cancelAnimationFrame(anim.current), []);
 
   const detail = cam.k >= DETAIL_K;
-  const visible = (c: { category: string; level: string }) => (!cats.size || cats.has(c.category)) && (!levels.size || levels.has(c.level));
+  const visible = (c: { id: string; category: string; level: string }) => (!cats.size || cats.has(c.category)) && (!levels.size || levels.has(c.level))
+    && (!tiers.size || !!concepts.get(c.id)?.models?.tiers.some((t) => tiers.has(t)));
   const shown = graph.nodes.filter(visible).length;
   const near = hover ? neighbours(graph, hover) : null;
   const pathEdges = new Set((path?.ids ?? []).slice(1).map((id, i) => [path!.ids[i], id].sort().join("|")));
@@ -127,7 +129,13 @@ export function Constellation({ concepts, path }: { concepts: Map<string, Concep
         {LEVELS.map((l) => (
           <button key={l} aria-pressed={levels.has(l)} onClick={() => toggle(levels, l, setLevels)}>{l}</button>
         ))}
-        {(cats.size > 0 || levels.size > 0) && <button onClick={() => { setCats(new Set()); setLevels(new Set()); }}>Clear filters</button>}
+        <span role="group" aria-label="Model tier" style={{ display: "contents" }}>
+          {TIERS.map((t) => (
+            <button key={t} data-testid={`tier-${t}`} aria-pressed={tiers.has(t)} onClick={() => toggle(tiers, t, setTiers)}>{t} model</button>
+          ))}
+        </span>
+        <Link to="/models" style={{ alignSelf: "center" }}>Choosing a model</Link>
+        {(cats.size > 0 || levels.size > 0 || tiers.size > 0) && <button onClick={() => { setCats(new Set()); setLevels(new Set()); setTiers(new Set()); }}>Clear filters</button>}
         {view === "graph" && <>
           <button onClick={() => zoomBy(STEP)} disabled={cam.k >= MAX_K}>Zoom in</button>
           <button onClick={() => zoomBy(1 / STEP)} disabled={cam.k <= MIN_K}>Zoom out</button>

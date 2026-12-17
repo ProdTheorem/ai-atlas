@@ -21,3 +21,6 @@ example: "A team asks an agent to add CSV export. With only 'make it work' as th
 check:
   question: "Your gate's criteria are so strict that nearly every change fails. What goes wrong, and what is the fix?"
   answer: "Good work gets rejected and reworked, so time and cost climb with no gain in quality. Keep only criteria that are checkable and tied to real risk, and drop style rules a linter already covers."
+models:
+  tiers: [small, mid, frontier]
+  why: "Every tier needs a clear done-check; weaker models drift more without one."

@@ -21,3 +21,6 @@ example: "A coding agent has 30 house guides (release steps, migrations, style).
 check:
   question: "A skill exists for database migrations, but the agent never uses it. What is the most likely cause?"
   answer: "Its description does not match how tasks are phrased, so the agent never picks it. Rewrite the description with the words users actually use, such as 'schema change' or 'add a column'."
+models:
+  tiers: [small, mid]
+  why: "Small models lose the thread in long prompts, so loading only the needed skill helps most."
