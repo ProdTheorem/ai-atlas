@@ -1,0 +1,33 @@
+id: memory-and-compaction
+title: Memory and compaction
+takeaway: Compact long sessions into a summary plus a notes file; compact too hard and the agent forgets a decision and redoes work.
+category: context
+level: core
+links:
+  - to: context-window-budget
+    rel: compaction is one way to stay inside the budget
+  - to: context-offloading
+    rel: the notes file is a form of offloading
+sources:
+  - url: https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents
+    author: Anthropic
+    date: 2025-09-29
+    note: Describes compaction and structured note-taking for long-running agents. URL not checked by fetch.
+lastReviewed: 2026-12-17
+hook: 'A long session either overflows and forgets its early decisions, or is compacted and risks the summary dropping one.'
+watchHint: 'Count the decisions each lane forgets and the work it then redoes, and what the notes file costs.'
+predict:
+  prompt: 'A ten-step session depends on early decisions. Which lane redoes more work?'
+  metric: rework
+  choices:
+    - text: 'The raw transcript overflows and forgets early decisions, so work is redone.'
+      lane: without
+    - text: 'The summary plus notes file keeps key decisions, so little work is redone.'
+      lane: with
+example: "An agent decides on day one to use the v2 API. Hours later the raw transcript has scrolled that decision away and it builds against v1. With a notes file saying 'use v2', the compacted session keeps it, unless an over-eager summary drops an unrecorded decision."
+check:
+  question: 'Compaction dropped a decision and the agent redid work. What is the fix?'
+  answer: 'Write key decisions to a durable notes file before compacting, compact less aggressively, and re-read the notes after each compaction.'
+models:
+  tiers: [small, mid, frontier]
+  why: 'Every tier has a finite window; bigger windows delay overflow but do not remove it.'
