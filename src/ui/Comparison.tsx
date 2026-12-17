@@ -1,7 +1,14 @@
 // Comparison lanes (FR-3): every lane of a scene plays in sync on one tick clock, then a results strip compares them.
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
-import { resolveKnobs, simulate, type Knobs, type Scene } from '../core/scene.ts'
+import {
+  METRIC_BETTER,
+  resolveKnobs,
+  simulate,
+  type Knobs,
+  type MetricName,
+  type Scene,
+} from '../core/scene.ts'
 import { stateAt } from '../core/state.ts'
 import { prefersReducedMotion } from './motion.ts'
 import { renderers } from './renderers/index.ts'
@@ -14,6 +21,8 @@ const METRIC_HELP: Record<string, string> = {
   rework: 'Times work had to be redone or a wrong turn fixed. Lower is better.',
   defectsCaught:
     'Problems a checkpoint stopped before they shipped. Higher means more were caught.',
+  latency: 'Wall-clock time the user waits, in milliseconds on the critical path. Lower is faster.',
+  quality: "Good outcomes, such as correct answers, in the scene's own points. Higher is better.",
 }
 const VIEWPORT = { width: 480, height: 200 }
 const METRIC_LABEL: Record<string, string> = {
@@ -21,9 +30,16 @@ const METRIC_LABEL: Record<string, string> = {
   cost: 'Cost (units)',
   rework: 'Rework loops',
   defectsCaught: 'Defects caught by the gate',
+  latency: 'Latency (ms)',
+  quality: 'Quality (points)',
 }
 
-export type Predict = { prompt: string; metric?: 'ticks' | 'cost' | 'rework' | 'defectsCaught' }
+export type Predict = { prompt: string; metric?: MetricName }
+/** An absent optional metric (latency, quality) reads as 0. */
+const val = (m: Partial<Record<MetricName, number>>, k: MetricName) => m[k] ?? 0
+/** Is going from a to b better, worse or the same on metric k? */
+const direction = (k: MetricName, a: number, b: number) =>
+  a === b ? 'same' : (METRIC_BETTER[k] === 'higher') === b > a ? 'better' : 'worse'
 const TIE = 'tie'
 
 /** One guided flow: Predict (with an optional real case as context) → Watch → Results. */
@@ -96,14 +112,15 @@ export function Comparison({
   const pres = scene.presentation
   const [a, b] = lanes.map(([, tl]) => tl)
   const short = (n: string) => (pres?.laneLabels[n] ?? n).replace(/ \(.*\)$/, '')
-  const [many, setMany] = useState<Record<string, Record<string, number>> | null>(null)
+  const [many, setMany] = useState<Record<string, Partial<Record<MetricName, number>>> | null>(null)
   useEffect(() => setMany(null), [knobs, scene])
   const runMany = () => {
-    const sums: Record<string, Record<string, number>> = {}
+    const sums: Record<string, Partial<Record<MetricName, number>>> = {}
     for (let sd = 1; sd <= SEEDS; sd++) {
       for (const [name, tl] of Object.entries(simulate(scene, sd, knobs))) {
         const row = (sums[name] ??= {})
-        for (const [m, v] of Object.entries(tl.metrics)) row[m] = (row[m] ?? 0) + v / SEEDS
+        for (const [m, v] of Object.entries(tl.metrics) as [MetricName, number][])
+          row[m] = (row[m] ?? 0) + v / SEEDS
       }
     }
     setMany(sums)
@@ -115,11 +132,11 @@ export function Comparison({
     predict?.prompt ?? `Before you press Start: which lane will do better on ${metricName}?`
   const actual =
     a && b
-      ? a.metrics[metric] === b.metrics[metric]
-        ? TIE
-        : (metric === 'defectsCaught') === b.metrics[metric] > a.metrics[metric]
-          ? lanes[1][0]
-          : lanes[0][0]
+      ? {
+          same: TIE,
+          better: lanes[1][0],
+          worse: lanes[0][0],
+        }[direction(metric, val(a.metrics, metric), val(b.metrics, metric))]
       : TIE
   const choiceLabel = (c: string) => (c === TIE ? 'About the same' : short(c))
   const [mainKnob, ...moreKnobs] = Object.entries(scene.knobs)
@@ -314,9 +331,18 @@ export function Comparison({
                 {(pres?.metrics ?? ['ticks', 'cost', 'rework']).map((m) => (
                   <tr key={m}>
                     <th>{METRIC_LABEL[m] ?? m}</th>
-                    <td>{a.metrics[m]}</td>
-                    <td>{b.metrics[m]}</td>
-                    <td>{sign(b.metrics[m] - a.metrics[m])}</td>
+                    <td>{val(a.metrics, m)}</td>
+                    <td>{val(b.metrics, m)}</td>
+                    <td
+                      className={`diff-${direction(m, val(a.metrics, m), val(b.metrics, m))}`}
+                      data-testid={`diff-${m}`}
+                    >
+                      {sign(val(b.metrics, m) - val(a.metrics, m))}
+                      <span className="sr-only">
+                        {' '}
+                        ({direction(m, val(a.metrics, m), val(b.metrics, m))})
+                      </span>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -360,8 +386,8 @@ export function Comparison({
               {(pres?.metrics ?? ['ticks', 'cost', 'rework']).map((m) => (
                 <tr key={m}>
                   <th>{METRIC_LABEL[m] ?? m}</th>
-                  <td>{many[lanes[0][0]][m].toFixed(1)}</td>
-                  <td>{many[lanes[1][0]][m].toFixed(1)}</td>
+                  <td>{val(many[lanes[0][0]], m).toFixed(1)}</td>
+                  <td>{val(many[lanes[1][0]], m).toFixed(1)}</td>
                 </tr>
               ))}
             </tbody>

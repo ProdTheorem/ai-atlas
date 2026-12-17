@@ -4,7 +4,29 @@ import { createRng, type Rng } from './rng.ts'
 export type EventKind =
   'spawn' | 'assign' | 'work' | 'wait' | 'message' | 'gate-pass' | 'gate-fail' | 'merge' | 'done'
 
-export type Metrics = { ticks: number; cost: number; rework: number; defectsCaught: number }
+/**
+ * latency (ms on the critical path) and quality (points, e.g. correct answers) are optional:
+ * a lane has them only if one of its events adds to them, so older scenes are unchanged.
+ */
+export type Metrics = {
+  ticks: number
+  cost: number
+  rework: number
+  defectsCaught: number
+  latency?: number
+  quality?: number
+}
+export type MetricName = keyof Metrics
+/** Every metric with its better direction. Single source for validation, claims and the UI. */
+export const METRIC_BETTER = {
+  ticks: 'lower',
+  cost: 'lower',
+  rework: 'lower',
+  defectsCaught: 'higher',
+  latency: 'lower',
+  quality: 'higher',
+} as const satisfies Record<MetricName, 'lower' | 'higher'>
+export const METRIC_NAMES = Object.keys(METRIC_BETTER) as [MetricName, ...MetricName[]]
 
 export type SimEvent = {
   t: number
@@ -27,7 +49,7 @@ export type Presentation = Readonly<{
   laneLabels: Readonly<Record<string, string>>
   /** One button per failure case: sets a knob to a value. */
   failures: readonly { label: string; knob: string; value: number }[]
-  metrics?: readonly (keyof Metrics)[]
+  metrics?: readonly MetricName[]
   verdict: (tl: Readonly<Record<string, Timeline>>) => string
 }>
 
@@ -82,9 +104,8 @@ export function defineScene(def: Scene): Scene {
   } else if (laneNames.length > 1 || def.claims?.length) {
     throw new Error('A scene with two lanes or with claims needs roles: { without, with }')
   }
-  const metricNames = ['ticks', 'cost', 'rework', 'defectsCaught']
   for (const c of def.claims ?? []) {
-    if (!metricNames.includes(c.measure) && !def.measures?.[c.measure])
+    if (!(METRIC_NAMES as string[]).includes(c.measure) && !def.measures?.[c.measure])
       throw new Error(`claim "${c.says}": unknown measure "${c.measure}"`)
   }
   for (const [name, k] of Object.entries(def.knobs)) {
@@ -117,6 +138,10 @@ export function metricsOf(events: readonly SimEvent[]): Metrics {
     m.cost += e.metrics?.cost ?? 0
     m.rework += e.metrics?.rework ?? 0
     m.defectsCaught += e.metrics?.defectsCaught ?? 0
+    for (const opt of ['latency', 'quality'] as const) {
+      const d = e.metrics?.[opt]
+      if (d !== undefined) m[opt] = (m[opt] ?? 0) + d
+    }
   }
   return m
 }
