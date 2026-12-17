@@ -21,3 +21,6 @@ example: "For extracting invoice totals you want temperature 0, so the same inpu
 check:
   question: "You need varied ideas but also few nonsense answers. What do you do?"
   answer: "Use a moderate temperature and generate several candidates, then filter or rank them with a check. Raising temperature alone buys variety at the price of more off-target outputs."
+models:
+  tiers: [small, mid]
+  why: "Small and mid tiers vary more run to run, so sampling settings matter most there."

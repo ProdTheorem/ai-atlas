@@ -21,3 +21,6 @@ example: "Asked to migrate an app from one auth library to another, an agent fir
 check:
   question: "When is planning first a waste?"
   answer: "On simple, one-step tasks the plan costs time and catches nothing. It also hurts when the plan itself is wrong, because the agent follows it faithfully. Plan for multi-step work and review the plan when the stakes are high."
+models:
+  tiers: [mid, frontier]
+  why: "Planning is the hard step: use a stronger tier to plan and a cheaper one to execute."

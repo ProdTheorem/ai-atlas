@@ -25,3 +25,6 @@ example: "Classifying support tickets into five categories works well with a sma
 check:
   question: "The small model looks great in the demo but fails in production. What did you skip?"
   answer: "Measuring on your own task mix. Demos are usually easy cases, and the small model's error rate climbs on the hard ones. Build an eval set from real traffic before switching."
+models:
+  tiers: [small, frontier]
+  why: "The core trade-off between the cheapest and most capable tiers."

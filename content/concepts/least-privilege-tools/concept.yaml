@@ -25,3 +25,6 @@ example: "A docs agent only needs to read the repo and open pull requests. Givin
 check:
   question: "Least privilege is on, yet the agent still did damage with an allowed tool. How?"
   answer: "An allowlist limits which tools run, not how they are used. A permitted 'write file' can still overwrite something important. Add scoped arguments, review steps or sandboxes for risky allowed tools."
+models:
+  tiers: [small, mid, frontier]
+  why: "Tool scope limits the damage whichever tier picks the tool."

@@ -25,3 +25,6 @@ example: "An agent extracts order data into JSON. Without a schema, one reply in
 check:
   question: "Your schema validation passes 100%. Can you ship?"
   answer: "Not yet. The schema checks shape, not truth, so a well-formed wrong value still passes. Add value checks, cross-field rules or an eval for correctness."
+models:
+  tiers: [small]
+  why: "Small models break formats most often, so schema checks pay off there."

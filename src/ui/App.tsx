@@ -5,6 +5,7 @@ import { paths } from "../core/content.ts";
 import { Constellation } from "./Constellation.tsx";
 import { ConceptPage } from "./ConceptPage.tsx";
 import { StarPrototypes } from "./StarPrototypes.tsx";
+import { ModelsGuide } from "./ModelsGuide.tsx";
 import { Playground } from "./Playground.tsx";
 
 type Props = { concepts: Map<string, Concept> };
@@ -32,6 +33,7 @@ export function App({ concepts, scenes }: AppProps) {
     <Routes>
       <Route path="/" element={<Home concepts={concepts} />} />
       <Route path="/c/:id" element={<ConceptRoute concepts={concepts} scenes={scenes} />} />
+      <Route path="/models" element={<ModelsGuide />} />
       <Route path="/stars" element={<StarPrototypes />} />
       <Route path="/playground" element={<Playground scenes={scenes} />} />
       <Route path="*" element={<main><h1>Not found</h1><Link to="/">Home</Link></main>} />
