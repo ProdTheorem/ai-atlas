@@ -62,7 +62,9 @@ export function ProgressPage({
                 className="pp-badge fade-in"
                 data-testid={`badge-${b.id}`}
                 style={
-                  { '--c': AREA_COLOURS[b.id as Category] ?? 'var(--accent)' } as CSSProperties
+                  {
+                    '--c': (b.kind === 'Area' && AREA_COLOURS[b.id as Category]) || 'var(--accent)',
+                  } as CSSProperties
                 }
               >
                 <span aria-hidden="true">✓</span> {b.title}
@@ -117,7 +119,7 @@ export function ProgressPage({
           <ul className="pp-areas">
             {trackCounts.map((t) => (
               <li key={t.id} data-testid={`pp-track-${t.id}`}>
-                <span>{t.title}</span>
+                <Link to={`/tracks/${t.id}`}>{t.title}</Link>
                 <span className="pp-count">
                   {t.done}/{t.total}
                 </span>

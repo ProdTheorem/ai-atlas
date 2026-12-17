@@ -136,3 +136,16 @@ it('"Your progress" shows badges, milestones and resets after confirming', () =>
   expect(screen.getByTestId('progress-summary').textContent).toMatch(/^0 of/)
   expect(screen.getByTestId('side-progress')).toBeTruthy()
 })
+
+it('a finished track earns a track badge', async () => {
+  const { tracks, goals } = await import('../src/core/content.ts')
+  const { trackConcepts } = await import('../src/core/tracks.ts')
+  const t = tracks[0]
+  page('/progress')
+  expect(screen.getByTestId(`pp-track-${t.id}`)).toBeTruthy()
+  expect(screen.queryByTestId(`badge-${t.id}`)).toBeNull()
+  cleanup()
+  for (const id of trackConcepts(t, goals)) progressStore.finish(id)
+  page('/progress')
+  expect(screen.getByTestId(`badge-${t.id}`).textContent).toMatch(/Track complete/)
+})

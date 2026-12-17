@@ -1,0 +1,13 @@
+id: model-cost-specialist
+title: Model & cost specialist
+order: 5
+role: You pick the models and serving setup, and you answer for the bill and the latency.
+outcomes:
+  - Choose a model on your own evals, not a leaderboard
+  - Cut cost and latency with caching, batching and thinking budgets
+  - Route between models and keep quality steady when versions change
+sections:
+  - goal: choosing-models
+  - title: Spending less
+    practitioner: [semantic-cache, context-window-budget, retries-and-fallbacks]
+    expert: [data-flywheel]
