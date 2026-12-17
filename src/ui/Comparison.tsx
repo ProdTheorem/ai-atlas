@@ -61,6 +61,7 @@ export function Comparison({
   step,
   onStep,
   onFinished,
+  onPredicted,
   hint,
   afterResults,
   finale,
@@ -71,6 +72,8 @@ export function Comparison({
   onStep: (s: Step) => void
   /** Told whether the run has reached its end, so the page can allow Continue. */
   onFinished?: (done: boolean) => void
+  /** Told, once a run ends after a prediction, whether the prediction was right. */
+  onPredicted?: (right: boolean) => void
   /** Shown on Watch before Start: what to look for. */
   hint?: ReactNode
   /** Shown on Result under the table: takeaway and explanation. */
@@ -167,6 +170,9 @@ export function Comparison({
           worse: lanes[0][0],
         }[direction(metric, val(a.metrics, metric), val(b.metrics, metric))]
       : TIE
+  useEffect(() => {
+    if (finished && guess) onPredicted?.(guess === actual)
+  }, [finished, guess, actual]) // eslint-disable-line react-hooks/exhaustive-deps
   // Choices are outcome sentences mapped to a lane; without them the radios are the lane names.
   const laneOf = { without: lanes[0]?.[0], with: lanes[1]?.[0], tie: TIE }
   const options = predict?.choices

@@ -5,6 +5,7 @@ import { reviewDue } from '../core/review.ts'
 import type { Concept } from '../core/registry.ts'
 import type { Scene } from '../core/scene.ts'
 import { Comparison, type Step } from './Comparison.tsx'
+import { progressStore } from './progress.ts'
 
 /** Minimal lesson rendering: "#" headings and blank-line paragraphs. Real styling waits for M5. */
 function Lesson({ text, sub = false }: { text: string; sub?: boolean }) {
@@ -112,6 +113,10 @@ export function ConceptPage({
   }, [canContinue, at, setStep]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => setStepRaw('hook'), [concept.id])
+  // Done once the reader moves past the last step (Check, when the lesson has one).
+  useEffect(() => {
+    if (step === 'next') progressStore.finish(concept.id)
+  }, [step, concept.id])
   // Move focus to the new step's heading (not on first load), so Enter and screen readers follow.
   const first = useRef(true)
   useEffect(() => {
@@ -274,6 +279,7 @@ export function ConceptPage({
           step={step}
           onStep={setStep}
           onFinished={setWatchDone}
+          onPredicted={(right) => progressStore.predicted(concept.id, right)}
           hint={watchFor}
           afterResults={explanation}
           finale={finale}

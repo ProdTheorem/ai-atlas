@@ -11,8 +11,10 @@ import { Playground } from './Playground.tsx'
 import { Sidebar } from './Sidebar.tsx'
 import { AreasPage, PathsPage } from './NavPages.tsx'
 import { GoalPage } from './GoalPage.tsx'
+import { ProgressPage } from './ProgressPage.tsx'
 import { TrackPage, TracksPage } from './TracksPage.tsx'
 import { entrance, type Origin } from './motion.ts'
+import { trackConcepts } from '../core/tracks.ts'
 
 type Props = { concepts: Map<string, Concept> }
 type AppProps = Props & { scenes: Map<string, Scene> }
@@ -99,6 +101,19 @@ export function App({ concepts, scenes }: AppProps) {
           />
           <Route path="/areas" element={<AreasPage concepts={concepts} />} />
           <Route path="/c/:id" element={<ConceptRoute concepts={concepts} scenes={scenes} />} />
+          <Route
+            path="/progress"
+            element={
+              <ProgressPage
+                concepts={concepts}
+                tracks={tracks.map((t) => ({
+                  id: t.id,
+                  title: t.title,
+                  ids: trackConcepts(t, goals).filter((id) => concepts.has(id)),
+                }))}
+              />
+            }
+          />
           <Route path="/models" element={<ModelsGuide />} />
           <Route path="/stars" element={<StarPrototypes />} />
           <Route path="/playground" element={<Playground scenes={scenes} />} />
