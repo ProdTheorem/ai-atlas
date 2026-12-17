@@ -8,6 +8,7 @@ path:
     [
       agent-instructions-file,
       agent-self-verification,
+      pass-at-k,
       sandboxed-code-execution,
       context-window-budget,
       agent-skills-vs-prompt-dump,

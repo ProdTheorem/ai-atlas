@@ -1,0 +1,39 @@
+id: pass-at-k
+title: Pass at k
+takeaway: An agent can pass or fail the same task on different runs, so judge a change by several runs, not one.
+category: evaluation
+level: core
+links:
+  - to: eval-gate-vs-vibes
+    rel: repeated runs make an eval gate trustworthy
+  - to: llm-judge-calibration
+    rel: a flaky grader adds noise on top of run noise
+  - to: agent-self-verification
+    rel: self-checks are one more run-to-run variable
+sources:
+  - url: https://arxiv.org/abs/2107.03374
+    author: Mark Chen et al. (OpenAI)
+    date: 2021-07-07
+    note: Evaluating Large Language Models Trained on Code; defines pass@k. URL not opened in this session.
+  - url: https://arxiv.org/abs/2406.12045
+    author: Shunyu Yao et al.
+    date: 2024-06-17
+    note: tau-bench; introduces pass^k, the chance that all k runs succeed. URL not opened in this session.
+lastReviewed: 2026-12-17
+hook: 'An agent that passes once may fail the next run, so one run can approve a bad change or reject a good one.'
+watchHint: 'Compare wrong verdicts in each lane: one run decides on one coin flip, k runs vote.'
+predict:
+  prompt: 'Six changes, some truly good and some truly bad. Which lane gets more verdicts wrong?'
+  metric: defectsCaught
+  choices:
+    - text: 'One run gets more wrong: a lucky pass or unlucky fail decides.'
+      lane: without
+    - text: 'Several runs get more wrong: extra runs add extra noise.'
+      lane: with
+example: 'A prompt change passes your test once, so you ship it. Rerun it ten times and it passes only four. The one lucky run hid a change that fails most of the time.'
+check:
+  question: 'Your grader wrongly flips about 40% of results. Do more runs per change fix it?'
+  answer: 'No. With a noisy grader the pass rates of good and bad changes sit close together, so more runs only average over noise. Fix or calibrate the grader first.'
+models:
+  tiers: [small, mid, frontier]
+  why: 'Any model sampling at nonzero temperature varies between runs; agents compound it over many steps.'
