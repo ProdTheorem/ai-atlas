@@ -1,25 +1,36 @@
 // Auto-discovers content/concepts/<id>/ at build time (FR-1.4). No registry edits needed.
-import { buildRegistry, folderOf } from "./registry.ts";
-import { parse as parseYaml } from "yaml";
-import type { LearningPath } from "./graph.ts";
-import type { Scene } from "./scene.ts";
+import { buildRegistry, folderOf } from './registry.ts'
+import { parse as parseYaml } from 'yaml'
+import type { LearningPath } from './graph.ts'
+import type { Scene } from './scene.ts'
 
-const yamlFiles = import.meta.glob<string>("/content/concepts/*/concept.yaml", {
-  query: "?raw",
-  import: "default",
+const yamlFiles = import.meta.glob<string>('/content/concepts/*/concept.yaml', {
+  query: '?raw',
+  import: 'default',
   eager: true,
-});
-const lessonFiles = import.meta.glob<string>("/content/concepts/*/lesson.md", {
-  query: "?raw",
-  import: "default",
+})
+const lessonFiles = import.meta.glob<string>('/content/concepts/*/lesson.md', {
+  query: '?raw',
+  import: 'default',
   eager: true,
-});
+})
 
-export const concepts = buildRegistry(yamlFiles, lessonFiles);
+export const concepts = buildRegistry(yamlFiles, lessonFiles)
 
 // Optional content/concepts/<id>/scene.ts, keyed by concept id.
-const sceneFiles = import.meta.glob<Scene>("/content/concepts/*/scene.ts", { import: "default", eager: true });
-export const scenes = new Map(Object.entries(sceneFiles).map(([path, scene]) => [folderOf(path)!, scene]));
+const sceneFiles = import.meta.glob<Scene>('/content/concepts/*/scene.ts', {
+  import: 'default',
+  eager: true,
+})
+export const scenes = new Map(
+  Object.entries(sceneFiles).map(([path, scene]) => [folderOf(path)!, scene]),
+)
 
-const pathFiles = import.meta.glob<string>("/content/paths/*.yaml", { query: "?raw", import: "default", eager: true });
-export const paths: LearningPath[] = Object.entries(pathFiles).sort().map(([, text]) => parseYaml(text) as LearningPath);
+const pathFiles = import.meta.glob<string>('/content/paths/*.yaml', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+})
+export const paths: LearningPath[] = Object.entries(pathFiles)
+  .sort()
+  .map(([, text]) => parseYaml(text) as LearningPath)

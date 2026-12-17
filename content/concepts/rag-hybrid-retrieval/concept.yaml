@@ -19,12 +19,12 @@ sources:
     note: Combines embeddings with BM25 keyword search to cut failed retrievals. The vendor's own claims. URL not checked by fetch.
 lastReviewed: 2026-12-17
 predict:
-  prompt: "Which lane misses more documents when queries are error codes?"
+  prompt: 'Which lane misses more documents when queries are error codes?'
   metric: rework
 example: "A support bot searches a help centre. 'How do I reset my password?' works with embeddings. 'ERR-4172' does not, because the code has no meaning to embed; keyword search finds the page that contains it."
 check:
-  question: "When can adding keyword search make retrieval worse?"
-  answer: "When its weight is too high, it drowns paraphrase matches. Tune the weight on your own query mix."
+  question: 'When can adding keyword search make retrieval worse?'
+  answer: 'When its weight is too high, it drowns paraphrase matches. Tune the weight on your own query mix.'
 models:
   tiers: [small, mid]
-  why: "Smaller models rely more on what retrieval hands them, so missed documents hurt them most."
+  why: 'Smaller models rely more on what retrieval hands them, so missed documents hurt them most.'

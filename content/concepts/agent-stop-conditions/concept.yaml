@@ -19,12 +19,12 @@ sources:
     note: ReAct, the reason-and-act loop most agents are built on. URL not checked by fetch.
 lastReviewed: 2026-12-17
 predict:
-  prompt: "Which lane spends more steps when tasks are impossible?"
+  prompt: 'Which lane spends more steps when tasks are impossible?'
   metric: cost
-example: "A coding agent keeps retrying a test that fails because of a missing credential. With a 6-step cap it stops and hands back a note, instead of spending 14 steps and making unrelated edits."
+example: 'A coding agent keeps retrying a test that fails because of a missing credential. With a 6-step cap it stops and hands back a note, instead of spending 14 steps and making unrelated edits.'
 check:
-  question: "What is the risk of setting the cap very low?"
-  answer: "It cuts off tasks that needed a few more steps. Set the cap from how many steps normal successes need and review the stops."
+  question: 'What is the risk of setting the cap very low?'
+  answer: 'It cuts off tasks that needed a few more steps. Set the cap from how many steps normal successes need and review the stops.'
 models:
   tiers: [mid, frontier]
-  why: "Long agent loops run on capable tiers, and those are the expensive ones to leave uncapped."
+  why: 'Long agent loops run on capable tiers, and those are the expensive ones to leave uncapped.'

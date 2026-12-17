@@ -19,12 +19,12 @@ sources:
     note: Practical advice on aligning a judge with a domain expert's labels. URL not checked by fetch.
 lastReviewed: 2026-12-17
 predict:
-  prompt: "Can a judge agree with the truth 90% of the time and still miss most bad outputs?"
+  prompt: 'Can a judge agree with the truth 90% of the time and still miss most bad outputs?'
   metric: rework
-example: "Only 1 in 10 answers is bad. A judge that passes everything is right 90% of the time and catches none. Hand-labelled cases reveal that, an agreement score does not."
+example: 'Only 1 in 10 answers is bad. A judge that passes everything is right 90% of the time and catches none. Hand-labelled cases reveal that, an agreement score does not.'
 check:
-  question: "Which number should you track besides agreement?"
-  answer: "Recall on the bad class (and false alarms), measured against human labels that include enough bad examples."
+  question: 'Which number should you track besides agreement?'
+  answer: 'Recall on the bad class (and false alarms), measured against human labels that include enough bad examples.'
 models:
   tiers: [mid, frontier]
-  why: "Judges need enough capability to follow a rubric; calibrate whichever tier you choose."
+  why: 'Judges need enough capability to follow a rubric; calibrate whichever tier you choose.'

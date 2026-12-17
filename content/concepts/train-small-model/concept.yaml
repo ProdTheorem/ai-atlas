@@ -19,12 +19,12 @@ sources:
     note: Argues for evals before fine-tuning. URL not checked by fetch.
 lastReviewed: 2026-12-17
 predict:
-  prompt: "At low request volume, which lane costs less in total?"
+  prompt: 'At low request volume, which lane costs less in total?'
   metric: cost
-example: "A team labels 500 support tickets and fine-tunes a small model to tag them. At a million tickets a month it is far cheaper than prompting a large model. After a product launch, tickets mention new features the small model never saw, and its accuracy drops."
+example: 'A team labels 500 support tickets and fine-tunes a small model to tag them. At a million tickets a month it is far cheaper than prompting a large model. After a product launch, tickets mention new features the small model never saw, and its accuracy drops.'
 check:
-  question: "Why can a fine-tuned model score well on its test set and fail in production?"
-  answer: "The test set came from the same distribution as the training data. Live inputs drift, so evaluate on fresh, live-like samples and keep a fallback to the large model."
+  question: 'Why can a fine-tuned model score well on its test set and fail in production?'
+  answer: 'The test set came from the same distribution as the training data. Live inputs drift, so evaluate on fresh, live-like samples and keep a fallback to the large model.'
 models:
   tiers: [small]
-  why: "The technique produces or adapts a small model."
+  why: 'The technique produces or adapts a small model.'

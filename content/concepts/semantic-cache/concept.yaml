@@ -15,12 +15,12 @@ sources:
     note: GPTCache; an open-source semantic cache for LLM queries. Not checked by fetch tonight.
 lastReviewed: 2026-12-17
 predict:
-  prompt: "Which lane answers the same questions for less?"
+  prompt: 'Which lane answers the same questions for less?'
   metric: cost
 example: "An internal FAQ bot gets 'How do I reset my VPN?' in many phrasings. A semantic cache serves the stored answer for close matches and skips most model calls."
 check:
   question: "Users ask 'cancel my order' and get the cached answer for 'cancel my subscription'. What setting is wrong?"
-  answer: "The similarity threshold is too loose, so questions that only look alike share an answer. Tighten the threshold, and keep high-stakes intents out of the cache."
+  answer: 'The similarity threshold is too loose, so questions that only look alike share an answer. Tighten the threshold, and keep high-stakes intents out of the cache.'
 models:
   tiers: [small, mid]
-  why: "Caching removes repeat calls; the saving is largest when calls are frequent and cheap-tier."
+  why: 'Caching removes repeat calls; the saving is largest when calls are frequent and cheap-tier.'

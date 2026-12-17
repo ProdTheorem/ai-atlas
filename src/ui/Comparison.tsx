@@ -1,122 +1,180 @@
 // Comparison lanes (FR-3): every lane of a scene plays in sync on one tick clock, then a results strip compares them.
-import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
-import { resolveKnobs, simulate, type Knobs, type Scene } from "../core/scene.ts";
-import { stateAt } from "../core/state.ts";
-import { prefersReducedMotion } from "./motion.ts";
-import { renderers } from "./renderers/index.ts";
+import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { resolveKnobs, simulate, type Knobs, type Scene } from '../core/scene.ts'
+import { stateAt } from '../core/state.ts'
+import { prefersReducedMotion } from './motion.ts'
+import { renderers } from './renderers/index.ts'
 
-const TICK_MS = 600;
-const SEEDS = 20;
+const TICK_MS = 600
+const SEEDS = 20
 const METRIC_HELP: Record<string, string> = {
-  ticks: "How long the lane takes, in simulation steps. Lower is faster.",
+  ticks: 'How long the lane takes, in simulation steps. Lower is faster.',
   cost: "Total spend in the scene's own units (model calls, tool calls). Lower is cheaper.",
-  rework: "Times work had to be redone or a wrong turn fixed. Lower is better.",
-  defectsCaught: "Problems a checkpoint stopped before they shipped. Higher means more were caught.",
-};
-const VIEWPORT = { width: 480, height: 200 };
+  rework: 'Times work had to be redone or a wrong turn fixed. Lower is better.',
+  defectsCaught:
+    'Problems a checkpoint stopped before they shipped. Higher means more were caught.',
+}
+const VIEWPORT = { width: 480, height: 200 }
 const METRIC_LABEL: Record<string, string> = {
-  ticks: "Time (steps)", cost: "Cost (units)", rework: "Rework loops", defectsCaught: "Defects caught by the gate",
-};
+  ticks: 'Time (steps)',
+  cost: 'Cost (units)',
+  rework: 'Rework loops',
+  defectsCaught: 'Defects caught by the gate',
+}
 
-export type Predict = { prompt: string; metric?: "ticks" | "cost" | "rework" | "defectsCaught" };
-const TIE = "tie";
+export type Predict = { prompt: string; metric?: 'ticks' | 'cost' | 'rework' | 'defectsCaught' }
+const TIE = 'tie'
 
 export function Comparison({ scene, predict }: { scene: Scene; predict?: Predict }) {
   // Seed and knobs live in the URL (?seed=2&difficulty=5), so a setup can be shared as a link.
-  const [params, setParams] = useSearchParams();
-  const [seed, setSeed] = useState(() => Number(params.get("seed")) || 1);
+  const [params, setParams] = useSearchParams()
+  const [seed, setSeed] = useState(() => Number(params.get('seed')) || 1)
   const [knobs, setKnobs] = useState<Knobs>(() => {
-    const init: Knobs = {};
+    const init: Knobs = {}
     for (const name of Object.keys(scene.knobs)) {
-      const v = params.get(name);
-      if (v !== null && v.trim() !== "" && Number.isFinite(Number(v))) init[name] = Number(v);
+      const v = params.get(name)
+      if (v !== null && v.trim() !== '' && Number.isFinite(Number(v))) init[name] = Number(v)
     }
-    return init;
-  });
-  const [copied, setCopied] = useState(false);
-  const [tick, setTick] = useState(-1); // -1 = nothing has happened yet
-  const [playing, setPlaying] = useState(false); // nothing plays until the reader presses Start
-  const [rendererId, setRendererId] = useState(renderers[0].id);
-  const renderer = renderers.find((r) => r.id === rendererId) ?? renderers[0];
-  const k = resolveKnobs(scene, knobs);
-  const timelines = useMemo(() => simulate(scene, seed, knobs), [scene, seed, knobs]);
-  const lanes = Object.entries(timelines);
-  const end = Math.max(...lanes.map(([, tl]) => tl.metrics.ticks));
-  const finished = tick >= end;
+    return init
+  })
+  const [copied, setCopied] = useState(false)
+  const [tick, setTick] = useState(-1) // -1 = nothing has happened yet
+  const [playing, setPlaying] = useState(false) // nothing plays until the reader presses Start
+  const [rendererId, setRendererId] = useState(renderers[0].id)
+  const renderer = renderers.find((r) => r.id === rendererId) ?? renderers[0]
+  const k = resolveKnobs(scene, knobs)
+  const timelines = useMemo(() => simulate(scene, seed, knobs), [scene, seed, knobs])
+  const lanes = Object.entries(timelines)
+  const end = Math.max(...lanes.map(([, tl]) => tl.metrics.ticks))
+  const finished = tick >= end
 
   useEffect(() => {
-    const next = new URLSearchParams(params);
-    next.set("seed", String(seed));
-    for (const [name, v] of Object.entries(knobs)) next.set(name, String(v));
-    if (next.toString() !== params.toString()) setParams(next, { replace: true });
-  }, [seed, knobs]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [guess, setGuess] = useState<string | null>(null);
-  useEffect(() => { setTick(-1); setPlaying(false); setCopied(false); setGuess(null); }, [seed, knobs]); // any change returns to a paused start
+    const next = new URLSearchParams(params)
+    next.set('seed', String(seed))
+    for (const [name, v] of Object.entries(knobs)) next.set(name, String(v))
+    if (next.toString() !== params.toString()) setParams(next, { replace: true })
+  }, [seed, knobs]) // eslint-disable-line react-hooks/exhaustive-deps
+  const [guess, setGuess] = useState<string | null>(null)
   useEffect(() => {
-    if (!playing) return;
-    if (finished) { setPlaying(false); return; }
-    const id = setTimeout(() => setTick((t) => t + 1), TICK_MS);
-    return () => clearTimeout(id);
-  }, [playing, tick, finished]);
+    setTick(-1)
+    setPlaying(false)
+    setCopied(false)
+    setGuess(null)
+  }, [seed, knobs]) // any change returns to a paused start
+  useEffect(() => {
+    if (!playing) return
+    if (finished) {
+      setPlaying(false)
+      return
+    }
+    const id = setTimeout(() => setTick((t) => t + 1), TICK_MS)
+    return () => clearTimeout(id)
+  }, [playing, tick, finished])
 
-  const set = (name: string, v: number) => setKnobs({ ...k, [name]: v });
+  const set = (name: string, v: number) => setKnobs({ ...k, [name]: v })
   // Reduced motion: Start/Play steps once per press and never autoplays.
-  const go = (t: number) => { setPlaying(false); setTick(Math.max(-1, Math.min(end, t))); };
-  const pres = scene.presentation;
-  const [a, b] = lanes.map(([, tl]) => tl);
-  const short = (n: string) => (pres?.laneLabels[n] ?? n).replace(/ \(.*\)$/, "");
-  const [many, setMany] = useState<Record<string, Record<string, number>> | null>(null);
-  useEffect(() => setMany(null), [knobs, scene]);
+  const go = (t: number) => {
+    setPlaying(false)
+    setTick(Math.max(-1, Math.min(end, t)))
+  }
+  const pres = scene.presentation
+  const [a, b] = lanes.map(([, tl]) => tl)
+  const short = (n: string) => (pres?.laneLabels[n] ?? n).replace(/ \(.*\)$/, '')
+  const [many, setMany] = useState<Record<string, Record<string, number>> | null>(null)
+  useEffect(() => setMany(null), [knobs, scene])
   const runMany = () => {
-    const sums: Record<string, Record<string, number>> = {};
+    const sums: Record<string, Record<string, number>> = {}
     for (let sd = 1; sd <= SEEDS; sd++) {
       for (const [name, tl] of Object.entries(simulate(scene, sd, knobs))) {
-        const row = (sums[name] ??= {});
-        for (const [m, v] of Object.entries(tl.metrics)) row[m] = (row[m] ?? 0) + v / SEEDS;
+        const row = (sums[name] ??= {})
+        for (const [m, v] of Object.entries(tl.metrics)) row[m] = (row[m] ?? 0) + v / SEEDS
       }
     }
-    setMany(sums);
-  };
+    setMany(sums)
+  }
   // Predict-then-reveal: the reader picks the lane that comes out ahead on one metric before Start.
-  const metric = predict?.metric ?? "ticks";
-  const metricName = (METRIC_LABEL[metric] ?? metric).replace(/ \(.*\)$/, "").toLowerCase();
-  const prompt = predict?.prompt ?? `Before you press Start: which lane will do better on ${metricName}?`;
-  const actual = a && b ? (a.metrics[metric] === b.metrics[metric] ? TIE
-    : (metric === "defectsCaught") === (b.metrics[metric] > a.metrics[metric]) ? lanes[1][0] : lanes[0][0]) : TIE;
-  const choiceLabel = (c: string) => (c === TIE ? "About the same" : short(c));
-  const [mainKnob, ...moreKnobs] = Object.entries(scene.knobs);
+  const metric = predict?.metric ?? 'ticks'
+  const metricName = (METRIC_LABEL[metric] ?? metric).replace(/ \(.*\)$/, '').toLowerCase()
+  const prompt =
+    predict?.prompt ?? `Before you press Start: which lane will do better on ${metricName}?`
+  const actual =
+    a && b
+      ? a.metrics[metric] === b.metrics[metric]
+        ? TIE
+        : (metric === 'defectsCaught') === b.metrics[metric] > a.metrics[metric]
+          ? lanes[1][0]
+          : lanes[0][0]
+      : TIE
+  const choiceLabel = (c: string) => (c === TIE ? 'About the same' : short(c))
+  const [mainKnob, ...moreKnobs] = Object.entries(scene.knobs)
   const knobInput = ([name, spec]: (typeof moreKnobs)[number]) => (
-    <label key={name} style={{ display: "block" }}>
-      {spec.label ?? name}{" "}
-      <input type="range" min={spec.min} max={spec.max} step={spec.step ?? 1} value={k[name]}
-        onChange={(e) => set(name, Number(e.target.value))} /> {k[name]}
+    <label key={name} style={{ display: 'block' }}>
+      {spec.label ?? name}{' '}
+      <input
+        type="range"
+        min={spec.min}
+        max={spec.max}
+        step={spec.step ?? 1}
+        value={k[name]}
+        onChange={(e) => set(name, Number(e.target.value))}
+      />{' '}
+      {k[name]}
     </label>
-  );
-  const sign = (n: number) => (n > 0 ? `+${n}` : `${n}`);
+  )
+  const sign = (n: number) => (n > 0 ? `+${n}` : `${n}`)
 
   return (
     <section aria-label="Comparison scene">
-      <p><strong>Toy model</strong> (an illustration, not a benchmark)</p>
+      <p>
+        <strong>Toy model</strong> (an illustration, not a benchmark)
+      </p>
       <fieldset>
         <legend>Knobs</legend>
         {mainKnob && knobInput(mainKnob)}
         <details>
-          <summary>More options: {moreKnobs.length ? "other knobs, " : ""}seed, style, share link</summary>
+          <summary>
+            More options: {moreKnobs.length ? 'other knobs, ' : ''}seed, style, share link
+          </summary>
           {moreKnobs.map(knobInput)}
-          <label>Style <select value={rendererId} onChange={(e) => setRendererId(e.target.value)}>
-            {renderers.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
-          </select></label>{" "}
-          <label>Seed <input type="number" value={seed} onChange={(e) => setSeed(Number(e.target.value) || 0)} /></label>{" "}
-          <button onClick={() => { void navigator.clipboard?.writeText(window.location.href); setCopied(true); }}>
-            {copied ? "Link copied" : "Copy link to this setup"}
+          <label>
+            Style{' '}
+            <select value={rendererId} onChange={(e) => setRendererId(e.target.value)}>
+              {renderers.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name}
+                </option>
+              ))}
+            </select>
+          </label>{' '}
+          <label>
+            Seed{' '}
+            <input
+              type="number"
+              value={seed}
+              onChange={(e) => setSeed(Number(e.target.value) || 0)}
+            />
+          </label>{' '}
+          <button
+            onClick={() => {
+              void navigator.clipboard?.writeText(window.location.href)
+              setCopied(true)
+            }}
+          >
+            {copied ? 'Link copied' : 'Copy link to this setup'}
           </button>
         </details>
         {pres && (
           <div role="group" aria-label="Failure cases" className="row">
             <span>Try a failure case:</span>
             {pres.failures.map((f) => (
-              <button key={f.label} aria-pressed={k[f.knob] === f.value} onClick={() => setKnobs({ ...k, [f.knob]: f.value })}>{f.label}</button>
+              <button
+                key={f.label}
+                aria-pressed={k[f.knob] === f.value}
+                onClick={() => setKnobs({ ...k, [f.knob]: f.value })}
+              >
+                {f.label}
+              </button>
             ))}
           </div>
         )}
@@ -127,81 +185,149 @@ export function Comparison({ scene, predict }: { scene: Scene; predict?: Predict
         <p>{prompt}</p>
         <div className="row">
           {[...lanes.map(([n]) => n), TIE].map((c) => (
-            <label key={c}><input type="radio" name="predict" value={c} checked={guess === c} onChange={() => setGuess(c)} /> {choiceLabel(c)}</label>
+            <label key={c}>
+              <input
+                type="radio"
+                name="predict"
+                value={c}
+                checked={guess === c}
+                onChange={() => setGuess(c)}
+              />{' '}
+              {choiceLabel(c)}
+            </label>
           ))}
         </div>
       </fieldset>
 
-      <p className="hint">Press <strong>Start</strong>, watch both lanes, then try a failure case. Changing a setting returns to a paused start.</p>
+      <p className="hint">
+        Press <strong>Start</strong>, watch both lanes, then try a failure case. Changing a setting
+        returns to a paused start.
+      </p>
       <div role="group" aria-label="Playback">
         <button onClick={() => go(-1)}>Restart</button>
-        <button onClick={() => go(tick - 1)} disabled={tick < 0}>Step back</button>
-        <button className="primary" onClick={() => (prefersReducedMotion() ? go(finished ? -1 : tick + 1) : finished ? (setTick(-1), setPlaying(true)) : setPlaying(!playing))}>
-          {playing ? "Pause" : tick < 0 ? "Start" : finished ? "Replay" : "Play"}
+        <button onClick={() => go(tick - 1)} disabled={tick < 0}>
+          Step back
         </button>
-        <button onClick={() => go(tick + 1)} disabled={finished}>Step forward</button>{" "}
-        <span>tick {Math.max(tick, 0)}/{end}</span>
+        <button
+          className="primary"
+          onClick={() =>
+            prefersReducedMotion()
+              ? go(finished ? -1 : tick + 1)
+              : finished
+                ? (setTick(-1), setPlaying(true))
+                : setPlaying(!playing)
+          }
+        >
+          {playing ? 'Pause' : tick < 0 ? 'Start' : finished ? 'Replay' : 'Play'}
+        </button>
+        <button onClick={() => go(tick + 1)} disabled={finished}>
+          Step forward
+        </button>{' '}
+        <span>
+          tick {Math.max(tick, 0)}/{end}
+        </span>
         <progress max={end} value={Math.max(tick, 0)} aria-label="Playback progress" />
-        <strong data-testid="status">{finished ? "Finished" : playing ? "Playing" : tick < 0 ? "Not started" : "Paused"}</strong>
+        <strong data-testid="status">
+          {finished ? 'Finished' : playing ? 'Playing' : tick < 0 ? 'Not started' : 'Paused'}
+        </strong>
       </div>
 
-      <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
+      <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
         {lanes.map(([name, tl]) => {
-          const upTo = tl.events.filter((e) => e.t <= tick);
-          const state = stateAt(tl.events, upTo.length);
+          const upTo = tl.events.filter((e) => e.t <= tick)
+          const state = stateAt(tl.events, upTo.length)
           // Before Start, draw the agents idle (the leading spawn events) so the panel is not empty.
-          const idle = tick < 0 ? stateAt(tl.events, tl.events.filter((e) => e.kind === "spawn" && e.t === 0).length) : state;
-          const now = tl.events.filter((e) => e.t === tick);
+          const idle =
+            tick < 0
+              ? stateAt(tl.events, tl.events.filter((e) => e.kind === 'spawn' && e.t === 0).length)
+              : state
+          const now = tl.events.filter((e) => e.t === tick)
           return (
-            <div key={name} data-testid={`lane-${name}`} style={{ flex: "1 1 440px" }}>
+            <div key={name} data-testid={`lane-${name}`} style={{ flex: '1 1 440px' }}>
               <h3>{pres?.laneLabels[name] ?? name}</h3>
               {renderer.draw(idle, VIEWPORT)}
               <p>Cost so far: {state.metrics.cost}</p>
-              <ul aria-live={playing ? "off" : "polite"} data-testid={`caption-${name}`}>
-                {(now.length ? now : [{ caption: state.caption }]).map((e, i) => <li key={i}>{e.caption}</li>)}
+              <ul aria-live={playing ? 'off' : 'polite'} data-testid={`caption-${name}`}>
+                {(now.length ? now : [{ caption: state.caption }]).map((e, i) => (
+                  <li key={i}>{e.caption}</li>
+                ))}
               </ul>
             </div>
-          );
+          )
         })}
       </div>
 
       <div data-testid="results" aria-live="polite">
-        <h3>Results <small>(this toy model, single run, seed {seed})</small></h3>
+        <h3>
+          Results <small>(this toy model, single run, seed {seed})</small>
+        </h3>
         {finished && a && b ? (
           <>
-            <p className="verdict"><strong>{pres?.verdict(timelines) ?? ""}</strong></p>
+            <p className="verdict">
+              <strong>{pres?.verdict(timelines) ?? ''}</strong>
+            </p>
             <table>
-              <thead><tr><th></th><th>{short(lanes[0][0])}</th><th>{short(lanes[1][0])}</th><th>Difference</th></tr></thead>
+              <thead>
+                <tr>
+                  <th></th>
+                  <th>{short(lanes[0][0])}</th>
+                  <th>{short(lanes[1][0])}</th>
+                  <th>Difference</th>
+                </tr>
+              </thead>
               <tbody>
-                {(pres?.metrics ?? ["ticks", "cost", "rework"]).map((m) => (
-                  <tr key={m}><th>{METRIC_LABEL[m] ?? m}</th><td>{a.metrics[m]}</td><td>{b.metrics[m]}</td><td>{sign(b.metrics[m] - a.metrics[m])}</td></tr>
+                {(pres?.metrics ?? ['ticks', 'cost', 'rework']).map((m) => (
+                  <tr key={m}>
+                    <th>{METRIC_LABEL[m] ?? m}</th>
+                    <td>{a.metrics[m]}</td>
+                    <td>{b.metrics[m]}</td>
+                    <td>{sign(b.metrics[m] - a.metrics[m])}</td>
+                  </tr>
                 ))}
               </tbody>
               {guess && (
                 <tfoot>
-                  <tr data-testid="prediction-row" className={guess === actual ? "right" : "wrong"}>
+                  <tr data-testid="prediction-row" className={guess === actual ? 'right' : 'wrong'}>
                     <th>Your prediction</th>
                     <td colSpan={3}>
-                      You picked <strong>{choiceLabel(guess)}</strong> to do better on {metricName}; actual: <strong>{choiceLabel(actual)}</strong>.{" "}
-                      {guess === actual ? "Right." : "Not this time: look at the captions to see why."}
+                      You picked <strong>{choiceLabel(guess)}</strong> to do better on {metricName};
+                      actual: <strong>{choiceLabel(actual)}</strong>.{' '}
+                      {guess === actual
+                        ? 'Right.'
+                        : 'Not this time: look at the captions to see why.'}
                     </td>
                   </tr>
                 </tfoot>
               )}
             </table>
           </>
-        ) : <p>Results appear when playback ends.</p>}
+        ) : (
+          <p>Results appear when playback ends.</p>
+        )}
       </div>
 
       <div>
         <button onClick={runMany}>Run {SEEDS} seeds and average</button>
         {many && a && b && (
           <table data-testid="many-seeds">
-            <caption>Average over seeds 1 to {SEEDS} with the current knobs (the same toy model, not a benchmark)</caption>
-            <thead><tr><th></th><th>{short(lanes[0][0])}</th><th>{short(lanes[1][0])}</th></tr></thead>
+            <caption>
+              Average over seeds 1 to {SEEDS} with the current knobs (the same toy model, not a
+              benchmark)
+            </caption>
+            <thead>
+              <tr>
+                <th></th>
+                <th>{short(lanes[0][0])}</th>
+                <th>{short(lanes[1][0])}</th>
+              </tr>
+            </thead>
             <tbody>
-              {(pres?.metrics ?? ["ticks", "cost", "rework"]).map((m) => (
-                <tr key={m}><th>{METRIC_LABEL[m] ?? m}</th><td>{many[lanes[0][0]][m].toFixed(1)}</td><td>{many[lanes[1][0]][m].toFixed(1)}</td></tr>
+              {(pres?.metrics ?? ['ticks', 'cost', 'rework']).map((m) => (
+                <tr key={m}>
+                  <th>{METRIC_LABEL[m] ?? m}</th>
+                  <td>{many[lanes[0][0]][m].toFixed(1)}</td>
+                  <td>{many[lanes[1][0]][m].toFixed(1)}</td>
+                </tr>
               ))}
             </tbody>
           </table>
@@ -211,16 +337,23 @@ export function Comparison({ scene, predict }: { scene: Scene; predict?: Predict
       <details>
         <summary>Metric glossary</summary>
         <dl>
-          {(pres?.metrics ?? ["ticks", "cost", "rework"]).map((m) => (
-            <div key={m}><dt>{METRIC_LABEL[m] ?? m}</dt><dd>{METRIC_HELP[m] ?? ""}</dd></div>
+          {(pres?.metrics ?? ['ticks', 'cost', 'rework']).map((m) => (
+            <div key={m}>
+              <dt>{METRIC_LABEL[m] ?? m}</dt>
+              <dd>{METRIC_HELP[m] ?? ''}</dd>
+            </div>
           ))}
         </dl>
       </details>
 
       <details>
         <summary>Toy model assumptions</summary>
-        <ul>{scene.assumptions.map((s) => <li key={s}>{s}</li>)}</ul>
+        <ul>
+          {scene.assumptions.map((s) => (
+            <li key={s}>{s}</li>
+          ))}
+        </ul>
       </details>
     </section>
-  );
+  )
 }

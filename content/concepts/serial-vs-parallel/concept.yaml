@@ -19,12 +19,12 @@ sources:
     note: Parallel subagents help on breadth-first work, with much higher token use.
 lastReviewed: 2026-12-16
 predict:
-  prompt: "Which lane finishes in less time?"
+  prompt: 'Which lane finishes in less time?'
   metric: ticks
-example: "Running the lint, unit and type-check jobs in parallel cuts a 9-minute CI run to 4 minutes. The deploy step still waits, because it depends on all three passing."
+example: 'Running the lint, unit and type-check jobs in parallel cuts a 9-minute CI run to 4 minutes. The deploy step still waits, because it depends on all three passing.'
 check:
-  question: "You split work across four workers but it got no faster. What is the likely reason?"
-  answer: "The subtasks depend on each other, so workers wait in a chain and you pay coordination overhead for nothing. Parallelise only independent pieces."
+  question: 'You split work across four workers but it got no faster. What is the likely reason?'
+  answer: 'The subtasks depend on each other, so workers wait in a chain and you pay coordination overhead for nothing. Parallelise only independent pieces.'
 models:
   tiers: [small, mid]
-  why: "Fan-out is affordable with cheap, fast tiers."
+  why: 'Fan-out is affordable with cheap, fast tiers.'

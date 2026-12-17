@@ -19,12 +19,12 @@ sources:
     note: Ironies of Automation; humans monitoring automation lose the vigilance needed to catch its failures. URL not checked by fetch.
 lastReviewed: 2026-12-17
 predict:
-  prompt: "Which lane ships fewer defects if the reviewer checks everything?"
+  prompt: 'Which lane ships fewer defects if the reviewer checks everything?'
   metric: rework
-example: "An agent opens ten pull requests a day. Reviewing all ten catches problems early in the day, but by the eighth the reviewer skims. Reviewing only the risky ones keeps attention where it matters."
+example: 'An agent opens ten pull requests a day. Reviewing all ten catches problems early in the day, but by the eighth the reviewer skims. Reviewing only the risky ones keeps attention where it matters.'
 check:
-  question: "Why might reviewing every output ship more defects than reviewing a risky subset?"
-  answer: "Attention is finite. Fatigue lowers the catch rate, so route review by risk, keep batches small and make approving a conscious choice."
+  question: 'Why might reviewing every output ship more defects than reviewing a risky subset?'
+  answer: 'Attention is finite. Fatigue lowers the catch rate, so route review by risk, keep batches small and make approving a conscious choice.'
 models:
   tiers: [mid, frontier]
-  why: "Capable tiers produce more output than a person can review, so the gate becomes the bottleneck."
+  why: 'Capable tiers produce more output than a person can review, so the gate becomes the bottleneck.'

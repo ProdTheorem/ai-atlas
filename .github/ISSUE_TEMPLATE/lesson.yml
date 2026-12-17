@@ -1,16 +1,29 @@
 name: Lesson
 description: A new concept (folder under content/concepts/<id>/).
-labels: ["type:lesson"]
+labels: ['type:lesson']
 body:
   - type: input
     id: id
-    attributes: { label: Concept id, description: kebab-case, placeholder: evaluator-optimizer-loop }
+    attributes:
+      { label: Concept id, description: kebab-case, placeholder: evaluator-optimizer-loop }
     validations: { required: true }
   - type: dropdown
     id: area
     attributes:
       label: Area
-      options: [foundations, specification, context, tooling, orchestration, evaluation, safety, models, operations, workflow]
+      options:
+        [
+          foundations,
+          specification,
+          context,
+          tooling,
+          orchestration,
+          evaluation,
+          safety,
+          models,
+          operations,
+          workflow,
+        ]
     validations: { required: true }
   - type: textarea
     id: with-without
