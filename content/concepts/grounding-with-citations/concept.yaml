@@ -1,0 +1,37 @@
+id: grounding-with-citations
+title: Grounding with citations
+takeaway: Citations only build trust if something checks that each quote really appears in the cited source.
+category: specification
+level: core
+links:
+  - to: rag-hybrid-retrieval
+    rel: retrieval supplies the documents to cite
+  - to: llm-judge-calibration
+    rel: a judge can check quotes, once calibrated
+sources:
+  - url: https://arxiv.org/abs/2304.09848
+    author: Nelson F. Liu, Tianyi Zhang, Percy Liang
+    date: 2023-04-19
+    note: Evaluating Verifiability in Generative Search Engines; found many cited statements not supported by their sources. URL not checked.
+  - url: https://arxiv.org/abs/2305.14627
+    author: Tianyu Gao, Howard Yen, Jiatong Yu, Danqi Chen
+    date: 2023-05-24
+    note: Enabling Large Language Models to Generate Text with Citations (ALCE benchmark). URL not checked.
+lastReviewed: 2026-12-17
+hook: 'A citation looks like proof, but a fabricated or mismatched quote passes review unless something checks it against the source.'
+watchHint: 'Count which answers ship a bad quote. Then set checking to 0 and see citations add cost without catching anything.'
+predict:
+  prompt: 'The same six questions are answered freehand and with checked citations. What happens to bad quotes?'
+  metric: defectsCaught
+  choices:
+    - text: 'Freehand answers have no source to check, so bad quotes ship unnoticed.'
+      lane: without
+    - text: 'Quote checks catch bad quotes before they ship, at some extra cost.'
+      lane: with
+example: "A support bot answers 'refunds take 14 days' and cites the policy page. The page says 30 days. With the citation unchecked, the answer looks sourced and ships. A check that the quote appears in the page fails it, and the bot re-retrieves."
+check:
+  question: 'Your answers all carry citations, yet users still report wrong facts. What is likely missing, and what is the fix?'
+  answer: 'Nothing verifies that the quoted text exists in the cited source and supports the claim. Add an automatic quote-match check, and spot-check with a calibrated judge for support.'
+models:
+  tiers: [small, mid, frontier]
+  why: 'Every tier can fabricate a plausible quote; the check matters at all sizes.'
