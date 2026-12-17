@@ -26,3 +26,30 @@ Terms the owner picked up while building AI Atlas. New terms are appended as the
 | Acceptance criteria                       | Testable conditions that say a task is done right                                 | Spec and every issue                  | `acceptance-criteria`     |
 | Intake and triage                         | Where ideas arrive, and sorting, sizing and routing them                          | Cleaning up planning                  |                           |
 | Kanban board                              | Columns (Inbox → Ready → In progress → Done) that show work moving                | GitHub Project board                  |                           |
+| Transition                                | Animated change from one state or screen to the next                              | Smoothing the app (#107–#112)         |                           |
+| Easing (ease-in / ease-out)               | How speed changes during motion: start slow (in) or end slow (out)                | Smoothing the app                     |                           |
+| Duration                                  | How long an animation lasts; UI motion is usually 150–300 ms                      | Smoothing the app                     |                           |
+| Stagger                                   | Starting similar animations one after another with a small delay                  | Predict reveal bars                   |                           |
+| Shared-element transition                 | One element (a star) visibly grows into the next screen (the lesson)              | Map → lesson zoom                     |                           |
+| Micro-interaction                         | A small, single-purpose response to an action (a check that pulses once)          | Predict reveal                        |                           |
+| Spring                                    | Motion that follows physics (overshoot, settle) instead of a fixed curve          | Smoothing the app                     |                           |
+| Reduced motion                            | The OS setting `prefers-reduced-motion`; the app then skips or fades motion       | Every animation                       |                           |
+| Affordance                                | A visual hint of how something can be used (a handle looks draggable)             | Playback scrubber                     |                           |
+| Hover / focus / active state              | How a control looks when pointed at, keyboard-selected, or pressed                | Star hover preview                    |                           |
+| Empty state                               | What a screen shows when there is nothing to show yet                             | Design vocabulary                     |                           |
+| Skeleton / loading state                  | Grey placeholder shapes shown while content loads                                 | Design vocabulary                     |                           |
+| Progressive disclosure                    | Showing only what is needed now and revealing more on demand                      | Concept stepper                       |                           |
+| Reveal                                    | The moment hidden information (the answer) is shown                               | Predict reveal                        |                           |
+| Visual hierarchy                          | Size, colour and position telling the eye what matters first                      | Design vocabulary                     |                           |
+| Whitespace                                | Empty space that separates and groups things                                      | Design vocabulary                     |                           |
+| Density                                   | How much information fits in a given area                                         | Design vocabulary                     |                           |
+| Alignment / grid                          | Lining things up on shared invisible lines so the page feels ordered              | Design vocabulary                     |                           |
+| Contrast                                  | Difference in brightness or colour that makes things readable and distinct        | Design vocabulary                     |                           |
+| Accent colour                             | The one highlight colour used for what matters (actions, selection)               | Dark purple theme                     |                           |
+| Elevation                                 | How "raised" a surface looks (shadow, lighter fill); popovers sit higher          | Filter popover                        |                           |
+| Type scale                                | A fixed set of text sizes used consistently                                       | Design vocabulary                     |                           |
+| User flow                                 | The path of steps a person takes to get something done                            | Map → lesson → next                   |                           |
+| Friction                                  | Anything that slows or annoys a person on their way                               | Smoothing the app                     |                           |
+| Onboarding                                | How a first-time user is introduced to the product                                | Design vocabulary                     |                           |
+| Call to action (CTA)                      | The main button or link that says what to do next                                 | "Next lesson"                         |                           |
+| Wayfinding                                | Cues that tell people where they are and how to get elsewhere                     | Map, sidebar, progress bar            |                           |
