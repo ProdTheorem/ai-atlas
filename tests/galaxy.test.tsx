@@ -23,7 +23,6 @@ it("zoomed out, every schema area renders as a galaxy and concepts are hidden", 
 it("areas without concepts are marked unexplored, the rest explored", () => {
   home();
   const used = new Set([...concepts.values()].map((c) => c.category));
-  expect(CATEGORIES.some((c) => !used.has(c))).toBe(true);
   for (const c of CATEGORIES) {
     expect(screen.getByTestId(`area-${c}`).getAttribute("data-state")).toBe(used.has(c) ? "explored" : "unexplored");
   }

@@ -1,0 +1,16 @@
+id: sampling-temperature
+title: Sampling temperature
+takeaway: Temperature 0 gives repeatable answers but no variety; a higher temperature gives variety but more off-target outputs, so match it to the task.
+category: foundations
+level: intro
+links:
+  - to: eval-gate-vs-vibes
+    rel: test a temperature setting on your own cases
+  - to: structured-output
+    rel: factual and structured tasks want low temperature
+sources:
+  - url: https://arxiv.org/abs/1904.09751
+    author: Ari Holtzman et al.
+    date: 2019-04-22
+    note: The Curious Case of Neural Text Degeneration; on sampling methods and why pure greedy decoding degenerates. Not checked by fetch tonight.
+lastReviewed: 2026-12-17
