@@ -1,0 +1,37 @@
+id: thinking-budgets
+title: Thinking budgets
+takeaway: Give a model more thinking time only on hard tasks; the same big budget on easy ones just adds cost and delay.
+category: models
+level: core
+links:
+  - to: small-vs-large-model
+    rel: another way to match effort to task difficulty
+  - to: router-vs-one-big-model
+    rel: a router can also set the budget per task
+sources:
+  - url: https://arxiv.org/abs/2408.03314
+    author: Charlie Snell, Jaehoon Lee, Kelvin Xu, Aviral Kumar
+    date: 2024-08-06
+    note: Scaling LLM test-time compute optimally; spending extra compute adaptively by prompt difficulty beats a uniform amount.
+  - url: https://www.anthropic.com/news/claude-3-7-sonnet
+    author: Anthropic
+    date: 2025-02-24
+    note: Introduced extended thinking with a user-set thinking budget. URL not checked.
+lastReviewed: 2026-12-17
+hook: 'Thinking longer helps on hard tasks and does nothing on easy ones, so one fixed budget wastes money or misses answers.'
+watchHint: 'Compare the budget spent on easy tasks, then count wrong answers on hard tasks in each lane.'
+predict:
+  prompt: 'Both lanes get the same eight tasks. What happens to the cost?'
+  metric: cost
+  choices:
+    - text: 'One fixed budget costs less: the same simple setting is used for every task.'
+      lane: without
+    - text: 'Matching the budget costs less: easy tasks get a small budget and hard ones a large one.'
+      lane: with
+example: 'Renaming a variable needs almost no thinking; finding a race condition needs a lot. Setting the maximum budget for both makes the rename slow and expensive with no better answer.'
+check:
+  question: 'Your fixed budget is set to the maximum and answers are still wrong on some tasks. Is more budget the fix?'
+  answer: 'Not necessarily. Past a point extra thinking stops helping, and the task may need a better prompt, tools or a larger model. Measure quality at several budgets on your own tasks first.'
+models:
+  tiers: [mid, frontier]
+  why: 'Models with a controllable thinking budget are mostly mid and frontier tiers.'
