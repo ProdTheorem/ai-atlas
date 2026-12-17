@@ -17,9 +17,6 @@ function Home({ concepts }: Props) {
       <h1>AI Atlas</h1>
       <p>A field guide to working with AI. Pick a star.</p>
       <Constellation concepts={concepts} path={paths[0]} />
-      <p>
-        <Link to="/playground">Scene playground</Link>
-      </p>
     </main>
   )
 }
