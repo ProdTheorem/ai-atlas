@@ -12,6 +12,8 @@ Full detail: `docs/REQUIREMENTS.md` (requirements + AC), `docs/DESIGN.md` (archi
 - Keep a small core test suite: schema, determinism, smoke render.
 - Critics: an inline panel of at most 3 bullets per lens. Use subagents only if asked.
 
+- Ideas live in `docs/IDEAS.md`. One session, one branch and one PR per idea; merge when CI is green. Stop at 50% weekly usage.
+
 ## Milestones
 **M0 Spec** (this)
 - [x] Requirements, acceptance criteria, design and critic review written
