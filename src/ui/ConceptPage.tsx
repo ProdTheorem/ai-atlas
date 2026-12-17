@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { lessonKey } from './keys.ts'
 import { reviewDue } from '../core/review.ts'
 import type { Concept } from '../core/registry.ts'
 import type { Scene } from '../core/scene.ts'
@@ -81,6 +82,7 @@ export function ConceptPage({
   /** Router state carried on concept links, so "Back to map" keeps the map view. */
   linkState?: unknown
 }) {
+  const navigate = useNavigate()
   const { hint, explain } = splitLesson(concept.lesson)
   const { hook, watchHint } = concept
 
@@ -122,11 +124,16 @@ export function ConceptPage({
   }, [step])
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Enter' && !e.defaultPrevented && !ownsEnter(e.target)) advance()
+      if (e.key === 'Enter' && !e.defaultPrevented && !ownsEnter(e.target)) return advance()
+      const k = lessonKey(e)
+      if (k === 'forward') advance()
+      else if (k === 'back' && at > 0) setStep(order[at - 1])
+      else if (k === 'next-lesson')
+        void navigate(next ? `/c/${next.id}` : mapHref, next ? { state: linkState } : undefined)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [advance])
+  }, [advance, at, setStep, next, mapHref, linkState, navigate]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const example = concept.example && (
     <section aria-label="Worked example" className="example">
@@ -313,7 +320,7 @@ export function ConceptPage({
           <small className="hint">
             {step === 'watch' && !watchDone
               ? 'Continue opens when the run ends.'
-              : 'Or press Enter.'}
+              : 'Or press Enter or →. ← goes back, N opens the next lesson.'}
           </small>
         </div>
       )}

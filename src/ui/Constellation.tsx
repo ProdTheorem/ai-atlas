@@ -581,6 +581,20 @@ export function Constellation({
                   )
                 })}
             </svg>
+            {detail && hover && concepts.has(hover) && pos.get(hover) && (
+              <div
+                className="star-peek"
+                role="tooltip"
+                data-testid="star-peek"
+                style={{
+                  left: `${((pos.get(hover)!.x - (cam.x - vw / 2)) / vw) * 100}%`,
+                  top: `${((pos.get(hover)!.y - (cam.y - vh / 2)) / vh) * 100}%`,
+                }}
+              >
+                <strong>{concepts.get(hover)!.title}</strong>
+                <span>{concepts.get(hover)!.hook ?? concepts.get(hover)!.takeaway}</span>
+              </div>
+            )}
             <div className="zoom" role="group" aria-label="Zoom">
               <button
                 aria-label="Zoom in"
