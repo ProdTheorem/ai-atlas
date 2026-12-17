@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react'
 import { Link, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import type { Concept } from '../core/registry.ts'
 import type { Scene } from '../core/scene.ts'
@@ -10,6 +11,7 @@ import { Playground } from './Playground.tsx'
 import { Sidebar } from './Sidebar.tsx'
 import { AreasPage, PathsPage } from './NavPages.tsx'
 import { GoalPage } from './GoalPage.tsx'
+import { entrance, type Origin } from './motion.ts'
 
 type Props = { concepts: Map<string, Concept> }
 type AppProps = Props & { scenes: Map<string, Scene> }
@@ -35,8 +37,21 @@ function nextOnPath(id: string, concepts: Map<string, Concept>): NextStop | unde
 function ConceptRoute({ concepts, scenes }: AppProps) {
   const concept = concepts.get(useParams().id ?? '')
   // The map passes its URL (zoom, pan, filters) in router state; keep it as the reader moves on.
-  const state = useLocation().state as { map?: string } | null
+  const state = useLocation().state as { map?: string; from?: Origin } | null
   const mapHref = state?.map ?? '/'
+  // Opened from a star: grow out of it. The star position is not passed on to later links.
+  const enter = entrance(state?.from)
+  const linkState = state?.map ? { map: state.map } : null
+  const main = useRef<HTMLElement>(null)
+  const from = state?.from
+  // The star's centre, relative to the lesson's box, is where the circle starts.
+  useLayoutEffect(() => {
+    const el = main.current
+    if (!el || !from) return
+    const b = el.getBoundingClientRect()
+    el.style.setProperty('--ox', `${from.x - b.left}px`)
+    el.style.setProperty('--oy', `${from.y - b.top}px`)
+  }, [from])
   if (!concept)
     return (
       <main>
@@ -45,14 +60,14 @@ function ConceptRoute({ concepts, scenes }: AppProps) {
       </main>
     )
   return (
-    <main>
+    <main ref={main} className={enter} data-entrance={enter}>
       <Link to={mapHref}>← Back to map</Link>
       <ConceptPage
         key={concept.id}
         concept={concept}
         next={nextOnPath(concept.id, concepts)}
         mapHref={mapHref}
-        linkState={state}
+        linkState={linkState}
         scene={scenes.get(concept.id)}
         known={new Set(concepts.keys())}
         titles={new Map([...concepts].map(([id, c]) => [id, c.title]))}

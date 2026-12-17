@@ -2,6 +2,7 @@
 // zoomed in (or after clicking an area), concepts appear as stars and links as lines.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { centreOf } from './motion.ts'
 import { buildGalaxy } from '../core/galaxy.ts'
 import { buildGraph, neighbours, type LearningPath } from '../core/graph.ts'
 import type { Concept } from '../core/registry.ts'
@@ -157,6 +158,9 @@ export function Constellation({
   const mapSearch = mapParams.toString()
   // Concept links carry the map URL, so "Back to map" on a concept page returns to this view.
   const back = { map: `/${mapSearch ? `?${mapSearch}` : ''}` }
+  // A star opens its lesson from where it sits, so the lesson can grow out of it.
+  const open = (id: string, star: Element) =>
+    nav(`/c/${id}`, { state: { ...back, from: centreOf(star) } })
   // Replace (not push) after a short pause, so zooming does not flood the history.
   useEffect(() => {
     if (mapSearch === qs.toString()) return
@@ -546,8 +550,8 @@ export function Constellation({
                       style={{ cursor: 'pointer' }}
                       opacity={!on ? 0.3 : dim(n.id) ? 0.4 : 1}
                       aria-hidden={!on || undefined}
-                      onClick={() => nav(`/c/${n.id}`, { state: back })}
-                      onKeyDown={(e) => e.key === 'Enter' && nav(`/c/${n.id}`, { state: back })}
+                      onClick={(e) => open(n.id, e.currentTarget)}
+                      onKeyDown={(e) => e.key === 'Enter' && open(n.id, e.currentTarget)}
                       onMouseEnter={() => setHover(n.id)}
                       onMouseLeave={() => setHover(null)}
                       onFocus={focus}

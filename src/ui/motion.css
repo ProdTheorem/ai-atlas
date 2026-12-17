@@ -1,0 +1,35 @@
+/* Shared motion (issue #107+). Flat, no glow; 150–300 ms; reduced motion = fade or nothing. */
+:root {
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* Map → lesson: the lesson grows out of the clicked star as a widening circle. */
+.zoom-in {
+  animation: zoom-in 280ms var(--ease-out) both;
+}
+@keyframes zoom-in {
+  from {
+    clip-path: circle(12px at var(--ox, 50%) var(--oy, 0));
+    transform: scale(0.96);
+    transform-origin: var(--ox, 50%) var(--oy, 0);
+    opacity: 0.6;
+  }
+  to {
+    clip-path: circle(150% at var(--ox, 50%) var(--oy, 0));
+    transform: none;
+    transform-origin: var(--ox, 50%) var(--oy, 0);
+    opacity: 1;
+  }
+}
+.fade-in {
+  animation: fade-in 150ms linear both;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zoom-in {
+    animation: fade-in 150ms linear both;
+  }
+}
