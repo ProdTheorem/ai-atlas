@@ -19,12 +19,12 @@ sources:
     note: Argues for looking at real traces of your LLM application. URL not checked by fetch.
 lastReviewed: 2026-12-17
 predict:
-  prompt: "Which lane spends less effort finding why a request failed?"
+  prompt: 'Which lane spends less effort finding why a request failed?'
   metric: cost
-example: "A support bot retrieves, plans, calls a tool and answers. A wrong answer is logged, nothing else. With a trace you see the retrieval returned the wrong page; without one you replay all four steps by hand."
+example: 'A support bot retrieves, plans, calls a tool and answers. A wrong answer is logged, nothing else. With a trace you see the retrieval returned the wrong page; without one you replay all four steps by hand.'
 check:
-  question: "What goes wrong if you trace only a small sample of requests?"
-  answer: "The failing request is often not in the sample, so you are back to guessing. Keep traces for every error and sample only the successes."
+  question: 'What goes wrong if you trace only a small sample of requests?'
+  answer: 'The failing request is often not in the sample, so you are back to guessing. Keep traces for every error and sample only the successes.'
 models:
   tiers: [small, mid, frontier]
-  why: "Tracing is tier-independent; multi-step pipelines of any size need it."
+  why: 'Tracing is tier-independent; multi-step pipelines of any size need it.'

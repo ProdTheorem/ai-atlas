@@ -19,12 +19,12 @@ sources:
     note: Training compute-optimal LLMs; a smaller model trained on more data can match a larger one.
 lastReviewed: 2026-12-17
 predict:
-  prompt: "Which lane spends less on the same tasks?"
+  prompt: 'Which lane spends less on the same tasks?'
   metric: cost
-example: "Classifying support tickets into five categories works well with a small model at a fraction of the cost. Drafting a legal-sounding reply to an angry customer is where the large model earns its price."
+example: 'Classifying support tickets into five categories works well with a small model at a fraction of the cost. Drafting a legal-sounding reply to an angry customer is where the large model earns its price.'
 check:
-  question: "The small model looks great in the demo but fails in production. What did you skip?"
+  question: 'The small model looks great in the demo but fails in production. What did you skip?'
   answer: "Measuring on your own task mix. Demos are usually easy cases, and the small model's error rate climbs on the hard ones. Build an eval set from real traffic before switching."
 models:
   tiers: [small, frontier]
-  why: "The core trade-off between the cheapest and most capable tiers."
+  why: 'The core trade-off between the cheapest and most capable tiers.'

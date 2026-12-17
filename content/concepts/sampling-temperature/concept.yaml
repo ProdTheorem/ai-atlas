@@ -15,12 +15,12 @@ sources:
     note: The Curious Case of Neural Text Degeneration; on sampling methods and why pure greedy decoding degenerates. Not checked by fetch tonight.
 lastReviewed: 2026-12-17
 predict:
-  prompt: "Which lane wastes fewer runs?"
+  prompt: 'Which lane wastes fewer runs?'
   metric: rework
-example: "For extracting invoice totals you want temperature 0, so the same input gives the same answer. For brainstorming ten product names you raise it, or the model repeats the same idea ten times."
+example: 'For extracting invoice totals you want temperature 0, so the same input gives the same answer. For brainstorming ten product names you raise it, or the model repeats the same idea ten times.'
 check:
-  question: "You need varied ideas but also few nonsense answers. What do you do?"
-  answer: "Use a moderate temperature and generate several candidates, then filter or rank them with a check. Raising temperature alone buys variety at the price of more off-target outputs."
+  question: 'You need varied ideas but also few nonsense answers. What do you do?'
+  answer: 'Use a moderate temperature and generate several candidates, then filter or rank them with a check. Raising temperature alone buys variety at the price of more off-target outputs.'
 models:
   tiers: [small, mid]
-  why: "Small and mid tiers vary more run to run, so sampling settings matter most there."
+  why: 'Small and mid tiers vary more run to run, so sampling settings matter most there.'

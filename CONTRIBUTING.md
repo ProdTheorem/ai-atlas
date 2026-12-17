@@ -8,3 +8,7 @@
 6. Open a PR. A concept is published only when it meets the [criteria](CRITERIA.md) and the Definition of Done (the checklist in the Lesson issue form, `.github/ISSUE_TEMPLATE/lesson.yml`).
 
 Do not edit files outside your concept folder to add a concept. If you need that, open an issue first. Work is tracked in GitHub issues: build only issues labelled `ready`, one PR per issue with `Closes #N`.
+
+## Commit messages
+
+Start each commit with a prefix: `feat:` (new behaviour or concept), `fix:` (bug fix), `docs:` (docs only), `chore:` (tooling, config, deps), `test:` (tests only), `refactor:` (no behaviour change). Example: `feat: add retrieval concept`.

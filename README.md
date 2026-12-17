@@ -15,11 +15,11 @@ Open the home page, pick a star, press **Start**. Nothing plays until you do.
 
 ## What is in it
 
-| Concept | Lesson | Failure case you can trigger |
-|---|---|---|
-| `swarm-vs-single` | Many agents help only when work splits cleanly | High coupling: slower and costlier |
-| `serial-vs-parallel` | Parallel needs independent steps | A dependency chain: no speed-up, extra rework |
-| `acceptance-criteria` | A gate with checkable criteria stops defects | Vague criteria leak defects; over-strict ones loop |
+| Concept               | Lesson                                         | Failure case you can trigger                       |
+| --------------------- | ---------------------------------------------- | -------------------------------------------------- |
+| `swarm-vs-single`     | Many agents help only when work splits cleanly | High coupling: slower and costlier                 |
+| `serial-vs-parallel`  | Parallel needs independent steps               | A dependency chain: no speed-up, extra rework      |
+| `acceptance-criteria` | A gate with checkable criteria stops defects   | Vague criteria leak defects; over-strict ones loop |
 
 All are toy models (assumptions are listed on every page), not benchmarks. The table shows three of the 23 concepts in `content/concepts/`. What comes next is in the GitHub issues (label `type:lesson`); the shape of the Atlas is in [docs/ATLAS_MAP.md](docs/ATLAS_MAP.md).
 

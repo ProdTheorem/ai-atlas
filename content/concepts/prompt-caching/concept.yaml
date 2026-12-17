@@ -15,12 +15,12 @@ sources:
     note: Announces prompt caching with discounted reads of cached prefixes. Prices change; check the current pricing page. URL not checked by fetch.
 lastReviewed: 2026-12-17
 predict:
-  prompt: "Which lane costs less when every call starts with the same long prefix?"
+  prompt: 'Which lane costs less when every call starts with the same long prefix?'
   metric: cost
-example: "A coding assistant sends a 10,000-token system prompt and repo summary on every call. Cached reads of that prefix cost a fraction of normal input; if the summary is edited each call, every call pays the write premium instead."
+example: 'A coding assistant sends a 10,000-token system prompt and repo summary on every call. Cached reads of that prefix cost a fraction of normal input; if the summary is edited each call, every call pays the write premium instead.'
 check:
-  question: "When does caching cost more than no caching?"
-  answer: "When the prefix changes or expires between calls, so you keep paying the write premium and rarely get a read. Keep the stable part first and the changing part last."
+  question: 'When does caching cost more than no caching?'
+  answer: 'When the prefix changes or expires between calls, so you keep paying the write premium and rarely get a read. Keep the stable part first and the changing part last.'
 models:
   tiers: [mid, frontier]
-  why: "Big stable prefixes are typical of capable-tier agent work, where caching pays most."
+  why: 'Big stable prefixes are typical of capable-tier agent work, where caching pays most.'

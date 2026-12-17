@@ -15,12 +15,12 @@ sources:
     note: Why retries need backoff and jitter. URL not checked by fetch.
 lastReviewed: 2026-12-17
 predict:
-  prompt: "Which lane fails fewer requests when the provider has a short blip?"
+  prompt: 'Which lane fails fewer requests when the provider has a short blip?'
   metric: rework
-example: "A summarising service gets a 429 or 503 from its model provider now and then. Retrying after 1 s, 2 s and 4 s clears most. When the provider is down for an hour, the same retries delay every request by seven seconds before the fallback model answers."
+example: 'A summarising service gets a 429 or 503 from its model provider now and then. Retrying after 1 s, 2 s and 4 s clears most. When the provider is down for an hour, the same retries delay every request by seven seconds before the fallback model answers.'
 check:
-  question: "Why not just retry many more times?"
-  answer: "During an outage every attempt fails, so you only add delay and load. Cap retries, add jitter, and fall back to another model or a cached answer."
+  question: 'Why not just retry many more times?'
+  answer: 'During an outage every attempt fails, so you only add delay and load. Cap retries, add jitter, and fall back to another model or a cached answer.'
 models:
   tiers: [small, mid, frontier]
-  why: "The fallback is often a different tier from the primary model."
+  why: 'The fallback is often a different tier from the primary model.'

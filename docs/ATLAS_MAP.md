@@ -6,18 +6,18 @@ Status: the areas and signals below guide what to build; progress lives in issue
 
 Each area is a cluster of concepts in the graph. Existing `category` values are in **bold**; the others would need a schema change.
 
-| # | Area | What an engineer needs | Status |
-|---|---|---|---|
-| 1 | **Foundations** (new) | Tokens, context window, sampling, cost and latency, why models fail | see `content/concepts/` |
-| 2 | **specification** | Prompts, structured output, acceptance criteria written before work | partly: `acceptance-criteria` |
-| 3 | **context** | Context budget, offloading, retrieval, memory files, compaction | see `content/concepts/` |
-| 4 | **tooling** | Tool use, MCP, skills, plugins, agent-friendly CLIs, permissions | see `content/concepts/` |
-| 5 | **orchestration** | Single vs multi-agent, serial vs parallel, routing, loops, stop conditions | `swarm-vs-single`, `serial-vs-parallel` |
-| 6 | **evaluation** | Eval sets, LLM judges, gates, regression, human labels | partly: `acceptance-criteria` |
-| 7 | **safety** | Prompt injection, sandboxing, least privilege, red-teaming | see `content/concepts/` |
-| 8 | **Models** (new) | Fine-tuning, quantisation, steering, training small models from scratch | see `content/concepts/` |
-| 9 | **Operations** (new) | Cost control, caching, observability, deployment | see `content/concepts/` |
-| 10 | **Workflow** (new) | Agentic development methodology: plan, review loops, skills in a team | see `content/concepts/` |
+| #   | Area                  | What an engineer needs                                                     | Status                                  |
+| --- | --------------------- | -------------------------------------------------------------------------- | --------------------------------------- |
+| 1   | **Foundations** (new) | Tokens, context window, sampling, cost and latency, why models fail        | see `content/concepts/`                 |
+| 2   | **specification**     | Prompts, structured output, acceptance criteria written before work        | partly: `acceptance-criteria`           |
+| 3   | **context**           | Context budget, offloading, retrieval, memory files, compaction            | see `content/concepts/`                 |
+| 4   | **tooling**           | Tool use, MCP, skills, plugins, agent-friendly CLIs, permissions           | see `content/concepts/`                 |
+| 5   | **orchestration**     | Single vs multi-agent, serial vs parallel, routing, loops, stop conditions | `swarm-vs-single`, `serial-vs-parallel` |
+| 6   | **evaluation**        | Eval sets, LLM judges, gates, regression, human labels                     | partly: `acceptance-criteria`           |
+| 7   | **safety**            | Prompt injection, sandboxing, least privilege, red-teaming                 | see `content/concepts/`                 |
+| 8   | **Models** (new)      | Fine-tuning, quantisation, steering, training small models from scratch    | see `content/concepts/`                 |
+| 9   | **Operations** (new)  | Cost control, caching, observability, deployment                           | see `content/concepts/`                 |
+| 10  | **Workflow** (new)    | Agentic development methodology: plan, review loops, skills in a team      | see `content/concepts/`                 |
 
 Entry levels: `intro` (what and why), `core` (trade-offs and failure modes), `advanced` (internals and measurement). Rule from react.dev's docs: no forward references or cycles between lessons (a test over `links[]` can enforce it).
 
@@ -28,6 +28,7 @@ Tracked as GitHub issues labelled `type:lesson` (one per unbuilt lesson, with `a
 ## 3. What trending tells us (monthly sample, 17 repos)
 
 About 14 of 17 were AI-related, and most were not models. They were the layer around models:
+
 - **Skills and plugins** (anthropics/skills, cursor/plugins, stitch-skills, obra/superpowers, last30days, ffmpeg-skill)
 - **Agent control and fleets** (orca, t3code, LoopForge)
 - **Agent-native interfaces** (CLI-Anything)
