@@ -1,7 +1,7 @@
 import { Link, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import type { Concept } from '../core/registry.ts'
 import type { Scene } from '../core/scene.ts'
-import { paths } from '../core/content.ts'
+import { paths, practitioners } from '../core/content.ts'
 import { Constellation } from './Constellation.tsx'
 import { ConceptPage, type NextStop } from './ConceptPage.tsx'
 import { StarPrototypes } from './StarPrototypes.tsx'
@@ -17,7 +17,7 @@ function Home({ concepts }: Props) {
   return (
     <main>
       <h1>AI Atlas</h1>
-      <Constellation concepts={concepts} path={paths[0]} />
+      <Constellation concepts={concepts} path={paths[0]} people={practitioners} />
     </main>
   )
 }

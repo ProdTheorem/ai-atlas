@@ -1,0 +1,41 @@
+id: simon-willison
+kind: person
+name: Simon Willison
+handle: simonw
+avenue: Blog, simonwillison.net
+blurb: Datasette creator who writes up how he uses LLMs for code in public, with tests and sandboxes first.
+practices:
+  - name: Test what it writes
+    why: The model will write code that looks right and is wrong; running it is the only proof.
+    concepts: [human-in-the-loop-review, acceptance-criteria]
+    source:
+      url: https://simonwillison.net/2025/Mar/11/using-llms-for-code/
+      date: 2025-03-11
+      note: Post "Here's how I use LLMs to help me write code", section "You have to test what it writes!"
+  - name: Prefer tools that run code in a sandbox
+    why: Letting the model execute its own code catches errors early without risking real damage.
+    concepts: [sandboxed-code-execution]
+    source:
+      url: https://simonwillison.net/2025/Mar/11/using-llms-for-code/
+      date: 2025-03-11
+      note: Section "Use tools that can run the code for you"
+  - name: YOLO mode only inside a sandbox
+    why: Skipping permission prompts makes the agent loop fast; a container without secrets or internet limits the blast radius.
+    concepts: [sandboxed-code-execution, prompt-injection-defence]
+    source:
+      url: https://simonwillison.net/2025/Sep/30/designing-agentic-loops/
+      date: 2025-09-30
+      note: Post "Designing agentic loops", section "The joy of YOLO mode"
+  - name: Pick the loop's tools, issue tightly scoped credentials
+    why: An agent loop is only as safe as the tools and keys it holds, so give it a staging account, not production.
+    concepts: [least-privilege-tools, agent-native-cli]
+    source:
+      url: https://simonwillison.net/2025/Sep/30/designing-agentic-loops/
+      date: 2025-09-30
+      note: Sections "Picking the right tools for the loop" and "Issuing tightly scoped credentials"
+path:
+  - sandboxed-code-execution
+  - least-privilege-tools
+  - acceptance-criteria
+  - human-in-the-loop-review
+lastReviewed: 2026-12-17

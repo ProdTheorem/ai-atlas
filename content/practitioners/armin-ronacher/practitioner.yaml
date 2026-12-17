@@ -1,0 +1,34 @@
+id: armin-ronacher
+kind: person
+name: Armin Ronacher
+handle: mitsuhiko
+avenue: Blog, lucumr.pocoo.org
+blurb: Creator of Flask who runs coding agents with permissions off and shapes his codebase so agents work fast.
+practices:
+  - name: Permissions off, dev env in Docker
+    why: Approving every command kills the speed of an agent; moving the environment into a container manages the risk.
+    concepts: [sandboxed-code-execution]
+    source:
+      url: https://lucumr.pocoo.org/2025/6/12/agentic-coding/
+      date: 2025-06-12
+      note: Post "Agentic Coding Recommendations", section "The Basics"
+  - name: Fast tools with clear output, logs in a file
+    why: Anything the agent can run or read is a tool; a Makefile and a log file let it start services and diagnose failures itself.
+    concepts: [agent-native-cli, observability-tracing, context-offloading]
+    source:
+      url: https://lucumr.pocoo.org/2025/6/12/agentic-coding/
+      date: 2025-06-12
+      note: Sections "Tools, Tools, Tools" and "It's All About Speed"
+  - name: Make the work parallelizable
+    why: Agents are slow one at a time; independent tasks let several run at once.
+    concepts: [serial-vs-parallel]
+    source:
+      url: https://lucumr.pocoo.org/2025/6/12/agentic-coding/
+      date: 2025-06-12
+      note: Section "Make It Parallelizable"
+path:
+  - agent-native-cli
+  - observability-tracing
+  - sandboxed-code-execution
+  - serial-vs-parallel
+lastReviewed: 2026-12-17

@@ -568,3 +568,94 @@ button.link {
   gap: 6px;
   flex-wrap: wrap;
 }
+/* People & repos layer (issue #83): flat side panel, no glow */
+.layer-toggle {
+  display: inline-flex;
+  gap: 0;
+}
+.layer-toggle button {
+  border-radius: 0;
+}
+.layer-toggle button:first-child {
+  border-radius: 6px 0 0 6px;
+}
+.layer-toggle button:last-child {
+  border-radius: 0 6px 6px 0;
+}
+.map-row.with-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 12px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .map-row.with-panel {
+    grid-template-columns: 1fr;
+  }
+}
+.people-panel {
+  position: relative;
+  background: #1d1533;
+  border: 1px solid #3a2f55;
+  border-radius: 12px;
+  padding: 14px 16px;
+  max-height: 70vh;
+  overflow: auto;
+  font-size: 14px;
+}
+.people-panel h2 {
+  margin: 0 28px 2px 0;
+  font-size: 20px;
+}
+.people-panel h3 {
+  margin: 14px 0 6px;
+  font-size: 15px;
+}
+.people-meta,
+.people-panel .source {
+  color: #9a90b5;
+  font-size: 12px;
+  margin: 4px 0;
+}
+.people-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+}
+.practices {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+.practices p {
+  margin: 4px 0;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border: 1px solid #3a2f55;
+  border-radius: 999px;
+  font-size: 12px;
+  text-decoration: none;
+}
+.chip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 4px;
+}
+.learn-like {
+  margin: 0;
+  padding-left: 20px;
+}

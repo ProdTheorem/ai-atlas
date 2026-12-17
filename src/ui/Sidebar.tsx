@@ -36,6 +36,7 @@ export function Sidebar({ concepts }: { concepts: Map<string, Concept> }) {
   const [q, setQ] = useState('')
   const search = useRef<HTMLInputElement>(null)
   const tree = areaTree(concepts)
+  const onPeople = loc.pathname === '/' && new URLSearchParams(loc.search).get('layer') === 'people'
 
   const fold = (v: boolean) => {
     setFolded(v)
@@ -153,8 +154,20 @@ export function Sidebar({ concepts }: { concepts: Map<string, Concept> }) {
           </nav>
         )}
         <nav aria-label="Sections" className="side-nav">
-          <NavLink to="/" end>
+          <NavLink
+            to="/"
+            end
+            className={() => (onPeople ? '' : loc.pathname === '/' ? 'active' : '')}
+          >
             Map
+          </NavLink>
+          <NavLink
+            to="/?layer=people"
+            data-testid="side-people"
+            className={() => (onPeople ? 'active' : '')}
+            aria-current={onPeople ? 'page' : undefined}
+          >
+            People &amp; repos
           </NavLink>
           <NavLink to="/paths">Paths</NavLink>
           <NavLink to="/areas" end>

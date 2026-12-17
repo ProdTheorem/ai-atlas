@@ -1,6 +1,7 @@
 // Auto-discovers content/concepts/<id>/ at build time (FR-1.4). No registry edits needed.
 import { buildRegistry, folderOf } from './registry.ts'
 import { parsePath } from './schema.ts'
+import { buildPractitioners } from './practitioners.ts'
 import { parse as parseYaml } from 'yaml'
 import type { LearningPath } from './graph.ts'
 import type { Scene } from './scene.ts'
@@ -35,3 +36,11 @@ const pathFiles = import.meta.glob<string>('/content/paths/*.yaml', {
 export const paths: LearningPath[] = Object.entries(pathFiles)
   .sort()
   .map(([file, text]) => parsePath(parseYaml(text), file))
+
+// content/practitioners/<id>/practitioner.yaml, validated against the concept registry (issue #83).
+const practitionerFiles = import.meta.glob<string>('/content/practitioners/*/practitioner.yaml', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+})
+export const practitioners = buildPractitioners(practitionerFiles, concepts)

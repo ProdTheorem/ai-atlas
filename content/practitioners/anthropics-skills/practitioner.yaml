@@ -1,0 +1,26 @@
+id: anthropics-skills
+kind: repo
+name: anthropics/skills
+handle: anthropics/skills
+avenue: GitHub repository
+blurb: Anthropic's public examples of Agent Skills, each a folder with a SKILL.md and optional scripts.
+practices:
+  - name: One folder per skill with a SKILL.md
+    why: YAML frontmatter names and describes the skill, so the agent loads the full instructions only when a task needs them.
+    concepts: [agent-skills-vs-prompt-dump, context-window-budget]
+    source:
+      url: https://github.com/anthropics/skills
+      date: 2026-12-17
+      note: README, read on the date shown (a living repo, not a dated post)
+  - name: Scripts and resources next to the instructions
+    why: Bundled scripts run instead of being pasted into context, keeping the window for the task.
+    concepts: [context-offloading]
+    source:
+      url: https://github.com/anthropics/skills
+      date: 2026-12-17
+      note: README, read on the date shown
+path:
+  - context-window-budget
+  - agent-skills-vs-prompt-dump
+  - context-offloading
+lastReviewed: 2026-12-17
