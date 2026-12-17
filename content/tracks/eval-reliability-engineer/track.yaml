@@ -1,0 +1,14 @@
+id: eval-reliability-engineer
+title: Eval & reliability engineer
+order: 3
+role: You make sure AI output is measured, gated and still good next month.
+outcomes:
+  - Replace vibe checks with evals that gate a release
+  - Calibrate LLM judges and read pass@k without fooling yourself
+  - Catch drift and failures in production and feed them back into the evals
+sections:
+  - title: Measuring quality
+    novice: [eval-gate-vs-vibes, acceptance-criteria, pass-at-k]
+    practitioner: [llm-judge-calibration, leaderboard-vs-own-eval, retries-and-fallbacks]
+    expert: [data-flywheel, prompt-optimization, model-version-drift, evaluator-optimizer-loop]
+  - goal: background-agents

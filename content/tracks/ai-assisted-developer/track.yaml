@@ -1,0 +1,14 @@
+id: ai-assisted-developer
+title: AI-assisted developer
+order: 1
+role: You write software and want coding agents to take on more of it without lowering the bar.
+outcomes:
+  - Write tasks an agent can finish and you can check
+  - Set up instructions, sandboxes and checks so agent changes are safe to merge
+  - Run several agents at once, unattended, and review what comes back
+sections:
+  - goal: coding-agents
+  - goal: background-agents
+  - title: Team habits
+    novice: [swarm-vs-single]
+    practitioner: [ai-reviewer-charter, ai-disclosure-policy]

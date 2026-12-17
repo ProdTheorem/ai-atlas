@@ -3,6 +3,7 @@ import { buildRegistry, folderOf } from './registry.ts'
 import { parsePath } from './schema.ts'
 import { buildPractitioners } from './practitioners.ts'
 import { buildGoals } from './goals.ts'
+import { buildTracks } from './tracks.ts'
 import { parse as parseYaml } from 'yaml'
 import type { LearningPath } from './graph.ts'
 import type { Scene } from './scene.ts'
@@ -53,3 +54,11 @@ const goalFiles = import.meta.glob<string>('/content/goals/*/goal.yaml', {
   eager: true,
 })
 export const goals = buildGoals(goalFiles, concepts, new Set(practitioners.map((p) => p.id)))
+
+// content/tracks/<id>/track.yaml: role-based Tracks (issue #119), built from goals plus extra lessons.
+const trackFiles = import.meta.glob<string>('/content/tracks/*/track.yaml', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+})
+export const tracks = buildTracks(trackFiles, goals, concepts)

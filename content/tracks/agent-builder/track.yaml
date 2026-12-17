@@ -1,0 +1,14 @@
+id: agent-builder
+title: Agent builder
+order: 2
+role: You build agents or LLM features that other people rely on.
+outcomes:
+  - Shape prompts, tools and output formats that a model uses reliably
+  - Give an agent memory and retrieval without flooding its context
+  - Take an agent from one call to a measured, recoverable loop in production
+sections:
+  - goal: building-agents
+  - goal: personal-agents
+  - title: Going further
+    practitioner: [rag-hybrid-retrieval, grounding-with-citations]
+    expert: [agent-stop-conditions, router-vs-one-big-model]
