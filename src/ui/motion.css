@@ -189,3 +189,60 @@
     animation: none;
   }
 }
+
+/* Scene playback (issue #110): pieces ease between positions; a draggable timeline. */
+.scene-actor {
+  transition: transform 300ms var(--ease-out);
+  animation: fade-in 200ms linear both;
+}
+.scene-actor rect,
+.scene-actor circle,
+.scene-actor text {
+  transition:
+    fill 200ms linear,
+    stroke 200ms linear;
+}
+input.timeline {
+  flex: 1 1 160px;
+  min-width: 120px;
+  height: 4px;
+  margin: 0 4px;
+  appearance: none;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    var(--accent) calc(var(--p, 0) * 100%),
+    var(--line) calc(var(--p, 0) * 100%)
+  );
+  cursor: pointer;
+}
+input.timeline::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  border: 2px solid var(--bg);
+  cursor: grab;
+}
+input.timeline::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  border: 2px solid var(--bg);
+  cursor: grab;
+}
+input.timeline:active::-webkit-slider-thumb {
+  cursor: grabbing;
+  transform: scale(1.15);
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-actor,
+  .scene-actor rect,
+  .scene-actor circle,
+  .scene-actor text {
+    transition: none;
+    animation: none;
+  }
+}

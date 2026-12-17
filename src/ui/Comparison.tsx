@@ -1,5 +1,5 @@
 // Comparison lanes (FR-3): every lane of a scene plays in sync on one tick clock, then a results strip compares them.
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import {
   METRIC_BETTER,
@@ -256,6 +256,19 @@ export function Comparison({
           <button onClick={() => go(tick + 1)} disabled={finished}>
             Step forward
           </button>
+          <input
+            type="range"
+            className="scrub timeline"
+            data-testid="timeline"
+            min={-1}
+            max={end}
+            step={1}
+            value={tick}
+            onChange={(e) => go(Number(e.target.value))}
+            aria-label="Timeline"
+            aria-valuetext={tick < 0 ? 'Not started' : `Tick ${tick} of ${end}`}
+            style={{ '--p': (tick + 1) / (end + 1) } as CSSProperties}
+          />
           <strong data-testid="status">
             {finished ? 'Finished' : playing ? 'Playing' : tick < 0 ? 'Not started' : 'Paused'}
           </strong>

@@ -77,3 +77,19 @@ it('reveal: bars grow winner last; a wrong pick slides, a right pick gets a chec
   expect(screen.getByTestId('reveal-check')).toBeTruthy()
   expect(screen.getByTestId('reveal-b').textContent).toContain('5') // reduced motion: final number at once
 })
+
+it('playback: dragging the timeline seeks and pauses', () => {
+  reduce(true)
+  const sid = [...scenes.keys()][0]
+  render(
+    <MemoryRouter initialEntries={[`/c/${sid}`]}>
+      <App concepts={concepts} scenes={scenes} />
+    </MemoryRouter>,
+  )
+  const t = screen.getByTestId('timeline') as HTMLInputElement
+  expect(t.value).toBe('-1')
+  fireEvent.change(t, { target: { value: '2' } })
+  expect(t.value).toBe('2')
+  expect(screen.getByTestId('status').textContent).toMatch(/Paused|Finished/)
+  expect(Number(t.style.getPropertyValue('--p'))).toBeGreaterThan(0)
+})

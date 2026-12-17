@@ -222,7 +222,8 @@ export const proRenderer: Renderer = {
           return (
             <g
               key={a.id}
-              transform={`translate(${p.x},${p.y})`}
+              className="scene-actor"
+              style={{ transform: `translate(${p.x}px, ${p.y}px)` }}
               textAnchor="middle"
               fontSize="11"
               fontFamily="system-ui, sans-serif"
