@@ -95,6 +95,29 @@ const fails = (tl: { events: SimEvent[] }) =>
   tl.events.filter((e) => e.caption?.includes('FAILED')).length
 
 export default defineScene({
+  roles: { without: 'single', with: 'resilient' },
+  measures: {
+    fails,
+  },
+  claims: [
+    {
+      says: 'retries rescue blips',
+      knobs: { failRate: 6, outage: 0, retries: 3 },
+      measure: 'fails',
+      lane: 'with',
+      is: 'less',
+      than: 'without',
+    },
+    {
+      says: 'an outage makes retries slow',
+      knobs: { failRate: 3, outage: 10, retries: 5 },
+      measure: 'ticks',
+      lane: 'with',
+      is: 'more',
+      than: 'without',
+      by: 100,
+    },
+  ],
   presentation: {
     laneLabels: { single: 'One attempt (without)', resilient: 'Retry and fall back (with)' },
     failures: [

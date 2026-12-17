@@ -113,6 +113,36 @@ function offloaded(rng: { next(): number }, k: { size: number; precision: number
 }
 
 export default defineScene({
+  roles: { without: 'inContext', with: 'offloaded' },
+  claims: [
+    {
+      says: 'a big context overflows without offloading',
+      knobs: { size: 10 },
+      measure: 'rework',
+      lane: 'without',
+      is: 'more',
+      than: 0,
+      eachSeed: true,
+    },
+    {
+      says: 'offloading is cheaper for big contexts',
+      knobs: { size: 10 },
+      measure: 'cost',
+      lane: 'with',
+      is: 'less',
+      than: 'without',
+      eachSeed: true,
+    },
+    {
+      says: 'missed retrievals cost rework when precision is low',
+      knobs: { size: 2, precision: 0 },
+      measure: 'rework',
+      lane: 'with',
+      is: 'more',
+      than: 'without',
+      by: 15,
+    },
+  ],
   presentation: {
     laneLabels: { inContext: 'All in context (without)', offloaded: 'Offloaded (with)' },
     failures: [

@@ -75,6 +75,25 @@ function cached(rng: Rng, k: K): SimEvent[] {
 }
 
 export default defineScene({
+  roles: { without: 'plain', with: 'cached' },
+  claims: [
+    {
+      says: 'caching a stable prefix is cheaper',
+      knobs: { prefix: 8, gap: 1, churn: 0 },
+      measure: 'cost',
+      lane: 'with',
+      is: 'less',
+      than: 'without',
+    },
+    {
+      says: 'caching costs more when calls are far apart',
+      knobs: { prefix: 8, gap: 8, churn: 0 },
+      measure: 'cost',
+      lane: 'with',
+      is: 'more',
+      than: 'without',
+    },
+  ],
   presentation: {
     laneLabels: { plain: 'No caching (without)', cached: 'Cached prefix (with)' },
     failures: [

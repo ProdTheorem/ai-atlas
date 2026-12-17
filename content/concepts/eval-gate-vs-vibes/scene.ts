@@ -123,6 +123,36 @@ const leaked = (tl: { events: SimEvent[] }) =>
   tl.events.filter((e) => e.kind === 'done' && e.caption?.endsWith(LEAK)).length
 
 export default defineScene({
+  roles: { without: 'vibes', with: 'evalSet' },
+  measures: {
+    gateFails: (tl) => tl.events.filter((e) => e.kind === 'gate-fail').length,
+  },
+  claims: [
+    {
+      says: 'a bigger eval set catches more',
+      knobs: { fragility: 10, coverage: 9 },
+      measure: 'defectsCaught',
+      lane: 'with',
+      is: 'more',
+      than: { lane: 'with', knobs: { fragility: 10, coverage: 1 } },
+    },
+    {
+      says: 'spot checks catch nothing',
+      knobs: { fragility: 10, coverage: 1 },
+      measure: 'defectsCaught',
+      lane: 'without',
+      is: 'equal',
+      than: 0,
+    },
+    {
+      says: 'the eval gate blocks regressions',
+      knobs: { fragility: 10, coverage: 9 },
+      measure: 'gateFails',
+      lane: 'with',
+      is: 'more',
+      than: 0,
+    },
+  ],
   presentation: {
     laneLabels: { vibes: 'Spot checks (without)', evalSet: 'Eval gate (with)' },
     failures: [

@@ -41,7 +41,7 @@ function loop(rng: Rng, k: K, cap: number, actor: string): SimEvent[] {
     const solved = !d.stuck && d.needs <= cap
     const cap_ =
       !solved && cap < WALL
-        ? `${task} stopped at the cap after ${steps} steps${d.stuck ? ': handed back to a person' : ': it needed ' + d.needs + ' steps, so a solvable task was cut off'}`
+        ? `${task} stopped at the cap after ${steps} steps${d.stuck ? ': handed back to a person' : ': it needed ' + d.needs + ' steps, so ' + CUT}`
         : `${task} hit the ${WALL}-step wall: ${steps} steps wasted`
     events.push({
       t: t + 0.5,
@@ -56,10 +56,33 @@ function loop(rng: Rng, k: K, cap: number, actor: string): SimEvent[] {
 
 const uncapped = (rng: Rng, k: K) => loop(rng, k, WALL, 'agent')
 const capped = (rng: Rng, k: K) => loop(rng, k, k.cap, 'agent')
+const CUT = 'a solvable task was cut off'
 const count = (tl: { events: SimEvent[] }, s: string) =>
   tl.events.filter((e) => e.caption?.includes(s)).length
 
 export default defineScene({
+  roles: { without: 'uncapped', with: 'capped' },
+  measures: {
+    cutOff: (tl) => tl.events.filter((e) => e.caption?.includes(CUT)).length,
+  },
+  claims: [
+    {
+      says: 'a cap saves steps on impossible tasks',
+      knobs: { impossible: 10, cap: 6 },
+      measure: 'cost',
+      lane: 'with',
+      is: 'less',
+      than: 'without',
+    },
+    {
+      says: 'a low cap cuts off solvable tasks',
+      knobs: { impossible: 0, cap: 2 },
+      measure: 'cutOff',
+      lane: 'with',
+      is: 'more',
+      than: 0,
+    },
+  ],
   presentation: {
     laneLabels: { uncapped: 'No stop condition (without)', capped: 'Step cap (with)' },
     failures: [

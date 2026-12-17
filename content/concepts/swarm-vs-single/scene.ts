@@ -132,6 +132,45 @@ function swarm(rng: Rng, k: { agents: number; coupling: number }): SimEvent[] {
 }
 
 export default defineScene({
+  roles: { without: 'single', with: 'swarm' },
+  claims: [
+    {
+      says: 'the single lane does the same work for any knobs',
+      knobs: { agents: 2, coupling: 0 },
+      measure: 'ticks',
+      lane: 'without',
+      is: 'equal',
+      than: { lane: 'without', knobs: { agents: 5, coupling: 10 } },
+      eachSeed: true,
+    },
+    {
+      says: 'a swarm is faster on independent work',
+      knobs: { agents: 3, coupling: 0 },
+      measure: 'ticks',
+      lane: 'with',
+      is: 'less',
+      than: 'without',
+      eachSeed: true,
+    },
+    {
+      says: 'at max coupling a swarm is slower',
+      knobs: { agents: 3, coupling: 10 },
+      measure: 'ticks',
+      lane: 'with',
+      is: 'more',
+      than: 'without',
+      eachSeed: true,
+    },
+    {
+      says: 'at max coupling a swarm costs more',
+      knobs: { agents: 3, coupling: 10 },
+      measure: 'cost',
+      lane: 'with',
+      is: 'more',
+      than: 'without',
+      eachSeed: true,
+    },
+  ],
   presentation: {
     laneLabels: { single: 'Single agent (without)', swarm: 'Swarm (with)' },
     failures: [{ label: 'Show the failure case', knob: 'coupling', value: 10 }],

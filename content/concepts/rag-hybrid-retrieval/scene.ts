@@ -76,6 +76,25 @@ const misses = (tl: { events: SimEvent[] }) =>
   tl.events.filter((e) => e.caption?.includes(MISS)).length
 
 export default defineScene({
+  roles: { without: 'embeddings', with: 'hybrid' },
+  claims: [
+    {
+      says: 'hybrid fixes ID-heavy queries',
+      knobs: { idShare: 10, keywordWeight: 6 },
+      measure: 'rework',
+      lane: 'with',
+      is: 'less',
+      than: 'without',
+    },
+    {
+      says: 'too much keyword weight hurts plain queries',
+      knobs: { idShare: 0, keywordWeight: 10 },
+      measure: 'rework',
+      lane: 'with',
+      is: 'more',
+      than: 'without',
+    },
+  ],
   presentation: {
     laneLabels: { embeddings: 'Embeddings only (without)', hybrid: 'Hybrid (with)' },
     failures: [

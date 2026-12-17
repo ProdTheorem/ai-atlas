@@ -92,6 +92,35 @@ function onDemand(rng: Rng, k: { skills: number; description: number }): SimEven
 }
 
 export default defineScene({
+  roles: { without: 'dump', with: 'onDemand' },
+  claims: [
+    {
+      says: 'vague skill descriptions misfire',
+      knobs: { description: 0 },
+      measure: 'rework',
+      lane: 'with',
+      is: 'more',
+      than: { lane: 'with', knobs: { description: 10 } },
+      by: 10,
+    },
+    {
+      says: 'a crowded dump gets ignored more',
+      knobs: { skills: 16 },
+      measure: 'rework',
+      lane: 'without',
+      is: 'more',
+      than: { lane: 'without', knobs: { skills: 4 } },
+    },
+    {
+      says: 'skills on demand are cheaper with many skills',
+      knobs: { skills: 12, description: 10 },
+      measure: 'cost',
+      lane: 'with',
+      is: 'less',
+      than: 'without',
+      eachSeed: true,
+    },
+  ],
   presentation: {
     laneLabels: { dump: 'Prompt dump (without)', onDemand: 'Skills on demand (with)' },
     failures: [

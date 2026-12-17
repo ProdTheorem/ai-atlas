@@ -136,6 +136,37 @@ const damage = (tl: { events: SimEvent[] }) =>
   tl.events.filter((e) => e.kind === 'done' && e.caption?.includes(DAMAGE)).length
 
 export default defineScene({
+  roles: { without: 'broad', with: 'narrow' },
+  measures: {
+    damage,
+    gateFails: (tl) => tl.events.filter((e) => e.kind === 'gate-fail').length,
+  },
+  claims: [
+    {
+      says: 'an allowlist blocks damaging actions',
+      knobs: { risk: 10, needs: 0 },
+      measure: 'damage',
+      lane: 'without',
+      is: 'more',
+      than: 'with',
+    },
+    {
+      says: 'a tight allowlist stalls work that needs tools',
+      knobs: { risk: 0, needs: 10 },
+      measure: 'rework',
+      lane: 'with',
+      is: 'more',
+      than: { lane: 'with', knobs: { risk: 0, needs: 0 } },
+    },
+    {
+      says: 'blocked actions fail at the gate',
+      knobs: { risk: 10, needs: 5 },
+      measure: 'gateFails',
+      lane: 'with',
+      is: 'more',
+      than: 0,
+    },
+  ],
   presentation: {
     laneLabels: { broad: 'All tools (without)', narrow: 'Allowlist (with)' },
     failures: [

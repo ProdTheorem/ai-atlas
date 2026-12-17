@@ -4,6 +4,8 @@ takeaway: A schema removes format failures, but it checks shape, not truth, so w
 category: specification
 level: core
 links:
+  - to: sampling-temperature
+    rel: factual and structured tasks want low temperature
   - to: acceptance-criteria
     rel: a schema is the cheapest acceptance check
   - to: eval-gate-vs-vibes

@@ -22,7 +22,7 @@ Read one finished concept of a similar area, for example `content/concepts/accep
 
 ## 4. Fill in
 
-- `scene.ts`: two lanes (without, with), at most 3 knobs, a caption on every event, one-button failure case, seeded `rng` (never `Math.random`), toy-model assumptions in `scene.assumptions`.
+- `scene.ts`: two lanes (without, with), at most 3 knobs, a caption on every event, one-button failure case, seeded `rng` (never `Math.random`), toy-model assumptions in `scene.assumptions`. Name the lanes with `roles: { without, with }` (key order does not matter).
 - `concept.yaml`: valid against the schema, at least 1 source with author and date, at least 1 entry in `links[]` to an existing concept.
 - `lesson.md`: trade-offs, failure modes and metrics first, then a plain takeaway for beginners.
 - Cite only sources you are sure exist; say if a URL was not checked.
@@ -30,7 +30,7 @@ Read one finished concept of a similar area, for example `content/concepts/accep
 
 ## 5. Test
 
-Add a short behaviour test to the newest batch file in `tests/` (e.g. `tests/ten2.test.tsx`): simulate over several seeds and assert the with-lane beats the without-lane on its metric, and that the failure case flips it. The schema, determinism and smoke-render tests pick the concept up automatically.
+Declare `claims` in `scene.ts`, not in `tests/`: at least one where `with` beats `without` on a metric, and one where the failure case flips it, e.g. `{ says: 'caching is cheaper', knobs: { gap: 1 }, measure: 'cost', lane: 'with', is: 'less', than: 'without' }` (summed over seeds 1-10). To count captioned events, add a named function to `measures` next to the caption constant. `tests/concepts.test.tsx` runs every concept's claims, definition of done, lane-order check and page render automatically. A concept may only link to concepts at its own level or lower.
 
 Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`. All must pass.
 

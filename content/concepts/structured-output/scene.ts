@@ -111,6 +111,44 @@ const wrongOf = (tl: { events: SimEvent[] }) =>
   tl.events.filter((e) => e.kind === 'done' && e.caption?.includes(WRONG)).length
 
 export default defineScene({
+  roles: { without: 'freeText', with: 'schema' },
+  measures: {
+    wrongValues: wrongOf,
+  },
+  claims: [
+    {
+      says: 'free text needs retries',
+      knobs: { fields: 10, ambiguity: 10 },
+      measure: 'rework',
+      lane: 'without',
+      is: 'more',
+      than: 0,
+    },
+    {
+      says: 'a schema removes retries',
+      knobs: { fields: 10, ambiguity: 10 },
+      measure: 'rework',
+      lane: 'with',
+      is: 'equal',
+      than: 0,
+    },
+    {
+      says: 'the schema check catches bad shapes',
+      knobs: { fields: 10, ambiguity: 10 },
+      measure: 'defectsCaught',
+      lane: 'with',
+      is: 'more',
+      than: 0,
+    },
+    {
+      says: 'valid shapes can still hold wrong values',
+      knobs: { fields: 10, ambiguity: 10 },
+      measure: 'wrongValues',
+      lane: 'with',
+      is: 'more',
+      than: 0,
+    },
+  ],
   presentation: {
     laneLabels: { freeText: 'Free text (without)', schema: 'Schema (with)' },
     failures: [

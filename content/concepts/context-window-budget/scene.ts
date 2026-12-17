@@ -98,6 +98,37 @@ const count = (tl: { events: SimEvent[] }, s: string) =>
   tl.events.filter((e) => e.caption?.includes(s)).length
 
 export default defineScene({
+  roles: { without: 'append', with: 'budget' },
+  measures: {
+    ignored: (tl) => tl.events.filter((e) => e.caption?.includes(IGNORED)).length,
+    lost: (tl) => tl.events.filter((e) => e.caption?.includes(LOST)).length,
+  },
+  claims: [
+    {
+      says: 'overflow drops the rule without a budget',
+      knobs: { turnSize: 5, threshold: 8 },
+      measure: 'ignored',
+      lane: 'without',
+      is: 'more',
+      than: 0,
+    },
+    {
+      says: 'the pinned rule is never dropped',
+      knobs: { turnSize: 5, threshold: 8 },
+      measure: 'ignored',
+      lane: 'with',
+      is: 'equal',
+      than: 0,
+    },
+    {
+      says: 'eager compaction loses details',
+      knobs: { turnSize: 3, threshold: 2 },
+      measure: 'lost',
+      lane: 'with',
+      is: 'more',
+      than: 0,
+    },
+  ],
   presentation: {
     laneLabels: { append: 'Append until full (without)', budget: 'Pin and compact (with)' },
     failures: [
