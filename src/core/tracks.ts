@@ -190,3 +190,19 @@ export function recommendTrack(
   })
   return order.reduce((best, id) => (score.get(id)! > score.get(best)! ? id : best), order[0])
 }
+
+/** The anchor a goal's section gets on a track page, e.g. `goal-coding-agents`. */
+export const goalAnchor = (goal: string) => `goal-${goal}`
+
+/**
+ * Where an old `/goal/<id>` link should land (issue #123): the first track whose page shows that
+ * goal as a section, at the goal's anchor. Undefined when no track shows it.
+ */
+export function trackForGoal(
+  goal: string,
+  tracks: readonly Track[],
+  goals: readonly Goal[],
+): { track: string; anchor: string } | undefined {
+  const t = tracks.find((t) => trackSections(t, goals).some((s) => s.goal === goal))
+  return t && { track: t.id, anchor: goalAnchor(goal) }
+}

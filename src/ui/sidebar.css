@@ -85,17 +85,17 @@
   flex-direction: column;
   margin-top: 16px;
 }
-.side-nav > a {
+.side-section > a {
   padding: 5px 8px;
   border-radius: 6px;
   color: var(--text);
   text-decoration: none;
 }
-.side-nav > a:hover,
+.side-section > a:hover,
 .side-tree a:hover {
   background: var(--surface-2);
 }
-.side-nav > a.active {
+.side-section > a.active {
   background: var(--surface-2);
   color: var(--accent-soft);
 }
@@ -174,27 +174,25 @@
     padding-top: 52px;
   }
 }
-/* Goal pages (issue #84): flat stage cards, no glow. */
-.side-goals {
-  margin: 0 0 4px 10px;
-  border-left: 1px solid var(--line);
+/* Sidebar sections by intent (issue #123): a quiet uppercase label, no glow. */
+.side-section {
+  display: flex;
+  flex-direction: column;
 }
-.side-goals > a {
-  display: block;
-  padding: 2px 0 2px 8px;
-  color: var(--text);
-  text-decoration: none;
-}
-.side-goals > a:hover {
-  background: var(--surface-2);
-}
-.side-goals > a.active {
-  color: var(--accent-soft);
+.side-section + .side-section {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
 }
 .side-group {
-  padding: 5px 8px;
+  padding: 2px 8px 4px;
   color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
+/* Track and goal path cards: flat stage cards, no glow. */
 .goal-aim {
   font-size: 1.1em;
 }

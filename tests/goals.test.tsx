@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it } from 'vitest'
-import { concepts, goals, practitioners, scenes } from '../src/core/content.ts'
+import { concepts, goals, practitioners, scenes, tracks } from '../src/core/content.ts'
+import { trackForGoal, trackSections } from '../src/core/tracks.ts'
 import { buildGoals, goalProblems, goalStages } from '../src/core/goals.ts'
 import { App } from '../src/ui/App.tsx'
 
@@ -48,33 +49,49 @@ it('rejects unknown ids, repeats and folder mismatches, naming the file', () => 
   expect(() => buildGoals({ [file]: yaml('b', 'serial-vs-parallel') })).toThrow(/folder/)
 })
 
-it('the sidebar lists the goals above Areas, and a goal page shows aim, path and practitioners', () => {
+function Where() {
+  const l = useLocation()
+  return <output data-testid="where">{l.pathname + l.hash}</output>
+}
+const at = (url: string) =>
   render(
-    <MemoryRouter initialEntries={['/goal/coding-agents']}>
+    <MemoryRouter initialEntries={[url]}>
       <App concepts={concepts} scenes={scenes} />
+      <Where />
     </MemoryRouter>,
   )
-  const side = screen.getByRole('complementary', { name: 'Sidebar' })
-  const group = within(side).getByRole('group', { name: 'Start from a goal' })
-  const links = within(group).getAllByRole('link')
-  expect(links.map((l) => l.textContent)).toEqual(goals.map((g) => g.title))
-  const areas = within(side).getByRole('link', { name: 'Areas' })
-  expect(group.compareDocumentPosition(areas) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 
-  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Coding agents')
-  expect(screen.getByText(goals[0].aim)).toBeTruthy()
-  const path = screen.getByRole('list', { name: 'Path' })
-  for (const s of ['Novice', 'Practitioner', 'Expert'])
-    expect(within(path).getByRole('heading', { name: s })).toBeTruthy()
-  const who = screen.getByRole('region', { name: 'Practitioners' })
-  expect(within(who).getByRole('link', { name: 'Simon Willison' })).toBeTruthy()
+it('every goal is shown on some track, so every old goal link has a home', () => {
+  for (const g of goals) expect(trackForGoal(g.id, tracks, goals)?.anchor).toBe(`goal-${g.id}`)
+  expect(trackForGoal('nope', tracks, goals)).toBeUndefined()
 })
 
-it('an unknown goal shows not found', () => {
-  render(
-    <MemoryRouter initialEntries={['/goal/nope']}>
-      <App concepts={concepts} scenes={scenes} />
-    </MemoryRouter>,
-  )
-  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Goal not found')
+it('/goal/<id> redirects to the track section for that goal, with aim, stages and practitioners', () => {
+  const to = trackForGoal('coding-agents', tracks, goals)!
+  at('/goal/coding-agents')
+  expect(screen.getByTestId('where').textContent).toBe(`/tracks/${to.track}#goal-coding-agents`)
+  const track = tracks.find((t) => t.id === to.track)!
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(track.title)
+  const sec = document.getElementById('goal-coding-agents')!
+  expect(sec.hasAttribute('data-target')).toBe(true)
+  expect(sec.getAttribute('aria-label')).toBe('Coding agents')
+  expect(within(sec).getByText(goals[0].aim)).toBeTruthy()
+  expect(within(sec).getByRole('heading', { name: 'Novice' })).toBeTruthy()
+  expect(within(sec).getByRole('link', { name: 'Simon Willison' })).toBeTruthy()
+})
+
+it('a goal shared by several tracks lands on the first track that shows it', () => {
+  const to = trackForGoal('background-agents', tracks, goals)!
+  const first = tracks.find((t) =>
+    trackSections(t, goals).some((s) => s.goal === 'background-agents'),
+  )!
+  expect(to.track).toBe(first.id)
+  at('/goal/background-agents')
+  expect(screen.getByTestId('where').textContent).toBe(`/tracks/${first.id}#goal-background-agents`)
+})
+
+it('an unknown goal redirects to the tracks list', () => {
+  at('/goal/nope')
+  expect(screen.getByTestId('where').textContent).toBe('/tracks')
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Tracks')
 })

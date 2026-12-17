@@ -97,3 +97,15 @@
     transition: none;
   }
 }
+/* Issue #123: old goal links land on a section; mark it with a flat accent edge, no glow. */
+.track-section {
+  scroll-margin-top: 16px;
+}
+.track-section[data-target] {
+  padding-left: 10px;
+  border-left: 3px solid var(--accent);
+}
+.track-who {
+  margin: 0;
+  color: var(--muted);
+}

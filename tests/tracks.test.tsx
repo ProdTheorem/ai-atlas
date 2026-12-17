@@ -105,7 +105,7 @@ it('the sidebar links Tracks; the page shows cards and the picker; a track page 
   )
   const side = screen.getByRole('complementary', { name: 'Sidebar' })
   expect(within(side).getByRole('link', { name: 'Tracks' })).toBeTruthy()
-  expect(within(side).getByRole('link', { name: 'Paths' })).toBeTruthy()
+  expect(within(side).queryByRole('link', { name: 'Paths' })).toBeNull()
   const main = screen.getByRole('main')
   expect(
     within(main)
