@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { reviewDue } from '../core/review.ts'
 import type { Concept } from '../core/registry.ts'
@@ -92,15 +92,24 @@ export function ConceptPage({
     ...(concept.check ? (['check'] as const) : []),
   ]
   const order: Step[] = [...steps, 'next']
-  const [step, setStep] = useState<Step>('hook')
+  const [step, setStepRaw] = useState<Step>('hook')
+  // Which way the reader moved, so the new step slides in from that side.
+  const [dir, setDir] = useState<'fwd' | 'back'>('fwd')
+  const setStep = useCallback(
+    (s: Step) => {
+      setDir(order.indexOf(s) < order.indexOf(step) ? 'back' : 'fwd')
+      setStepRaw(s)
+    },
+    [step], // eslint-disable-line react-hooks/exhaustive-deps
+  )
   const [watchDone, setWatchDone] = useState(false)
   const at = order.indexOf(step)
   const canContinue = step !== 'next' && (step !== 'watch' || watchDone)
   const advance = useCallback(() => {
     if (canContinue) setStep(order[at + 1])
-  }, [canContinue, at]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [canContinue, at, setStep]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => setStep('hook'), [concept.id])
+  useEffect(() => setStepRaw('hook'), [concept.id])
   // Move focus to the new step's heading (not on first load), so Enter and screen readers follow.
   const first = useRef(true)
   useEffect(() => {
@@ -215,7 +224,7 @@ export function ConceptPage({
   )
 
   return (
-    <article className="lesson">
+    <article className="lesson" data-dir={dir}>
       <header>
         <h1>{concept.title}</h1>
         <p className="meta">
@@ -226,7 +235,12 @@ export function ConceptPage({
             )}
           </small>
         </p>
-        <ol className="progress" aria-label="Lesson progress" data-testid="progress">
+        <ol
+          className="progress"
+          aria-label="Lesson progress"
+          data-testid="progress"
+          style={{ '--p': Math.min(1, (at + 1) / steps.length) } as CSSProperties}
+        >
           {steps.map((s, i) => (
             <li
               key={s}
