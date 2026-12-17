@@ -19,7 +19,19 @@ function Lesson({ text }: { text: string }) {
   );
 }
 
+/** Split the lesson at its headings: the explanation comes before the scene, the rest after it. */
+const BEFORE = new Set(["The idea", "Watch for"]);
+function splitLesson(text: string) {
+  const parts = text.split(/^(?=# )/m).filter((p) => p.trim());
+  const title = (p: string) => p.match(/^# (.*)/)?.[1].trim() ?? "";
+  return {
+    before: parts.filter((p) => BEFORE.has(title(p))).sort((a, b) => (title(a) === "The idea" ? -1 : title(b) === "The idea" ? 1 : 0)).join("\n\n"),
+    after: parts.filter((p) => !BEFORE.has(title(p))).join("\n\n"),
+  };
+}
+
 export function ConceptPage({ concept, scene, known }: { concept: Concept; scene?: Scene; known?: ReadonlySet<string> }) {
+  const { before, after } = splitLesson(concept.lesson);
   return (
     <article>
       <h1>{concept.title}</h1>
@@ -32,8 +44,10 @@ export function ConceptPage({ concept, scene, known }: { concept: Concept; scene
           {reviewDue(concept.lastReviewed) && <strong data-testid="review-due"> · review due</strong>}
         </small>
       </p>
+      <Lesson text={before} />
+      {scene && <h2>Try it</h2>}
       {scene && <Comparison scene={scene} />}
-      <Lesson text={concept.lesson} />
+      <Lesson text={after} />
       <h2>Sources</h2>
       <ul>
         {concept.sources.map((s) => (

@@ -7,18 +7,23 @@ import { buildGraph, neighbours, type LearningPath } from "../core/graph.ts";
 import type { Concept } from "../core/registry.ts";
 import { CATEGORIES, type Category } from "../core/schema.ts";
 import { AREA_COLOURS, areaLabel } from "./areas.ts";
+import { useSearchParams } from "react-router-dom";
+import { backdrop, DEFAULT_STAR, Star, STAR_VARIANTS, type StarVariant } from "./Star.tsx";
 import { prefersReducedMotion } from "./motion.ts";
 import { theme } from "./renderers/pro.tsx";
 
 /** Zoom level at which concepts replace galaxies. */
 export const DETAIL_K = 1.8;
-const MAX_K = 4, AREA_K = 3, STEP = 1.6;
+const MIN_K = 0.35, MAX_K = 4, AREA_K = 3, STEP = 1.6;
 const RADIUS = { intro: 9, core: 12, advanced: 15 } as const;
 const LEVELS = ["intro", "core", "advanced"] as const;
 type Cam = { x: number; y: number; k: number };
 
 export function Constellation({ concepts, path }: { concepts: Map<string, Concept>; path?: LearningPath }) {
   const nav = useNavigate();
+  const [qs] = useSearchParams();
+  const starParam = qs.get("star") as StarVariant | null;
+  const star: StarVariant = starParam && STAR_VARIANTS.includes(starParam) ? starParam : DEFAULT_STAR;
   const [view, setView] = useState<"graph" | "list">("graph");
   const [cats, setCats] = useState<Set<string>>(new Set());
   const [levels, setLevels] = useState<Set<string>>(new Set());
@@ -33,8 +38,9 @@ export function Constellation({ concepts, path }: { concepts: Map<string, Concep
   const svgRef = useRef<SVGSVGElement>(null);
 
   const clamp = (c: Cam): Cam => {
-    const k = Math.min(MAX_K, Math.max(1, c.k)), w = W / k / 2, h = H / k / 2;
-    return { k, x: Math.min(W - w, Math.max(w, c.x)), y: Math.min(H - h, Math.max(h, c.y)) };
+    const k = Math.min(MAX_K, Math.max(MIN_K, c.k)), w = W / k / 2, h = H / k / 2;
+    // Zoomed out past the map the view is centred, with empty space (and background stars) around it.
+    return { k, x: w * 2 >= W ? W / 2 : Math.min(W - w, Math.max(w, c.x)), y: h * 2 >= H ? H / 2 : Math.min(H - h, Math.max(h, c.y)) };
   };
   const setCam = (c: Cam) => { camRef.current = clamp(c); setCamRaw(camRef.current); };
   const moveTo = (target: Cam) => {
@@ -60,7 +66,7 @@ export function Constellation({ concepts, path }: { concepts: Map<string, Concep
       const b = el.getBoundingClientRect(), c = camRef.current;
       const vw = W / c.k, vh = H / c.k;
       const px = c.x - vw / 2 + ((ev.clientX - b.left) / b.width) * vw, py = c.y - vh / 2 + ((ev.clientY - b.top) / b.height) * vh;
-      const k = Math.min(MAX_K, Math.max(1, c.k * Math.exp(-ev.deltaY * 0.002)));
+      const k = Math.min(MAX_K, Math.max(MIN_K, c.k * Math.exp(-ev.deltaY * 0.002)));
       setCam({ k, x: px + (c.x - px) * (c.k / k), y: py + (c.y - py) * (c.k / k) });
     };
     el.addEventListener("wheel", onWheel, { passive: false });
@@ -124,7 +130,7 @@ export function Constellation({ concepts, path }: { concepts: Map<string, Concep
         {(cats.size > 0 || levels.size > 0) && <button onClick={() => { setCats(new Set()); setLevels(new Set()); }}>Clear filters</button>}
         {view === "graph" && <>
           <button onClick={() => zoomBy(STEP)} disabled={cam.k >= MAX_K}>Zoom in</button>
-          <button onClick={() => zoomBy(1 / STEP)} disabled={cam.k <= 1}>Zoom out</button>
+          <button onClick={() => zoomBy(1 / STEP)} disabled={cam.k <= MIN_K}>Zoom out</button>
           <button onClick={() => moveTo(home)} disabled={cam.k === 1}>All areas</button>
         </>}
         <button className="view-toggle" onClick={() => setView(view === "graph" ? "list" : "graph")}>{view === "graph" ? "List view" : "Graph view"}</button>
@@ -134,6 +140,7 @@ export function Constellation({ concepts, path }: { concepts: Map<string, Concep
         <svg ref={svgRef} width="100%" viewBox={`${cam.x - vw / 2} ${cam.y - vh / 2} ${vw} ${vh}`} tabIndex={0} onKeyDown={onKey}
           role="group" aria-label="Atlas map. Plus and minus zoom, arrow keys pan, 0 shows all areas." data-testid="graph" data-zoom={detail ? "detail" : "areas"}
           style={{ background: theme.bg, borderRadius: 12, border: `0.5px solid ${theme.line}`, touchAction: "none" }}>
+          {backdrop(W, H).map((b, i) => <circle key={`bg${i}`} cx={b.x} cy={b.y} r={b.r * s} fill="#fff" opacity={b.o} />)}
           {!detail && galaxy.bridges.map((b) => {
             const a = area.get(b.from)!, z = area.get(b.to)!;
             return <line key={`${b.from}-${b.to}`} x1={a.x} y1={a.y} x2={z.x} y2={z.y} stroke={theme.line} strokeWidth={1 + b.count} opacity="0.35"><title>{`${b.count} link${b.count > 1 ? "s" : ""}`}</title></line>;
@@ -147,7 +154,7 @@ export function Constellation({ concepts, path }: { concepts: Map<string, Concep
                 onClick={() => openArea(a.id)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), openArea(a.id))}>
                 <ellipse cx={a.x} cy={a.y} rx={a.r} ry={a.r * 0.78} fill={col} fillOpacity={a.explored ? 0.07 : 0.02}
                   stroke={col} strokeOpacity={a.explored ? 0.55 : 0.6} strokeWidth={1.2 * s} strokeDasharray={a.explored ? undefined : `${5 * s} ${4 * s}`} />
-                {!detail && a.ids.map((id) => <circle key={id} cx={pos.get(id)!.x} cy={pos.get(id)!.y} r="4" fill={col} />)}
+                {!detail && a.ids.map((id) => <Star key={id} id={`a-${id}`} x={pos.get(id)!.x} y={pos.get(id)!.y} r={4} colour={col} variant={star} panel={theme.panel} />)}
                 <text x={a.x} y={detail ? a.y - a.r * 0.78 - 6 * s : a.y + (a.explored ? a.r * 0.78 + 22 : 4)} textAnchor="middle"
                   fontSize={20 * s} fill={a.explored ? theme.text : theme.muted} fontFamily="system-ui, sans-serif">{areaLabel(a.id)}</text>
                 {!detail && <text x={a.x} y={a.explored ? a.y + a.r * 0.78 + 40 : a.y + 24} textAnchor="middle" fontSize="13" fill={theme.muted} fontFamily="system-ui, sans-serif">
@@ -181,8 +188,7 @@ export function Constellation({ concepts, path }: { concepts: Map<string, Concep
                 onClick={() => nav(`/c/${n.id}`)} onKeyDown={(e) => e.key === "Enter" && nav(`/c/${n.id}`)}
                 onMouseEnter={() => setHover(n.id)} onMouseLeave={() => setHover(null)} onFocus={focus} onBlur={() => setHover(null)}>
                 <circle cx={p.x} cy={p.y} r={r + 5 * s} fill="transparent" />
-                <circle cx={p.x} cy={p.y} r={r} fill={theme.panel} stroke={AREA_COLOURS[n.category]} strokeWidth={1.6 * s} />
-                <circle cx={p.x} cy={p.y} r={r / 2.4} fill={AREA_COLOURS[n.category]} />
+                <Star id={`n-${n.id}`} x={p.x} y={p.y} r={r} colour={AREA_COLOURS[n.category]} variant={star} panel={theme.panel} />
                 <text x={p.x} y={p.y + r + 14 * s} textAnchor="middle" fontSize={13 * s} fill={theme.text} fontFamily="system-ui, sans-serif">{n.title}</text>
               </g>
             );

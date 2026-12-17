@@ -14,8 +14,8 @@ it("seed and knobs in the URL are restored on load", () => {
   expect((screen.getByLabelText(/Similarity threshold/) as HTMLInputElement).value).toBe("9");
 });
 
-it("every lesson has a 'What to notice' list", () => {
-  for (const c of concepts.values()) expect(c.lesson, c.id).toMatch(/# What to notice\n\n- /);
+it("every lesson has a 'Watch for' list", () => {
+  for (const c of concepts.values()) expect(c.lesson, c.id).toMatch(/# Watch for\n\n- /);
 });
 
 it("glossary and the 20-seed summary appear", () => {

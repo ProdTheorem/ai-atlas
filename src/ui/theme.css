@@ -67,3 +67,7 @@ progress { width: 140px; height: 8px; accent-color: var(--accent); }
 g[role="link"]:hover circle:nth-child(2) { stroke-width: 3; }
 g[role="link"]:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 2px; border-radius: 50%; }
 svg *  { transition: fill 0.3s, stroke 0.3s; }
+
+@keyframes twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.8); } }
+.twinkle { animation: twinkle 2.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .twinkle { animation: none; } }
