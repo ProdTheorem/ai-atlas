@@ -23,13 +23,28 @@ const at = (url: string) =>
 const sidebar = () => screen.getByRole('complementary', { name: 'Sidebar' })
 const first = [...concepts.values()][0]
 
-it('shows search and the four sections on every page', () => {
-  for (const url of ['/', '/paths', '/areas', '/models', `/c/${first.id}`]) {
+const SECTIONS = {
+  Explore: ['Map', 'Areas', 'People & repos', 'Choosing a model'],
+  Learn: ['Tracks'],
+  You: ['Your progress'],
+}
+
+it('shows search on top, then Explore / Learn / You on every page; no Paths or goal items', () => {
+  for (const url of ['/', '/tracks', '/areas', '/models', '/progress', `/c/${first.id}`]) {
     at(url)
     const side = within(sidebar())
-    expect(side.getByRole('searchbox', { name: 'Search concepts' })).toBeTruthy()
-    for (const name of ['Map', 'Paths', 'Areas', 'Choosing a model'])
-      expect(side.getByRole('link', { name })).toBeTruthy()
+    const box = side.getByRole('searchbox', { name: 'Search concepts' })
+    const groups = Object.entries(SECTIONS).map(([label, names]) => {
+      const g = side.getByRole('group', { name: label })
+      for (const name of names) expect(within(g).getByRole('link', { name })).toBeTruthy()
+      return g
+    })
+    // Search first, then the sections in order.
+    for (const [a, b] of [[box, groups[0]], ...groups.slice(1).map((g, i) => [groups[i], g])])
+      expect(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(side.queryByRole('link', { name: 'Paths' })).toBeNull()
+    expect(side.queryByRole('group', { name: 'Start from a goal' })).toBeNull()
+    expect(side.queryByText('Start from a goal')).toBeNull()
     cleanup()
   }
 })
@@ -50,13 +65,13 @@ it('search filters concept titles, and / or Cmd+K focuses it', () => {
   expect(screen.getByRole('navigation', { name: 'You are here' })).toBeTruthy()
 })
 
-it('the map page shows only the graph; paths live on their own route', () => {
+it('the map page shows only the graph; the old /paths route redirects to Tracks', () => {
   at('/')
   expect(screen.getByTestId('graph')).toBeTruthy()
   expect(screen.queryByRole('list', { name: 'Start here' })).toBeNull()
   cleanup()
   at('/paths')
-  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Paths')
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Tracks')
   expect(screen.queryByTestId('graph')).toBeNull()
 })
 

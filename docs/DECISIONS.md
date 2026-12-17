@@ -22,3 +22,4 @@ One dated line per decision (owner unless noted). Newest last.
 - 2026-12-17: Learning flow v2: predict, worked example, check question, fewer visible controls (PR #21).
 - 2026-12-17: Work is tracked in GitHub issues (Idea form, then triage to `ready`); `docs/IDEAS.md` and the CLAUDE.md milestone list are retired.
 - 2026-12-17: Reader progress is browser-only (`localStorage` key `atlas.progress`): a lesson is done when its Check step is finished; quiet badges and milestones, no streaks or points (#120).
+- 2026-12-17: Sidebar grouped by intent: Explore (Map, Areas, People & repos, Choosing a model), Learn (Tracks), You (Your progress). Tracks are the one guided system; `/paths` and `/goal/<id>` redirect into them (#123).

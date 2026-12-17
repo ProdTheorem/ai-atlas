@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
-import { Link, Route, Routes, useLocation, useParams } from 'react-router-dom'
+import { Link, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import type { Concept } from '../core/registry.ts'
 import type { Scene } from '../core/scene.ts'
 import { goals, paths, practitioners, tracks } from '../core/content.ts'
@@ -9,15 +9,20 @@ import { StarPrototypes } from './StarPrototypes.tsx'
 import { ModelsGuide } from './ModelsGuide.tsx'
 import { Playground } from './Playground.tsx'
 import { Sidebar } from './Sidebar.tsx'
-import { AreasPage, PathsPage } from './NavPages.tsx'
-import { GoalPage } from './GoalPage.tsx'
+import { AreasPage } from './NavPages.tsx'
 import { ProgressPage } from './ProgressPage.tsx'
 import { TrackPage, TracksPage } from './TracksPage.tsx'
 import { entrance, type Origin } from './motion.ts'
-import { trackConcepts } from '../core/tracks.ts'
+import { trackConcepts, trackForGoal } from '../core/tracks.ts'
 
 type Props = { concepts: Map<string, Concept> }
 type AppProps = Props & { scenes: Map<string, Scene> }
+
+/** Old goal links (issue #123) land on the track that shows that goal, at its section. */
+function GoalRedirect() {
+  const to = trackForGoal(useParams().id ?? '', tracks, goals)
+  return <Navigate replace to={to ? `/tracks/${to.track}#${to.anchor}` : '/tracks'} />
+}
 
 function Home({ concepts }: Props) {
   return (
@@ -82,22 +87,22 @@ function ConceptRoute({ concepts, scenes }: AppProps) {
 export function App({ concepts, scenes }: AppProps) {
   return (
     <div className="shell">
-      <Sidebar concepts={concepts} goals={goals} />
+      <Sidebar concepts={concepts} />
       <div className="content">
         <Routes>
           <Route path="/" element={<Home concepts={concepts} />} />
-          <Route path="/paths" element={<PathsPage concepts={concepts} paths={paths} />} />
-          <Route
-            path="/goal/:id"
-            element={<GoalPage concepts={concepts} goals={goals} people={practitioners} />}
-          />
+          {/* Issue #123: Paths and goals now live inside Tracks; old links still work. */}
+          <Route path="/paths" element={<Navigate replace to="/tracks" />} />
+          <Route path="/goal/:id" element={<GoalRedirect />} />
           <Route
             path="/tracks"
             element={<TracksPage concepts={concepts} goals={goals} tracks={tracks} />}
           />
           <Route
             path="/tracks/:id"
-            element={<TrackPage concepts={concepts} goals={goals} tracks={tracks} />}
+            element={
+              <TrackPage concepts={concepts} goals={goals} tracks={tracks} people={practitioners} />
+            }
           />
           <Route path="/areas" element={<AreasPage concepts={concepts} />} />
           <Route path="/c/:id" element={<ConceptRoute concepts={concepts} scenes={scenes} />} />

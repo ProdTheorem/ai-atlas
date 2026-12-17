@@ -1,10 +1,11 @@
-// App-wide left sidebar (issue #56): search over concept titles, then Map, Paths, Areas (a tree with
-// counts) and Choosing a model. Goals (issue #84) sit above Areas. Folds away on wide screens; a menu button opens it on narrow ones.
-import { useEffect, useRef, useState } from 'react'
+// App-wide left sidebar (issue #56): search over concept titles on top, then three sections by intent
+// (issue #123): Explore (Map, Areas as a tree with counts, People & repos, Choosing a model), Learn
+// (Tracks, which hold the goal paths) and You (Your progress). Folds away on wide screens; a menu
+// button opens it on narrow ones.
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useMatch, useNavigate } from 'react-router-dom'
 import type { Concept } from '../core/registry.ts'
 import { CATEGORIES, type Category } from '../core/schema.ts'
-import type { Goal } from '../core/goals.ts'
 import { AREA_COLOURS, areaLabel } from './areas.ts'
 import { isDone, useProgress } from './progress.ts'
 import './sidebar.css'
@@ -29,13 +30,19 @@ export function areaTree(concepts: Map<string, Concept>) {
 /** The map URL that flies to an area. */
 export const flyTo = (area: Category) => `/?fly=${area}`
 
-export function Sidebar({
-  concepts,
-  goals = [],
-}: {
-  concepts: Map<string, Concept>
-  goals?: Goal[]
-}) {
+/** A labelled sidebar section (Explore, Learn, You). */
+function Section({ id, label, children }: { id: string; label: string; children: ReactNode }) {
+  return (
+    <div role="group" aria-labelledby={`side-${id}`} className="side-section">
+      <span id={`side-${id}`} className="side-group">
+        {label}
+      </span>
+      {children}
+    </div>
+  )
+}
+
+export function Sidebar({ concepts }: { concepts: Map<string, Concept> }) {
   const nav = useNavigate()
   const loc = useLocation()
   const here = concepts.get(useMatch('/c/:id')?.params.id ?? '')
@@ -165,88 +172,78 @@ export function Sidebar({
           </nav>
         )}
         <nav aria-label="Sections" className="side-nav">
-          <NavLink
-            to="/"
-            end
-            className={() => (onPeople ? '' : loc.pathname === '/' ? 'active' : '')}
-          >
-            Map
-          </NavLink>
-          <NavLink
-            to="/?layer=people"
-            data-testid="side-people"
-            className={() => (onPeople ? 'active' : '')}
-            aria-current={onPeople ? 'page' : undefined}
-          >
-            People &amp; repos
-          </NavLink>
-          <NavLink to="/tracks">Tracks</NavLink>
-          <NavLink to="/paths">Paths</NavLink>
-          {goals.length > 0 && (
-            <>
-              <span id="side-goals-label" className="side-group">
-                Start from a goal
-              </span>
-              <div role="group" aria-labelledby="side-goals-label" className="side-goals">
-                {goals.map((g) => (
-                  <NavLink key={g.id} to={`/goal/${g.id}`} data-testid={`side-goal-${g.id}`}>
-                    {g.title}
-                  </NavLink>
-                ))}
-              </div>
-            </>
-          )}
-          <NavLink to="/areas" end>
-            Areas
-          </NavLink>
-          <ul aria-label="Areas" className="side-tree">
-            {tree.map((a) => (
-              <li key={a.id}>
-                <details open={here?.category === a.id || undefined}>
-                  <summary>
-                    <Link
-                      to={flyTo(a.id)}
-                      data-testid={`side-area-${a.id}`}
-                      className={a.concepts.length ? undefined : 'side-muted'}
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="side-dot"
-                        style={{ borderColor: AREA_COLOURS[a.id] }}
-                      />
-                      {areaLabel(a.id)} ·{' '}
-                      <span aria-label={`${doneIn(a.concepts)} of ${a.concepts.length} done`}>
-                        {doneIn(a.concepts)}/{a.concepts.length}
-                      </span>
-                    </Link>
-                  </summary>
-                  <ul>
-                    {a.concepts.map((c) => (
-                      <li key={c.id}>
-                        <Link
-                          to={`/c/${c.id}`}
-                          aria-current={here?.id === c.id ? 'page' : undefined}
-                        >
-                          {c.title}
-                          {isDone(progress, c.id) && (
-                            <span className="side-done" data-testid={`side-done-${c.id}`}>
-                              <span aria-hidden="true"> ✓</span>
-                              <span className="sr-only"> (done)</span>
-                            </span>
-                          )}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              </li>
-            ))}
-          </ul>
-          <NavLink to="/models">Choosing a model</NavLink>
-          {/* Issue #120: reader progress, kept apart from the other sections. */}
-          <NavLink to="/progress" data-testid="side-progress">
-            Your progress
-          </NavLink>
+          <Section id="explore" label="Explore">
+            <NavLink
+              to="/"
+              end
+              className={() => (onPeople ? '' : loc.pathname === '/' ? 'active' : '')}
+            >
+              Map
+            </NavLink>
+            <NavLink to="/areas" end>
+              Areas
+            </NavLink>
+            <ul aria-label="Areas" className="side-tree">
+              {tree.map((a) => (
+                <li key={a.id}>
+                  <details open={here?.category === a.id || undefined}>
+                    <summary>
+                      <Link
+                        to={flyTo(a.id)}
+                        data-testid={`side-area-${a.id}`}
+                        className={a.concepts.length ? undefined : 'side-muted'}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="side-dot"
+                          style={{ borderColor: AREA_COLOURS[a.id] }}
+                        />
+                        {areaLabel(a.id)} ·{' '}
+                        <span aria-label={`${doneIn(a.concepts)} of ${a.concepts.length} done`}>
+                          {doneIn(a.concepts)}/{a.concepts.length}
+                        </span>
+                      </Link>
+                    </summary>
+                    <ul>
+                      {a.concepts.map((c) => (
+                        <li key={c.id}>
+                          <Link
+                            to={`/c/${c.id}`}
+                            aria-current={here?.id === c.id ? 'page' : undefined}
+                          >
+                            {c.title}
+                            {isDone(progress, c.id) && (
+                              <span className="side-done" data-testid={`side-done-${c.id}`}>
+                                <span aria-hidden="true"> ✓</span>
+                                <span className="sr-only"> (done)</span>
+                              </span>
+                            )}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                </li>
+              ))}
+            </ul>
+            <NavLink
+              to="/?layer=people"
+              data-testid="side-people"
+              className={() => (onPeople ? 'active' : '')}
+              aria-current={onPeople ? 'page' : undefined}
+            >
+              People &amp; repos
+            </NavLink>
+            <NavLink to="/models">Choosing a model</NavLink>
+          </Section>
+          <Section id="learn" label="Learn">
+            <NavLink to="/tracks">Tracks</NavLink>
+          </Section>
+          <Section id="you" label="You">
+            <NavLink to="/progress" data-testid="side-progress">
+              Your progress
+            </NavLink>
+          </Section>
         </nav>
       </aside>
     </>
