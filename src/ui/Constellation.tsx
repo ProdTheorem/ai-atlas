@@ -184,6 +184,11 @@ export function Constellation({
       keys[e.key]()
     }
   }
+  // Area the view is centred on once zoomed in.
+  const crumb = detail
+    ? galaxy.areas.find((a) => Math.hypot(a.x - cam.x, (a.y - cam.y) / 0.78) <= a.r)?.id
+    : undefined
+  const steps = (path?.ids ?? []).filter((id) => concepts.has(id))
   const status = detail
     ? `${shown} of ${graph.nodes.length} concepts shown${shown === 0 ? ': none match these filters, so clear a filter.' : ''}`
     : `${galaxy.areas.length} areas, ${graph.nodes.length} concepts; ${unexplored} areas unexplored. Click an area or zoom in to see its concepts.`
@@ -229,29 +234,46 @@ export function Constellation({
       </div>
       <div
         role="group"
-        aria-label="Level and view"
-        style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '0 0 12px' }}
+        aria-label="Filter and view"
+        style={{
+          display: 'flex',
+          gap: 6,
+          flexWrap: 'wrap',
+          margin: '0 0 12px',
+          alignItems: 'center',
+        }}
       >
-        {LEVELS.map((l) => (
-          <button key={l} aria-pressed={levels.has(l)} onClick={() => toggle(levels, l, setLevels)}>
-            {l}
-          </button>
-        ))}
-        <span role="group" aria-label="Model tier" style={{ display: 'contents' }}>
-          {TIERS.map((t) => (
-            <button
-              key={t}
-              data-testid={`tier-${t}`}
-              aria-pressed={tiers.has(t)}
-              onClick={() => toggle(tiers, t, setTiers)}
-            >
-              {t} model
-            </button>
-          ))}
-        </span>
-        <Link to="/models" style={{ alignSelf: 'center' }}>
-          Choosing a model
-        </Link>
+        <details className="filter">
+          <summary>
+            Filter{levels.size + tiers.size > 0 ? ` (${levels.size + tiers.size})` : ''}
+          </summary>
+          <div className="filter-panel">
+            <div role="group" aria-label="Level">
+              {LEVELS.map((l) => (
+                <button
+                  key={l}
+                  aria-pressed={levels.has(l)}
+                  onClick={() => toggle(levels, l, setLevels)}
+                >
+                  {l}
+                </button>
+              ))}
+            </div>
+            <div role="group" aria-label="Model tier">
+              {TIERS.map((t) => (
+                <button
+                  key={t}
+                  data-testid={`tier-${t}`}
+                  aria-pressed={tiers.has(t)}
+                  onClick={() => toggle(tiers, t, setTiers)}
+                >
+                  {t} model
+                </button>
+              ))}
+            </div>
+          </div>
+        </details>
+        <Link to="/models">Choosing a model</Link>
         {(cats.size > 0 || levels.size > 0 || tiers.size > 0) && (
           <button
             onClick={() => {
@@ -263,19 +285,6 @@ export function Constellation({
             Clear filters
           </button>
         )}
-        {view === 'graph' && (
-          <>
-            <button onClick={() => zoomBy(STEP)} disabled={cam.k >= MAX_K}>
-              Zoom in
-            </button>
-            <button onClick={() => zoomBy(1 / STEP)} disabled={cam.k <= MIN_K}>
-              Zoom out
-            </button>
-            <button onClick={() => moveTo(home)} disabled={cam.k === 1}>
-              All areas
-            </button>
-          </>
-        )}
         <button
           className="view-toggle"
           onClick={() => setView(view === 'graph' ? 'list' : 'graph')}
@@ -283,213 +292,256 @@ export function Constellation({
           {view === 'graph' ? 'List view' : 'Graph view'}
         </button>
       </div>
+      {view === 'graph' && (
+        <nav aria-label="Breadcrumb" className="crumbs">
+          {crumb ? (
+            <>
+              <button className="link" onClick={() => moveTo(home)}>
+                Atlas
+              </button>
+              {' › '}
+              <span aria-current="page">{areaLabel(crumb)}</span>
+            </>
+          ) : (
+            <span aria-current="page">Atlas</span>
+          )}
+        </nav>
+      )}
       <p role="status" className="hint">
         {status}
       </p>
       {view === 'graph' ? (
-        <svg
-          ref={svgRef}
-          width="100%"
-          viewBox={`${cam.x - vw / 2} ${cam.y - vh / 2} ${vw} ${vh}`}
-          tabIndex={0}
-          onKeyDown={onKey}
-          role="group"
-          aria-label="Atlas map. Plus and minus zoom, arrow keys pan, 0 shows all areas."
-          data-testid="graph"
-          data-zoom={detail ? 'detail' : 'areas'}
-          style={{
-            background: theme.bg,
-            borderRadius: 12,
-            border: `0.5px solid ${theme.line}`,
-            touchAction: 'none',
-          }}
-        >
-          {backdrop(W, H).map((b, i) => (
-            <circle key={`bg${i}`} cx={b.x} cy={b.y} r={b.r * s} fill="#fff" opacity={b.o} />
-          ))}
-          {!detail &&
-            galaxy.bridges.map((b) => {
-              const a = area.get(b.from)!,
-                z = area.get(b.to)!
-              return (
-                <line
-                  key={`${b.from}-${b.to}`}
-                  x1={a.x}
-                  y1={a.y}
-                  x2={z.x}
-                  y2={z.y}
-                  stroke={theme.line}
-                  strokeWidth={1 + b.count}
-                  opacity="0.35"
-                >
-                  <title>{`${b.count} link${b.count > 1 ? 's' : ''}`}</title>
-                </line>
-              )
-            })}
-          {galaxy.areas.map((a) => {
-            const col = AREA_COLOURS[a.id],
-              on = !cats.size || cats.has(a.id)
-            const label = a.explored
-              ? `${areaLabel(a.id)}: ${a.ids.length} concept${a.ids.length > 1 ? 's' : ''}. Open area`
-              : `${areaLabel(a.id)}: unexplored, no lessons yet`
-            return (
-              <g
-                key={a.id}
-                role="button"
-                tabIndex={detail ? -1 : 0}
-                aria-label={label}
-                data-testid={`area-${a.id}`}
-                data-state={a.explored ? 'explored' : 'unexplored'}
-                style={{ cursor: 'pointer' }}
-                opacity={(on ? 1 : 0.3) * (a.explored ? 1 : 0.55)}
-                onClick={() => openArea(a.id)}
-                onKeyDown={(e) =>
-                  (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), openArea(a.id))
-                }
-              >
-                <ellipse
-                  cx={a.x}
-                  cy={a.y}
-                  rx={a.r}
-                  ry={a.r * 0.78}
-                  fill={col}
-                  fillOpacity={a.explored ? 0.07 : 0.02}
-                  stroke={col}
-                  strokeOpacity={a.explored ? 0.55 : 0.6}
-                  strokeWidth={1.2 * s}
-                  strokeDasharray={a.explored ? undefined : `${5 * s} ${4 * s}`}
-                />
-                {!detail &&
-                  a.ids.map((id) => (
-                    <Star
-                      key={id}
-                      id={`a-${id}`}
-                      x={pos.get(id)!.x}
-                      y={pos.get(id)!.y}
-                      r={4}
-                      colour={col}
-                      variant={star}
-                      panel={theme.panel}
-                    />
-                  ))}
-                <text
-                  x={a.x}
-                  y={detail ? a.y - a.r * 0.78 - 6 * s : a.y + (a.explored ? a.r * 0.78 + 22 : 4)}
-                  textAnchor="middle"
-                  fontSize={20 * s}
-                  fill={a.explored ? theme.text : theme.muted}
-                  fontFamily="system-ui, sans-serif"
-                >
-                  {areaLabel(a.id)}
-                </text>
-                {!detail && (
-                  <text
-                    x={a.x}
-                    y={a.explored ? a.y + a.r * 0.78 + 40 : a.y + 24}
-                    textAnchor="middle"
-                    fontSize="13"
-                    fill={theme.muted}
-                    fontFamily="system-ui, sans-serif"
+        <div className="map">
+          <svg
+            ref={svgRef}
+            width="100%"
+            viewBox={`${cam.x - vw / 2} ${cam.y - vh / 2} ${vw} ${vh}`}
+            tabIndex={0}
+            onKeyDown={onKey}
+            role="group"
+            aria-label="Atlas map. Plus and minus zoom, arrow keys pan, 0 shows all areas."
+            data-testid="graph"
+            data-zoom={detail ? 'detail' : 'areas'}
+            style={{
+              background: theme.bg,
+              borderRadius: 12,
+              border: `0.5px solid ${theme.line}`,
+              touchAction: 'none',
+            }}
+          >
+            {backdrop(W, H).map((b, i) => (
+              <circle key={`bg${i}`} cx={b.x} cy={b.y} r={b.r * s} fill="#fff" opacity={b.o} />
+            ))}
+            {!detail &&
+              galaxy.bridges.map((b) => {
+                const a = area.get(b.from)!,
+                  z = area.get(b.to)!
+                return (
+                  <line
+                    key={`${b.from}-${b.to}`}
+                    x1={a.x}
+                    y1={a.y}
+                    x2={z.x}
+                    y2={z.y}
+                    stroke={theme.line}
+                    strokeWidth={1 + b.count}
+                    opacity="0.35"
                   >
-                    {a.explored
-                      ? `${a.ids.length} concept${a.ids.length > 1 ? 's' : ''}`
-                      : 'unexplored'}
-                  </text>
-                )}
-                {detail && !a.explored && (
-                  <text
-                    x={a.x}
-                    y={a.y}
-                    textAnchor="middle"
-                    fontSize={13 * s}
-                    fill={theme.muted}
-                    fontFamily="system-ui, sans-serif"
-                  >
-                    No lessons yet
-                  </text>
-                )}
-              </g>
-            )
-          })}
-          {detail &&
-            graph.edges.map((e) => {
-              const a = graph.nodes.find((n) => n.id === e.from)!,
-                b = graph.nodes.find((n) => n.id === e.to)!
-              const pa = pos.get(e.from)!,
-                pb = pos.get(e.to)!
-              const onPath = pathEdges.has([e.from, e.to].sort().join('|'))
-              const lit = hover && (e.from === hover || e.to === hover)
-              return (
-                <line
-                  key={`${e.from}-${e.to}`}
-                  x1={pa.x}
-                  y1={pa.y}
-                  x2={pb.x}
-                  y2={pb.y}
-                  data-testid="edge"
-                  stroke={onPath ? theme.violetSoft : theme.line}
-                  strokeWidth={(onPath ? 2.2 : 1) * s}
-                  opacity={!(visible(a) && visible(b)) ? 0.1 : hover && !lit ? 0.2 : 1}
-                >
-                  <title>{e.rel}</title>
-                </line>
-              )
-            })}
-          {detail &&
-            graph.nodes.map((n) => {
-              const c = concepts.get(n.id)!,
-                p = pos.get(n.id)!
-              const r = (RADIUS[n.level] * DETAIL_K) / cam.k,
-                on = visible(n)
-              const focus = () => {
-                setHover(n.id)
-                const cur = camRef.current,
-                  w = W / cur.k / 2,
-                  h = H / cur.k / 2
-                if (Math.abs(p.x - cur.x) > w * 0.85 || Math.abs(p.y - cur.y) > h * 0.85)
-                  moveTo({ ...cur, x: p.x, y: p.y })
-              }
+                    <title>{`${b.count} link${b.count > 1 ? 's' : ''}`}</title>
+                  </line>
+                )
+              })}
+            {galaxy.areas.map((a) => {
+              const col = AREA_COLOURS[a.id],
+                on = !cats.size || cats.has(a.id)
+              const label = a.explored
+                ? `${areaLabel(a.id)}: ${a.ids.length} concept${a.ids.length > 1 ? 's' : ''}. Open area`
+                : `${areaLabel(a.id)}: unexplored, no lessons yet`
               return (
                 <g
-                  key={n.id}
-                  role="link"
-                  tabIndex={on ? 0 : -1}
-                  aria-label={`${n.title}: ${c.takeaway}`}
-                  data-testid={`node-${n.id}`}
+                  key={a.id}
+                  role="button"
+                  tabIndex={detail ? -1 : 0}
+                  aria-label={label}
+                  data-testid={`area-${a.id}`}
+                  data-state={a.explored ? 'explored' : 'unexplored'}
                   style={{ cursor: 'pointer' }}
-                  opacity={!on ? 0.3 : dim(n.id) ? 0.4 : 1}
-                  aria-hidden={!on || undefined}
-                  onClick={() => nav(`/c/${n.id}`, { state: back })}
-                  onKeyDown={(e) => e.key === 'Enter' && nav(`/c/${n.id}`, { state: back })}
-                  onMouseEnter={() => setHover(n.id)}
-                  onMouseLeave={() => setHover(null)}
-                  onFocus={focus}
-                  onBlur={() => setHover(null)}
+                  opacity={(on ? 1 : 0.3) * (a.explored ? 1 : 0.55)}
+                  onClick={() => openArea(a.id)}
+                  onKeyDown={(e) =>
+                    (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), openArea(a.id))
+                  }
                 >
-                  <circle cx={p.x} cy={p.y} r={r + 5 * s} fill="transparent" />
-                  <Star
-                    id={`n-${n.id}`}
-                    x={p.x}
-                    y={p.y}
-                    r={r}
-                    colour={AREA_COLOURS[n.category]}
-                    variant={star}
-                    panel={theme.panel}
+                  <ellipse
+                    cx={a.x}
+                    cy={a.y}
+                    rx={a.r}
+                    ry={a.r * 0.78}
+                    fill={col}
+                    fillOpacity={a.explored ? 0.07 : 0.02}
+                    stroke={col}
+                    strokeOpacity={a.explored ? 0.55 : 0.6}
+                    strokeWidth={1.2 * s}
+                    strokeDasharray={a.explored ? undefined : `${5 * s} ${4 * s}`}
                   />
+                  {!detail &&
+                    a.ids.map((id) => (
+                      <Star
+                        key={id}
+                        id={`a-${id}`}
+                        x={pos.get(id)!.x}
+                        y={pos.get(id)!.y}
+                        r={4}
+                        colour={col}
+                        variant={star}
+                        panel={theme.panel}
+                      />
+                    ))}
                   <text
-                    x={p.x}
-                    y={p.y + r + 14 * s}
+                    x={a.x}
+                    y={detail ? a.y - a.r * 0.78 - 6 * s : a.y + (a.explored ? a.r * 0.78 + 22 : 4)}
                     textAnchor="middle"
-                    fontSize={13 * s}
-                    fill={theme.text}
+                    fontSize={20 * s}
+                    fill={a.explored ? theme.text : theme.muted}
                     fontFamily="system-ui, sans-serif"
                   >
-                    {n.title}
+                    {areaLabel(a.id)}
                   </text>
+                  {!detail && (
+                    <text
+                      x={a.x}
+                      y={a.explored ? a.y + a.r * 0.78 + 40 : a.y + 24}
+                      textAnchor="middle"
+                      fontSize="13"
+                      fill={theme.muted}
+                      fontFamily="system-ui, sans-serif"
+                    >
+                      {a.explored
+                        ? `${a.ids.length} concept${a.ids.length > 1 ? 's' : ''}`
+                        : 'unexplored'}
+                    </text>
+                  )}
+                  {detail && !a.explored && (
+                    <text
+                      x={a.x}
+                      y={a.y}
+                      textAnchor="middle"
+                      fontSize={13 * s}
+                      fill={theme.muted}
+                      fontFamily="system-ui, sans-serif"
+                    >
+                      No lessons yet
+                    </text>
+                  )}
                 </g>
               )
             })}
-        </svg>
+            {detail &&
+              graph.edges.map((e) => {
+                const a = graph.nodes.find((n) => n.id === e.from)!,
+                  b = graph.nodes.find((n) => n.id === e.to)!
+                const pa = pos.get(e.from)!,
+                  pb = pos.get(e.to)!
+                const onPath = pathEdges.has([e.from, e.to].sort().join('|'))
+                const lit = hover && (e.from === hover || e.to === hover)
+                return (
+                  <line
+                    key={`${e.from}-${e.to}`}
+                    x1={pa.x}
+                    y1={pa.y}
+                    x2={pb.x}
+                    y2={pb.y}
+                    data-testid="edge"
+                    stroke={onPath ? theme.violetSoft : theme.line}
+                    strokeWidth={(onPath ? 2.2 : 1) * s}
+                    opacity={!(visible(a) && visible(b)) ? 0.1 : hover && !lit ? 0.2 : 1}
+                  >
+                    <title>{e.rel}</title>
+                  </line>
+                )
+              })}
+            {detail &&
+              graph.nodes.map((n) => {
+                const c = concepts.get(n.id)!,
+                  p = pos.get(n.id)!
+                const r = (RADIUS[n.level] * DETAIL_K) / cam.k,
+                  on = visible(n)
+                const focus = () => {
+                  setHover(n.id)
+                  const cur = camRef.current,
+                    w = W / cur.k / 2,
+                    h = H / cur.k / 2
+                  if (Math.abs(p.x - cur.x) > w * 0.85 || Math.abs(p.y - cur.y) > h * 0.85)
+                    moveTo({ ...cur, x: p.x, y: p.y })
+                }
+                return (
+                  <g
+                    key={n.id}
+                    role="link"
+                    tabIndex={on ? 0 : -1}
+                    aria-label={`${n.title}: ${c.takeaway}`}
+                    data-testid={`node-${n.id}`}
+                    style={{ cursor: 'pointer' }}
+                    opacity={!on ? 0.3 : dim(n.id) ? 0.4 : 1}
+                    aria-hidden={!on || undefined}
+                    onClick={() => nav(`/c/${n.id}`, { state: back })}
+                    onKeyDown={(e) => e.key === 'Enter' && nav(`/c/${n.id}`, { state: back })}
+                    onMouseEnter={() => setHover(n.id)}
+                    onMouseLeave={() => setHover(null)}
+                    onFocus={focus}
+                    onBlur={() => setHover(null)}
+                  >
+                    <circle cx={p.x} cy={p.y} r={r + 5 * s} fill="transparent" />
+                    <Star
+                      id={`n-${n.id}`}
+                      x={p.x}
+                      y={p.y}
+                      r={r}
+                      colour={AREA_COLOURS[n.category]}
+                      variant={star}
+                      panel={theme.panel}
+                    />
+                    <text
+                      x={p.x}
+                      y={p.y + r + 14 * s}
+                      textAnchor="middle"
+                      fontSize={13 * s}
+                      fill={theme.text}
+                      fontFamily="system-ui, sans-serif"
+                    >
+                      {n.title}
+                    </text>
+                  </g>
+                )
+              })}
+          </svg>
+          <div className="zoom" role="group" aria-label="Zoom">
+            <button
+              aria-label="Zoom in"
+              title="Zoom in"
+              onClick={() => zoomBy(STEP)}
+              disabled={cam.k >= MAX_K}
+            >
+              +
+            </button>
+            <button
+              aria-label="Zoom out"
+              title="Zoom out"
+              onClick={() => zoomBy(1 / STEP)}
+              disabled={cam.k <= MIN_K}
+            >
+              −
+            </button>
+            <button
+              aria-label="Fit all areas"
+              title="Fit all areas"
+              onClick={() => moveTo(home)}
+              disabled={cam.k === 1}
+            >
+              ⤢
+            </button>
+          </div>
+        </div>
       ) : (
         <ul data-testid="concept-list">
           {[...concepts.values()].filter(visible).map((c) => (
@@ -508,17 +560,20 @@ export function Constellation({
         "{path?.title ?? 'start here'}" path.
       </p>
       {path && (
-        <ol aria-label="Start here">
-          {path.ids
-            .filter((id) => concepts.has(id))
-            .map((id) => (
+        <>
+          <h2>
+            Start here <small style={{ color: theme.muted }}>· {steps.length} steps</small>
+          </h2>
+          <ol aria-label="Start here">
+            {steps.map((id) => (
               <li key={id}>
                 <Link to={`/c/${id}`} state={back}>
                   {concepts.get(id)!.title}
                 </Link>
               </li>
             ))}
-        </ol>
+          </ol>
+        </>
       )}
     </section>
   )

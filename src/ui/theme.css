@@ -510,3 +510,60 @@ a.next-card span {
 .failures {
   margin-top: 18px;
 }
+/* Home map: corner zoom, breadcrumb, filter popover (flat, no glow) */
+.map {
+  position: relative;
+}
+.zoom {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  gap: 4px;
+}
+.zoom button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  line-height: 1;
+}
+.crumbs {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+button.link {
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  color: inherit;
+  cursor: pointer;
+}
+.filter {
+  position: relative;
+}
+.filter summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 4px 10px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+}
+.filter-panel {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 4px);
+  left: 0;
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  min-width: 240px;
+  background: #1a1428;
+  border: 1px solid #3a2f55;
+  border-radius: 8px;
+}
+.filter-panel > div {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
