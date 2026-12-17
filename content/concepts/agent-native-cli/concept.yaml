@@ -1,0 +1,33 @@
+id: agent-native-cli
+title: Agent-native CLI
+takeaway: A command line with a clear machine-readable contract is cheaper for an agent than clicking a UI, but an unclear contract makes it guess.
+category: tooling
+level: core
+links:
+  - to: structured-output
+    rel: the contract is structured input and output
+  - to: least-privilege-tools
+    rel: a CLI contract also scopes what the agent can do
+sources:
+  - url: https://www.anthropic.com/engineering/building-effective-agents
+    author: Anthropic (Erik Schluntz, Barry Zhang)
+    date: 2024-12-19
+    note: Building effective agents; its appendix on the agent-computer interface says to document tools and make them hard to misuse. URL not re-checked this session. The CLI-Anything idea itself is an author claim and is not cited as a source.
+lastReviewed: 2026-12-17
+hook: 'An agent finishes tasks faster through a command with a documented contract than by clicking a UI, until the contract is unclear.'
+watchHint: 'Compare cost per lane, then press the failure case and watch guessed flags pile up errors.'
+predict:
+  prompt: 'The same task runs through a UI and through a documented CLI. Which costs less?'
+  metric: cost
+  choices:
+    - text: 'Clicking through the UI costs more, because every screen must be read.'
+      lane: without
+    - text: 'The CLI costs less, because each step is one call with a known result.'
+      lane: with
+example: 'An agent must export a report. Through the UI it reads each screen and sometimes misclicks. With a CLI whose --help and JSON output are documented, it runs one command per step. If the flags are undocumented, it guesses, and one wrong guess leads to more.'
+check:
+  question: 'The CLI has no documented flags and the agent keeps failing. What do you fix first?'
+  answer: 'The contract: document flags, return structured errors with exit codes, and add --help examples. Guessing compounds errors, so a clear contract matters more than the interface type.'
+models:
+  tiers: [small, mid, frontier]
+  why: 'Weaker models guess flags more often, so they need the contract most.'
