@@ -174,3 +174,44 @@
     padding-top: 52px;
   }
 }
+/* Goal pages (issue #84): flat stage cards, no glow. */
+.side-goals {
+  margin: 0 0 4px 10px;
+  border-left: 1px solid var(--line);
+}
+.side-goals > a {
+  display: block;
+  padding: 2px 0 2px 8px;
+  color: var(--text);
+  text-decoration: none;
+}
+.side-goals > a:hover {
+  background: var(--surface-2);
+}
+.side-goals > a.active {
+  color: var(--accent-soft);
+}
+.side-group {
+  padding: 5px 8px;
+  color: var(--muted);
+}
+.goal-aim {
+  font-size: 1.1em;
+}
+.goal-path {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.goal-stage {
+  padding: 8px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+}
+.goal-stage h2 {
+  margin: 4px 0;
+  font-size: 1em;
+}

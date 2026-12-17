@@ -2,6 +2,7 @@
 import { buildRegistry, folderOf } from './registry.ts'
 import { parsePath } from './schema.ts'
 import { buildPractitioners } from './practitioners.ts'
+import { buildGoals } from './goals.ts'
 import { parse as parseYaml } from 'yaml'
 import type { LearningPath } from './graph.ts'
 import type { Scene } from './scene.ts'
@@ -44,3 +45,11 @@ const practitionerFiles = import.meta.glob<string>('/content/practitioners/*/pra
   eager: true,
 })
 export const practitioners = buildPractitioners(practitionerFiles, concepts)
+
+// content/goals/<id>/goal.yaml: "Start from a goal" (issue #84), checked against concepts and practitioners.
+const goalFiles = import.meta.glob<string>('/content/goals/*/goal.yaml', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+})
+export const goals = buildGoals(goalFiles, concepts, new Set(practitioners.map((p) => p.id)))

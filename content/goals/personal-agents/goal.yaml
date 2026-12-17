@@ -1,0 +1,9 @@
+id: personal-agents
+title: Personal agents
+order: 3
+aim: Run an agent on your own mail, notes and errands without handing it every key. Few lessons cover this yet, so the path is short.
+path:
+  novice: [least-privilege-tools, prompt-injection-defence]
+  practitioner: [memory-and-compaction, mcp-tool-design]
+  expert: [context-offloading]
+practitioners: [simon-willison]
