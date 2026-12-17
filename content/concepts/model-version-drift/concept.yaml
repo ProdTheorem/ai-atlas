@@ -1,0 +1,37 @@
+id: model-version-drift
+title: Model version drift
+takeaway: Pin the model version and run your evals before upgrading, or a silent update can break your output.
+category: operations
+level: core
+links:
+  - to: eval-gate-vs-vibes
+    rel: the eval gate is what checks a new version
+  - to: observability-tracing
+    rel: traces show when output shape changes in production
+sources:
+  - url: https://arxiv.org/abs/2307.09009
+    author: Lingjiao Chen, Matei Zaharia, James Zou
+    date: 2023-07-18
+    note: How is ChatGPT's behavior changing over time? Same-named models changed on tasks and output format between versions. URL not checked this session.
+  - url: https://hamel.dev/blog/posts/evals/
+    author: Hamel Husain
+    date: 2024-03-29
+    note: Your AI product needs evals; evals are what make a model change safe to ship. URL not checked this session.
+lastReviewed: 2026-12-17
+hook: 'A floating "latest" alias can change the model under you overnight; a pin plus an eval run makes upgrades your decision.'
+watchHint: 'Watch which lane ships a regression that users find first, and which lane catches it before the upgrade.'
+predict:
+  prompt: 'The provider ships six silent updates and some break the output format. Which lane ships fewer regressions?'
+  metric: rework
+  choices:
+    - text: 'The floating alias ships as few: users report problems and it is fixed fast.'
+      lane: without
+    - text: 'The pinned version ships fewer: each upgrade must pass the eval first.'
+      lane: with
+example: 'A support bot parses JSON from the model. A silent update starts wrapping it in prose. Parsing fails for two days until tickets pile up. With a pin, the new version fails the format eval and is never adopted.'
+check:
+  question: 'You pin a model version but your eval suite has 2 cases. Why is the pin not enough?'
+  answer: 'A pin only stops surprise changes. The upgrade you choose still needs a suite broad enough to notice format or quality changes. Pins also expire when providers retire versions, so plan the next upgrade.'
+models:
+  tiers: [small, mid, frontier]
+  why: 'Any tier or version change should pass your own eval first.'
