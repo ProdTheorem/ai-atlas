@@ -33,3 +33,64 @@
     animation: fade-in 150ms linear both;
   }
 }
+
+/* Lesson stepper (issue #108): each step slides in from the side the reader moved toward. */
+.lesson .step:not([hidden]) {
+  animation: step-in 220ms var(--ease-out) both;
+}
+.lesson[data-dir='back'] .step:not([hidden]) {
+  animation-name: step-in-back;
+}
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+@keyframes step-in-back {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+/* Slim progress bar: one track that fills as the reader moves on. The dots stay for screen readers. */
+.lesson .progress {
+  position: relative;
+  gap: 0;
+  width: min(100%, 320px);
+  height: 3px;
+  border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+.lesson .progress::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform: scaleX(var(--p, 0));
+  transform-origin: left;
+  transition: transform 220ms var(--ease-out);
+}
+.lesson .progress li,
+.lesson .progress li.done,
+.lesson .progress li.current {
+  flex: 1;
+  width: auto;
+  height: 100%;
+  background: none;
+}
+.lesson .progress li + li {
+  border-left: 2px solid var(--bg); /* faint step ticks on the track */
+  position: relative;
+  z-index: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lesson .step:not([hidden]),
+  .lesson[data-dir='back'] .step:not([hidden]) {
+    animation: fade-in 150ms linear both;
+  }
+  .lesson .progress::after {
+    transition: none;
+  }
+}

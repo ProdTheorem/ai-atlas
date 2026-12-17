@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, expect, it } from 'vitest'
 import { concepts, scenes } from '../src/core/content.ts'
@@ -41,4 +41,18 @@ it('reduced motion fades; a direct URL has no entrance', () => {
   cleanup()
   open(null)
   expect(lesson().dataset.entrance).toBeUndefined()
+})
+
+it('stepper: the progress bar fills and Back slides the step in from the other side', () => {
+  reduce(false)
+  open(null)
+  const bar = screen.getByTestId('progress')
+  const p0 = Number(bar.style.getPropertyValue('--p'))
+  const article = bar.closest('article')!
+  expect(article.dataset.dir).toBe('fwd')
+  fireEvent.click(screen.getByTestId('continue'))
+  expect(Number(bar.style.getPropertyValue('--p'))).toBeGreaterThan(p0)
+  fireEvent.click(screen.getByText('Back'))
+  expect(article.dataset.dir).toBe('back')
+  expect(Number(bar.style.getPropertyValue('--p'))).toBe(p0)
 })
