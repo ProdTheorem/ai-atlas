@@ -56,6 +56,7 @@ function ConceptRoute({ concepts, scenes }: AppProps) {
         linkState={state}
         scene={scenes.get(concept.id)}
         known={new Set(concepts.keys())}
+        titles={new Map([...concepts].map(([id, c]) => [id, c.title]))}
       />
     </main>
   )

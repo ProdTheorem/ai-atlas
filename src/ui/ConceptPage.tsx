@@ -50,6 +50,7 @@ export function ConceptPage({
   concept,
   scene,
   known,
+  titles,
   next,
   mapHref = '/',
   linkState,
@@ -57,6 +58,8 @@ export function ConceptPage({
   concept: Concept
   scene?: Scene
   known?: ReadonlySet<string>
+  /** Concept titles by id, so related links read as names. Falls back to the id. */
+  titles?: ReadonlyMap<string, string>
   next?: NextStop
   /** The map URL to return to, with its zoom, pan and filters. */
   mapHref?: string
@@ -130,10 +133,10 @@ export function ConceptPage({
                 <li key={l.to}>
                   {known?.has(l.to) ? (
                     <Link to={`/c/${l.to}`} state={linkState}>
-                      {l.to}
+                      {titles?.get(l.to) ?? l.to}
                     </Link>
                   ) : (
-                    `${l.to} (coming soon)`
+                    `${titles?.get(l.to) ?? l.to} (coming soon)`
                   )}
                   : {l.rel}
                 </li>
