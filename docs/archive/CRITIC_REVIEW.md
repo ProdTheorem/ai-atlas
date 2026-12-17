@@ -1,3 +1,5 @@
+> Historical, as of M0–M7. Kept for reference; not maintained. Current docs: ../ARCHITECTURE.md, ../DECISIONS.md.
+
 # Critic review (M0, inline panel)
 
 Five lenses from software engineering and teaching, at most 3 points each. Each point is marked **→ adopted** (with where it went) or **→ open**.

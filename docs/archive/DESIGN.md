@@ -1,3 +1,5 @@
+> Historical, as of M0–M7. Kept for reference; not maintained. Current docs: ../ARCHITECTURE.md, ../DECISIONS.md.
+
 # AI Atlas: design and architecture
 
 Status: draft v1 (M0). These are proposed choices; confirmed ones move to `CLAUDE.md` → Decisions.

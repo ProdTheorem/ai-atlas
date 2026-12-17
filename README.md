@@ -21,7 +21,7 @@ Open the home page, pick a star, press **Start**. Nothing plays until you do.
 | `serial-vs-parallel` | Parallel needs independent steps | A dependency chain: no speed-up, extra rework |
 | `acceptance-criteria` | A gate with checkable criteria stops defects | Vague criteria leak defects; over-strict ones loop |
 
-All are toy models (assumptions are listed on every page), not benchmarks. The plan for what comes next is in [docs/ATLAS_MAP.md](docs/ATLAS_MAP.md).
+All are toy models (assumptions are listed on every page), not benchmarks. The table shows three of the 23 concepts in `content/concepts/`. What comes next is in the GitHub issues (label `type:lesson`); the shape of the Atlas is in [docs/ATLAS_MAP.md](docs/ATLAS_MAP.md).
 
 ## How it is built
 
@@ -31,7 +31,7 @@ All are toy models (assumptions are listed on every page), not benchmarks. The p
 - **Concept graph:** built from `links[]` in each `concept.yaml`, laid out as a constellation.
 - Stack: Vite, React, TypeScript, zod. `npm test` runs schema, determinism, renderer and smoke tests; CI runs the same.
 
-Specs: [requirements](docs/REQUIREMENTS.md) · [design](docs/DESIGN.md) · [critic review](docs/CRITIC_REVIEW.md) · [build plan](CLAUDE.md)
+Docs: [architecture](docs/ARCHITECTURE.md) · [decisions](docs/DECISIONS.md) · [map](docs/ATLAS_MAP.md) · [research](docs/research/) · [work loop](CLAUDE.md) · [archive](docs/archive/)
 
 ## Contributing
 

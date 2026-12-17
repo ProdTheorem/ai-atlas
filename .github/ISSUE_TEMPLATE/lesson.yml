@@ -1,0 +1,37 @@
+name: Lesson
+description: A new concept (folder under content/concepts/<id>/).
+labels: ["type:lesson"]
+body:
+  - type: input
+    id: id
+    attributes: { label: Concept id, description: kebab-case, placeholder: evaluator-optimizer-loop }
+    validations: { required: true }
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [foundations, specification, context, tooling, orchestration, evaluation, safety, models, operations, workflow]
+    validations: { required: true }
+  - type: textarea
+    id: with-without
+    attributes: { label: With vs without, description: What the two lanes compare. }
+    validations: { required: true }
+  - type: input
+    id: knob
+    attributes: { label: Knob (at most 3), description: Name and range. }
+    validations: { required: true }
+  - type: textarea
+    id: failure
+    attributes: { label: Failure case, description: What a reader can trigger with one button. }
+    validations: { required: true }
+  - type: textarea
+    id: ac
+    attributes:
+      label: Acceptance criteria
+      value: |
+        - [ ] `concept.yaml` validates, with at least 1 source (author and date)
+        - [ ] Comparison scene with a visible failure or cost case
+        - [ ] Toy-model assumptions listed; caption covers every step
+        - [ ] Links to at least 1 other concept
+        - [ ] Smoke render and determinism tests pass; no edits outside the concept folder
+    validations: { required: true }
