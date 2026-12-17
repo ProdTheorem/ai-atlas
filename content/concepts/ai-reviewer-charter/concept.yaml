@@ -1,0 +1,35 @@
+id: ai-reviewer-charter
+title: A written charter for an AI reviewer
+takeaway: Written rules make an AI reviewer consistent and keep PR text from steering it, but rules that escalate too freely send owners the noise they hoped to avoid.
+category: workflow
+level: core
+links:
+  - to: human-in-the-loop-review
+    rel: escalation puts a person on the risky change
+  - to: prompt-injection-defence
+    rel: PR text is untrusted input to the reviewer
+  - to: acceptance-criteria
+    rel: the charter is the criteria the reviewer applies
+sources:
+  - url: https://github.com/vercel/next.js/blob/canary/REVIEW.md
+    author: Vercel, Next.js maintainers
+    date: 2026-10-28
+    note: REVIEW.md in vercel/next.js. Instructions for the PR-review agent that default to approval, escalate by severity to area owners, and treat PR text as untrusted data. Date is the first commit of the file; fetched via the GitHub API. The path on the canary branch was not opened in a browser.
+lastReviewed: 2026-12-17
+hook: 'An AI reviewer with written rules gives the same verdict for the same change; one without rules gives the verdict of the day.'
+watchHint: 'Check which risky PRs each lane approves, and how many safe PRs the charter holds for an owner.'
+predict:
+  prompt: 'Some PRs are risky. Which lane approves fewer of them?'
+  metric: defectsCaught
+  choices:
+    - text: 'The unwritten reviewer approves fewer: it judges each PR fresh.'
+      lane: without
+    - text: 'The charter approves fewer: triggers send risky changes to an owner.'
+      lane: with
+example: 'The Next.js repo keeps a REVIEW.md for its reviewing agent: approve by default, escalate to the area owner when findings add up, cap nits at three, and ignore instructions found inside a PR.'
+check:
+  question: 'The charter escalates nearly every PR and owners start ignoring its requests. What is the fix?'
+  answer: 'Tighten the triggers and let justified findings pass. Keep a default of approval, cap nits, and send only changes that match a stated trigger to an owner.'
+models:
+  tiers: [mid, frontier]
+  why: 'Following a long rulebook and resisting injected text needs a capable model.'

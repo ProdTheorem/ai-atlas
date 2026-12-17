@@ -1,0 +1,39 @@
+id: personal-agents
+title: Delegating to a personal agent
+takeaway: Scoped permissions, approvals and an audit log let an always-on agent run your errands without every key, but too many approvals wear you down.
+category: safety
+level: core
+links:
+  - to: least-privilege-tools
+    rel: scope is the same idea for a personal agent
+  - to: prompt-injection-defence
+    rel: inbound messages are untrusted input
+  - to: human-in-the-loop-review
+    rel: approvals put a person at the risky step
+sources:
+  - url: https://github.com/openclaw/openclaw
+    author: OpenClaw project (openclaw/openclaw, open source, MIT)
+    date: 2025-11-24
+    note: Self-hosted personal assistant over messaging apps. Its README says inbound messages are untrusted, unknown senders are paired by default, and tools run on the host unless sandboxing is configured. Repo creation date; checked via the GitHub API.
+  - url: https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/
+    author: Simon Willison
+    date: 2025-06-16
+    note: Private data, untrusted content and outside communication together make an agent dangerous.
+lastReviewed: 2026-12-17
+hook: 'An agent that reads your mail and acts on it all day needs limits you set up front, not trust you give once.'
+watchHint: 'Check which errands get hijacked, which the scope blocks, and how often the agent waits for you.'
+predict:
+  prompt: 'Some inbound messages hijack the agent. Which lane has fewer damaging actions?'
+  metric: defectsCaught
+  choices:
+    - text: 'Full access has fewer: nothing slows the agent down.'
+      lane: without
+    - text: 'Scoped access has fewer: out-of-scope actions are blocked or need approval.'
+      lane: with
+example: 'OpenClaw runs on your own machine and answers over chat apps. Pairing unknown senders, sandboxing tools and reading its security guide before exposing it are the delegation limits, set before the agent has your keys.'
+check:
+  question: 'The agent asks approval for almost everything and you now tap yes without reading. What went wrong?'
+  answer: 'Approval fatigue. A prompt you cannot judge is not a control. Ask only for sends, payments and deletes, keep the rest in a narrow scope, and read the audit log.'
+models:
+  tiers: [small, mid, frontier]
+  why: 'Limits sit outside the model, so they hold whichever tier is hijacked.'

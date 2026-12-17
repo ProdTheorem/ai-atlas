@@ -1,0 +1,33 @@
+id: ai-disclosure-policy
+title: AI disclosure policy for contributions
+takeaway: Requiring disclosure and a human who understands the change moves review cost back to the contributor, but only for people honest enough to disclose.
+category: workflow
+level: core
+links:
+  - to: human-in-the-loop-review
+    rel: the contributor is the human who must understand the change
+  - to: acceptance-criteria
+    rel: the policy states what a PR must meet before review
+sources:
+  - url: https://github.com/ghostty-org/ghostty/blob/main/AI_POLICY.md
+    author: Ghostty maintainers (ghostty-org/ghostty)
+    date: 2026-01-22
+    note: AI_POLICY.md requires disclosing AI tools and extent, and a human who fully understands the code. Date is the first commit of the file; fetched via the GitHub API. The path on the main branch was not opened in a browser.
+lastReviewed: 2026-12-17
+hook: 'An open project that accepts AI-written pull requests without rules pays for every unexplained one in maintainer time.'
+watchHint: 'Check how much review each lane spends on unexplained AI work, and what the policy cannot see.'
+predict:
+  prompt: 'Many contributions are unreviewed AI output. Which lane costs the maintainer less?'
+  metric: cost
+  choices:
+    - text: 'No rules costs less: every PR is welcome and nothing is checked at the door.'
+      lane: without
+    - text: 'The policy costs less: undisclosed AI work is closed before a full review.'
+      lane: with
+example: 'Ghostty requires outside contributors to name the AI tool and how much it helped, and to explain the change without it. Maintainers are exempt, and the policy says it is not anti-AI.'
+check:
+  question: 'The policy is in place, yet unexplained AI PRs still reach maintainers. Why?'
+  answer: 'Disclosure is self-reported. Someone who hides AI use passes the gate. Pair the rule with the check that the author can explain the change, and a consequence for misuse.'
+models:
+  tiers: [small, mid, frontier]
+  why: 'The policy governs people and process, not which model wrote the code.'
