@@ -1,0 +1,43 @@
+id: data-flywheel
+title: Data flywheel
+takeaway: Turn each production failure into a labelled eval case, so the same bug cannot quietly come back.
+category: evaluation
+level: core
+links:
+  - to: eval-gate-vs-vibes
+    rel: the flywheel grows the eval set the gate runs
+  - to: observability-tracing
+    rel: traces are where failures get logged
+  - to: llm-judge-calibration
+    rel: labels are what a judge is checked against
+sources:
+  - url: https://hamel.dev/blog/posts/evals/
+    author: Hamel Husain
+    date: 2024-03-29
+    note: Your AI product needs evals; covers looking at logged traces to build tests and improve.
+  - url: https://arxiv.org/abs/2404.12272
+    author: Shreya Shankar et al.
+    date: 2024-04-18
+    note: Who Validates the Validators?; people refine criteria as they label real outputs. URL not opened in this session.
+  - url: https://cs329z.stanford.edu/
+    author: Stanford CS329Z course staff
+    date: 2026-12-17
+    note: Lecture 11 covers this topic; date is when the page was read, not published. Not re-opened while writing.
+lastReviewed: 2026-12-17
+hook: 'If a production failure never becomes a test case, nothing stops the same bug from shipping again next month.'
+watchHint: 'Count bugs that return to production in each lane, and what the labelling lane catches at the gate.'
+predict:
+  prompt: 'Old bugs sometimes return with later changes. Which lane lets more of them reach production?'
+  metric: defectsCaught
+  choices:
+    - text: 'The fix-only lane lets more through: it has no case to catch a returning bug.'
+      lane: without
+    - text: 'The flywheel lane lets more through: logging adds noise and work.'
+      lane: with
+example: 'A support bot once quoted a refund policy wrongly. The fix shipped, but no test was added. Two releases later a prompt edit brought the bug back and customers saw it first.'
+check:
+  question: 'You log every failed conversation but never label why it failed. What does the eval set gain?'
+  answer: 'Nothing usable: an unlabelled log has no expected answer or failure reason, so it cannot be run as a test. Spend a little time labelling the failures that matter.'
+models:
+  tiers: [small, mid, frontier]
+  why: 'Every tier regresses; the flywheel is what you carry across model and prompt changes.'

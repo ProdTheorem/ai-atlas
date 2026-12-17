@@ -4,6 +4,6 @@ order: 5
 aim: Pick the model, settings and serving mode that fit the job and the budget.
 path:
   novice: [small-vs-large-model, sampling-temperature]
-  practitioner: [thinking-budgets, prompt-caching, batch-vs-realtime]
+  practitioner: [leaderboard-vs-own-eval, thinking-budgets, prompt-caching, batch-vs-realtime]
   expert: [router-vs-one-big-model, model-version-drift, train-small-model]
 practitioners: []

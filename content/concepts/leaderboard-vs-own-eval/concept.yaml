@@ -1,0 +1,43 @@
+id: leaderboard-vs-own-eval
+title: Leaderboard vs your own eval
+takeaway: A public leaderboard rank may not predict how a model does on your work, so test candidates on a few of your own tasks.
+category: models
+level: core
+links:
+  - to: eval-gate-vs-vibes
+    rel: your own eval is a small gate for choosing models
+  - to: small-vs-large-model
+    rel: rank alone does not tell you which size fits
+  - to: model-version-drift
+    rel: rerun your eval when the model changes
+sources:
+  - url: https://arxiv.org/abs/2405.00332
+    author: Hugh Zhang et al. (Scale AI)
+    date: 2024-05-02
+    note: A Careful Examination of LLM Performance on Grade School Arithmetic; finds some models drop on a fresh test set, a sign of benchmark contamination. URL not opened in this session.
+  - url: https://arxiv.org/abs/2404.12272
+    author: Shreya Shankar et al.
+    date: 2024-04-18
+    note: Who Validates the Validators?; evaluation criteria shift as you look at outputs. URL not opened in this session.
+  - url: https://cme295.stanford.edu/syllabus/
+    author: Stanford CME 295 course staff
+    date: 2026-12-17
+    note: Lecture 7 covers benchmarks; date is when the page was read, not published. Page not re-opened while writing.
+lastReviewed: 2026-12-17
+hook: 'A model can top the leaderboard and still lose on your tasks, because the benchmark was public and models can be tuned for it.'
+watchHint: 'Compare the true fit of the model each lane picks. Watch what happens when your eval is tiny or too easy.'
+predict:
+  prompt: 'One model is tuned for the leaderboard. Which lane picks the model that fits your work better?'
+  metric: quality
+  choices:
+    - text: 'The leaderboard pick fits better: public scores summarise many tasks.'
+      lane: without
+    - text: 'The own-eval pick fits better: it tests your tasks directly.'
+      lane: with
+example: 'Model A ranks first publicly, but on 30 of your support tickets it misses refund rules that model C gets right. A one-afternoon eval shows it before you sign a contract.'
+check:
+  question: 'Your private eval has 5 easy tasks and every model passes all of them. What do you learn?'
+  answer: 'Nothing about which model is better: the eval cannot tell them apart. Add harder tasks from real failures until models differ.'
+models:
+  tiers: [small, mid, frontier]
+  why: 'The same check applies at every tier, and matters most when comparing a cheaper model against a flagship.'
