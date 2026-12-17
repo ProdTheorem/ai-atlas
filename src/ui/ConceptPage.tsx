@@ -44,13 +44,6 @@ function splitLesson(text: string) {
   }
 }
 
-/**
- * Optional lesson fields a concept may gain (#58). Read here when present, so the Hook step and
- * the Watch hint use them without further changes; until then they fall back to the example and
- * the lesson's "Watch for" section.
- */
-type LessonExtras = { hook?: string; watchHint?: string }
-
 const STEP_LABEL: Record<Step, string> = {
   hook: 'Hook',
   predict: 'Predict',
@@ -89,7 +82,7 @@ export function ConceptPage({
   linkState?: unknown
 }) {
   const { hint, explain } = splitLesson(concept.lesson)
-  const { hook, watchHint } = concept as Concept & LessonExtras
+  const { hook, watchHint } = concept
 
   // One step on screen at a time. The dots cover the lesson; "next" is the end screen after them.
   const steps: Step[] = [

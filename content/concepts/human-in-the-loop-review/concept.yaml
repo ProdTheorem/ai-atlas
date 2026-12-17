@@ -18,9 +18,16 @@ sources:
     date: 1983-11-01
     note: Ironies of Automation; humans monitoring automation lose the vigilance needed to catch its failures. URL not checked by fetch.
 lastReviewed: 2026-12-17
+hook: 'A person reviewing every output sounds safe, but a reviewer who sees everything gets tired and starts approving.'
+watchHint: 'Follow the catch rate down as the reviewer tires, and which defects get through.'
 predict:
-  prompt: 'Which lane ships fewer defects if the reviewer checks everything?'
+  prompt: 'A person reviews every output in one lane. How much rework does each lane end with?'
   metric: rework
+  choices:
+    - text: 'Shipping unchecked leaves less rework: nothing is sent back.'
+      lane: without
+    - text: 'Review leaves less rework: defects are caught before they ship.'
+      lane: with
 example: 'An agent opens ten pull requests a day. Reviewing all ten catches problems early in the day, but by the eighth the reviewer skims. Reviewing only the risky ones keeps attention where it matters.'
 check:
   question: 'Why might reviewing every output ship more defects than reviewing a risky subset?'

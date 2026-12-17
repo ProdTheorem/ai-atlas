@@ -18,9 +18,16 @@ sources:
     date: 2024-10-29
     note: Practical advice on aligning a judge with a domain expert's labels. URL not checked by fetch.
 lastReviewed: 2026-12-17
+hook: 'A judge model can agree with humans 90% of the time and still miss most of the bad outputs.'
+watchHint: 'Count the bad outputs the judge passes, not just how often it agrees.'
 predict:
-  prompt: 'Can a judge agree with the truth 90% of the time and still miss most bad outputs?'
+  prompt: 'The judge agrees with the truth 90% of the time. What does that tell you about bad outputs?'
   metric: rework
+  choices:
+    - text: 'It catches nearly all of them: 90% agreement means it is reliable.'
+      lane: without
+    - text: 'It can still miss most of them, and only human labels on passed outputs show it.'
+      lane: with
 example: 'Only 1 in 10 answers is bad. A judge that passes everything is right 90% of the time and catches none. Hand-labelled cases reveal that, an agreement score does not.'
 check:
   question: 'Which number should you track besides agreement?'

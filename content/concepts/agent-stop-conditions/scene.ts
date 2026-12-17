@@ -19,8 +19,8 @@ function loop(rng: Rng, k: K, cap: number, actor: string): SimEvent[] {
       actor,
       caption:
         cap < WALL
-          ? `agent loops, stopping after ${cap} steps per task`
-          : `agent loops with no stop condition (only the ${WALL}-step wall)`,
+          ? `agent stops after ${cap} steps per task`
+          : `no stop rule: only the ${WALL}-step wall`,
     },
   ]
   let t = 0
@@ -34,15 +34,15 @@ function loop(rng: Rng, k: K, cap: number, actor: string): SimEvent[] {
         kind: 'work',
         actor,
         target: task,
-        caption: `${task} step ${s}${d.stuck ? ': no progress, the tools cannot do this' : ''}`,
+        caption: `${task} step ${s}${d.stuck ? ': no progress' : ''}`,
         metrics: d.stuck && s > 2 ? { cost: 1, rework: 1 } : { cost: 1 },
       })
     }
     const solved = !d.stuck && d.needs <= cap
     const cap_ =
       !solved && cap < WALL
-        ? `${task} stopped at the cap after ${steps} steps${d.stuck ? ': handed back to a person' : ': it needed ' + d.needs + ' steps, so ' + CUT}`
-        : `${task} hit the ${WALL}-step wall: ${steps} steps wasted`
+        ? `${task} capped at ${steps} steps${d.stuck ? ': handed to human' : ': ' + CUT}`
+        : `${task} hit the wall: ${steps} steps wasted`
     events.push({
       t: t + 0.5,
       kind: solved ? 'done' : 'gate-fail',
@@ -56,7 +56,7 @@ function loop(rng: Rng, k: K, cap: number, actor: string): SimEvent[] {
 
 const uncapped = (rng: Rng, k: K) => loop(rng, k, WALL, 'agent')
 const capped = (rng: Rng, k: K) => loop(rng, k, k.cap, 'agent')
-const CUT = 'a solvable task was cut off'
+const CUT = 'cut off'
 const count = (tl: { events: SimEvent[] }, s: string) =>
   tl.events.filter((e) => e.caption?.includes(s)).length
 

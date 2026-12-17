@@ -1,6 +1,6 @@
 # The idea
 
-Both lanes run the same five tool calls. Without offloading, every output goes into the context window, so each step costs more than the last, and when the window is full the oldest content is dropped and the agent forgets earlier work. With offloading, outputs are stored outside the window and the agent retrieves only a small slice per step. Retrieval can miss the one line that mattered, and the agent then acts on incomplete data.
+Both lanes run the same five tool calls. Without offloading, every output goes into the window, so each step costs more than the last; when it is full, the oldest content is dropped. With offloading, outputs are stored outside the window and the agent retrieves a small slice. Retrieval can miss the line that mattered.
 
 # When to use / when not to
 

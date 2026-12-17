@@ -40,12 +40,12 @@ it('one step at a time: Hook → Predict → Watch → Result → Check → Next
   expect(screen.queryByTestId('continue')).toBeNull()
 })
 
-it('no spoilers: takeaway and "The idea" only after Results; "Watch for" is the hint on Watch', () => {
+it('no spoilers: takeaway and "The idea" only after Results; watchHint is the hint on Watch', () => {
   page('/c/swarm-vs-single')
   const takeaway = screen.getByText('Takeaway:')
   const idea = screen.getByRole('heading', { name: 'The idea', hidden: true })
   const when = screen.getByRole('heading', { name: /When to use/, hidden: true })
-  const watchFor = screen.getByRole('heading', { name: 'Watch for', hidden: true })
+  const watchFor = screen.getByText(concepts.get('swarm-vs-single')!.watchHint!)
   expect([takeaway, idea, when, watchFor].some(shown)).toBe(false)
   next()
   fireEvent.click(screen.getByLabelText('About the same')) // a pick auto-advances to Watch

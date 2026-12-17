@@ -20,7 +20,7 @@ function big(rng: Rng, k: K): SimEvent[] {
       t: 0,
       kind: 'spawn',
       actor: 'big',
-      caption: `big model takes every task (cost ${BIG_COST}, 2 ticks each)`,
+      caption: `big model takes every task (cost ${BIG_COST})`,
     },
   ]
   let t = 0
@@ -53,7 +53,7 @@ function routed(rng: Rng, k: K): SimEvent[] {
       t: 0,
       kind: 'spawn',
       actor: 'router',
-      caption: `router judges each task first (cost ${OVERHEAD}, 1 tick), then picks a model`,
+      caption: `router scores each task first (cost ${OVERHEAD})`,
     },
   ]
   let t = 0
@@ -65,7 +65,7 @@ function routed(rng: Rng, k: K): SimEvent[] {
       kind: 'work',
       actor: 'router',
       target: task,
-      caption: `router scores ${task} at ${d.score.toFixed(1)}: sends it to the ${toSmall ? 'small' : 'big'} model`,
+      caption: `${task} scores ${d.score.toFixed(1)}: ${toSmall ? 'small' : 'big'} model`,
       metrics: { cost: OVERHEAD },
     })
     t += 1
@@ -85,7 +85,7 @@ function routed(rng: Rng, k: K): SimEvent[] {
       actor: toSmall ? 'small' : 'big',
       target: task,
       caption: bad
-        ? `${task} ${WRONG}${toSmall && d.hard ? ': a hard task misjudged as easy' : ''}`
+        ? `${task} ${WRONG}${toSmall && d.hard ? ': hard task misjudged' : ''}`
         : `${task} is correct`,
     })
     t += dur

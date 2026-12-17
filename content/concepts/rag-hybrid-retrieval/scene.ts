@@ -3,7 +3,7 @@ import { defineScene, type SimEvent } from '../../../src/core/scene.ts'
 import type { Rng } from '../../../src/core/rng.ts'
 
 const QUERIES = 8
-const MISS = 'misses the right document'
+const MISS = 'misses the document'
 type K = { idShare: number; keywordWeight: number }
 const draws = (rng: Rng, k: K) =>
   Array.from({ length: QUERIES }, () => ({ id: rng.next() < k.idShare / 10, luck: rng.next() }))
@@ -29,7 +29,7 @@ function embeddings(rng: Rng, k: K): SimEvent[] {
       actor: 'embed',
       target: `q-${i + 1}`,
       caption: miss
-        ? `q-${i + 1} ${MISS}${d.id ? ': the ID has no meaning to embed' : ''}`
+        ? `q-${i + 1} ${MISS}${d.id ? ': IDs have no meaning' : ''}`
         : `q-${i + 1} finds the right document`,
       metrics: miss ? { rework: 1 } : undefined,
     })
@@ -44,7 +44,7 @@ function hybrid(rng: Rng, k: K): SimEvent[] {
       t: 0,
       kind: 'spawn',
       actor: 'hybrid',
-      caption: `keyword and embedding results are fused (keyword weight ${k.keywordWeight}/10)`,
+      caption: `results fused (keyword weight ${k.keywordWeight}/10)`,
     },
   ]
   draws(rng, k).forEach((d, i) => {
@@ -55,7 +55,7 @@ function hybrid(rng: Rng, k: K): SimEvent[] {
       kind: 'work',
       actor: 'hybrid',
       target: `q-${i + 1}`,
-      caption: `both searches run ${label(d.id, i)} and results are fused`,
+      caption: `both searches run ${label(d.id, i)}`,
       metrics: { cost: 1.6 },
     })
     events.push({
@@ -64,7 +64,7 @@ function hybrid(rng: Rng, k: K): SimEvent[] {
       actor: 'hybrid',
       target: `q-${i + 1}`,
       caption: miss
-        ? `q-${i + 1} ${MISS}${d.id ? '' : ': keyword weight drowned the meaning match'}`
+        ? `q-${i + 1} ${MISS}${d.id ? '' : ': keywords drowned meaning'}`
         : `q-${i + 1} finds the right document`,
       metrics: miss ? { rework: 1 } : undefined,
     })

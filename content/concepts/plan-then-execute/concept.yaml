@@ -14,9 +14,16 @@ sources:
     date: 2023-05-06
     note: Plan-and-Solve Prompting; asking the model to plan before solving. Not checked by fetch tonight.
 lastReviewed: 2026-12-17
+hook: 'Writing the plan first costs a little time and saves wrong turns, unless the plan itself is wrong.'
+watchHint: 'Count the wrong turns in each lane, and see what a flawed plan does.'
 predict:
-  prompt: 'Which lane needs fewer rework loops?'
+  prompt: 'The task has several steps. Which lane needs fewer rework loops?'
   metric: rework
+  choices:
+    - text: 'Diving in needs fewer: no time is lost planning, and the agent adapts as it goes.'
+      lane: without
+    - text: 'Planning first needs fewer: the agent takes fewer wrong turns.'
+      lane: with
 example: 'Asked to migrate an app from one auth library to another, an agent first lists the files, the order and the tests to run. It then avoids changing the login page before the session code it depends on.'
 check:
   question: 'When is planning first a waste?'

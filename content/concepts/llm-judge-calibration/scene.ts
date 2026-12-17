@@ -21,7 +21,7 @@ function raw(rng: Rng, k: K): SimEvent[] {
       t: 0,
       kind: 'spawn',
       actor: 'judge',
-      caption: 'judge marks every output good or bad; the team reports its agreement rate',
+      caption: 'judge grades every output; team tracks agreement',
     },
   ]
   draws(rng, k).forEach((d, i) => {
@@ -59,7 +59,7 @@ function calibrated(rng: Rng, k: K): SimEvent[] {
       t: 0,
       kind: 'spawn',
       actor: 'judge',
-      caption: 'judge runs as before, and a person labels every third output it passed',
+      caption: 'a person labels every third passed output',
     },
   ]
   let passed = 0,
@@ -102,9 +102,7 @@ function calibrated(rng: Rng, k: K): SimEvent[] {
         kind: d.bad ? 'gate-fail' : 'gate-pass',
         actor: 'human',
         target: o,
-        caption: d.bad
-          ? `${o} is bad: the person catches what the judge passed`
-          : `${o} is good: the person agrees with the judge`,
+        caption: d.bad ? `${o} is bad: person catches it` : `${o} is good: person agrees`,
         metrics: d.bad ? { defectsCaught: 1 } : undefined,
       })
     } else {
@@ -128,8 +126,7 @@ export default defineScene({
   roles: { without: 'raw', with: 'calibrated' },
   measures: {
     missed: (tl) => tl.events.filter((e) => e.caption?.includes(MISSED)).length,
-    personCatches: (tl) =>
-      tl.events.filter((e) => e.caption?.includes('the person catches')).length,
+    personCatches: (tl) => tl.events.filter((e) => e.caption?.includes('person catches')).length,
   },
   claims: [
     {

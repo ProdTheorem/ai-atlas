@@ -18,9 +18,16 @@ sources:
     date: 2025-06-13
     note: Parallel subagents help on breadth-first work, with much higher token use.
 lastReviewed: 2026-12-16
+hook: 'Running subtasks in parallel only saves time when they do not depend on each other.'
+watchHint: "Look for workers waiting on another's result, and the final merge check."
 predict:
-  prompt: 'Which lane finishes in less time?'
+  prompt: 'Six subtasks, some depend on others. Which lane finishes in less time?'
   metric: ticks
+  choices:
+    - text: 'Serial: handoffs and merging cost more than running one after another.'
+      lane: without
+    - text: 'Parallel: workers run at once, so the total time is shorter.'
+      lane: with
 example: 'Running the lint, unit and type-check jobs in parallel cuts a 9-minute CI run to 4 minutes. The deploy step still waits, because it depends on all three passing.'
 check:
   question: 'You split work across four workers but it got no faster. What is the likely reason?'

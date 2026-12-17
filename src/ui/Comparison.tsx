@@ -34,7 +34,11 @@ const METRIC_LABEL: Record<string, string> = {
   quality: 'Quality (points)',
 }
 
-export type Predict = { prompt: string; metric?: MetricName }
+export type Predict = {
+  prompt: string
+  metric?: MetricName
+  choices?: { text: string; lane: 'without' | 'with' | 'tie' }[]
+}
 /** An absent optional metric (latency, quality) reads as 0. */
 const val = (m: Partial<Record<MetricName, number>>, k: MetricName) => m[k] ?? 0
 /** Is going from a to b better, worse or the same on metric k? */
@@ -162,7 +166,20 @@ export function Comparison({
           worse: lanes[0][0],
         }[direction(metric, val(a.metrics, metric), val(b.metrics, metric))]
       : TIE
-  const choiceLabel = (c: string) => (c === TIE ? 'About the same' : short(c))
+  // Choices are outcome sentences mapped to a lane; without them the radios are the lane names.
+  const laneOf = { without: lanes[0]?.[0], with: lanes[1]?.[0], tie: TIE }
+  const options = predict?.choices
+    ? [
+        ...predict.choices.map((c) => ({ value: laneOf[c.lane], label: c.text })),
+        ...(predict.choices.some((c) => c.lane === 'tie')
+          ? []
+          : [{ value: TIE, label: 'About the same' }]),
+      ]
+    : [
+        ...lanes.map(([n]) => ({ value: n, label: short(n) })),
+        { value: TIE, label: 'About the same' },
+      ]
+  const choiceLabel = (c: string) => options.find((o) => o.value === c)?.label ?? short(c)
   const knobInput = ([name, spec]: [string, Scene['knobs'][string]]) => (
     <label key={name} style={{ display: 'block' }}>
       {spec.label ?? name}{' '}
@@ -200,7 +217,7 @@ export function Comparison({
           <legend className="sr-only">Your prediction</legend>
           <p>{prompt}</p>
           <div className="row">
-            {[...lanes.map(([n]) => n), TIE].map((c) => (
+            {options.map(({ value: c, label }) => (
               <label key={c}>
                 <input
                   type="radio"
@@ -213,7 +230,7 @@ export function Comparison({
                     onStep('watch') // auto-advance: a pick is the answer to this step
                   }}
                 />{' '}
-                {choiceLabel(c)}
+                {label}
               </label>
             ))}
           </div>
@@ -320,8 +337,9 @@ export function Comparison({
                     >
                       <th>Your prediction</th>
                       <td colSpan={3}>
-                        You picked <strong>{choiceLabel(guess)}</strong> to do better on{' '}
-                        {metricName}; actual: <strong>{choiceLabel(actual)}</strong>.{' '}
+                        You picked <strong>{choiceLabel(guess)}</strong>
+                        {predict?.choices ? '' : ` to do better on ${metricName}`}; actual:{' '}
+                        <strong>{choiceLabel(actual)}</strong>.{' '}
                         {guess === actual
                           ? 'Right.'
                           : 'Not this time: look at the captions to see why.'}

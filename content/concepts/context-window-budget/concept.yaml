@@ -18,9 +18,16 @@ sources:
     date: 2025-09-29
     note: Describes compaction and treating context as a finite budget. URL not checked by fetch.
 lastReviewed: 2026-12-17
+hook: 'A full context window drops the oldest text first, and your rules are usually the oldest text.'
+watchHint: 'Find the turn where the window overflows, and what disappears with it.'
 predict:
-  prompt: 'What happens to the rule from turn 1 once the window overflows?'
+  prompt: 'The window overflows partway through. What happens to the rule from turn 1?'
   metric: rework
+  choices:
+    - text: 'It is dropped with the oldest text, and later turns ignore it.'
+      lane: without
+    - text: 'It stays pinned, and later turns still follow it.'
+      lane: with
 example: "A long session starts with 'never edit the billing folder'. Appended tool output fills the window and the oldest text, that rule, is dropped. Pinning it keeps it in view, while old tool output is compacted."
 check:
   question: 'What does compaction cost you?'

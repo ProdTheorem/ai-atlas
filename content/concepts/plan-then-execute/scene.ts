@@ -39,7 +39,7 @@ function dive(rng: Rng, k: K): SimEvent[] {
         kind: 'done',
         actor: 'agent',
         target: step,
-        caption: `${step}: a ${TURN}, found late and redone (2 extra ticks)`,
+        caption: `${step}: ${TURN}, redone (2 extra ticks)`,
         metrics: { rework: 1, cost: 1 },
       })
       t += 3
@@ -64,7 +64,7 @@ function plan(rng: Rng, k: K): SimEvent[] {
       t: 0,
       kind: 'spawn',
       actor: 'agent',
-      caption: 'agent writes a plan first (2 ticks), then follows it',
+      caption: 'agent writes a plan first (2 ticks)',
     },
   ]
   const d = draws(rng)
@@ -78,12 +78,7 @@ function plan(rng: Rng, k: K): SimEvent[] {
     metrics: { cost: 1 },
   })
   events.push(
-    gate(
-      2,
-      'plan',
-      !flawed,
-      flawed ? 'Plan looks reasonable but has a hidden flaw (nobody notices yet)' : 'Plan is sound',
-    ),
+    gate(2, 'plan', !flawed, flawed ? 'Plan looks fine but has a hidden flaw' : 'Plan is sound'),
   )
   let t = 2
   const p = flawed ? 0.04 + 0.05 * k.complexity : (0.04 + 0.05 * k.complexity) * 0.3
@@ -103,7 +98,7 @@ function plan(rng: Rng, k: K): SimEvent[] {
         kind: 'done',
         actor: 'agent',
         target: step,
-        caption: `${step}: a ${TURN}${flawed ? ' caused by the flawed plan' : ''}, redone (2 extra ticks)`,
+        caption: `${step}: ${TURN}${flawed ? ' (flaw)' : ''}, redone (2 ticks)`,
         metrics: { rework: 1, cost: 1 },
       })
       t += 3

@@ -14,7 +14,7 @@ function dump(rng: Rng, k: { skills: number }): SimEvent[] {
       t: 0,
       kind: 'spawn',
       actor: 'agent',
-      caption: `agent has all ${k.skills} skills pasted into its prompt`,
+      caption: `all ${k.skills} skills are pasted in`,
     },
   ]
   for (let i = 0; i < TASKS; i++) {
@@ -29,8 +29,8 @@ function dump(rng: Rng, k: { skills: number }): SimEvent[] {
         actor: 'agent',
         target: task,
         caption: ignored
-          ? `agent reads ${k.skills * SKILL_COST} units of instructions and ignores the right one (+1 rework)`
-          : `agent reads ${k.skills * SKILL_COST} units of instructions and follows the right one`,
+          ? `reads ${k.skills * SKILL_COST} units, ignores it (+1 rework)`
+          : `reads ${k.skills * SKILL_COST} units, follows the right one`,
         metrics: { cost: k.skills * SKILL_COST, rework: ignored ? 1 : 0 },
       },
       {
@@ -58,7 +58,7 @@ function onDemand(rng: Rng, k: { skills: number; description: number }): SimEven
       t: 0,
       kind: 'spawn',
       actor: 'agent',
-      caption: `agent sees ${k.skills} skill names and descriptions only`,
+      caption: `agent sees ${k.skills} skill names only`,
     },
   ]
   let t = 0
@@ -74,7 +74,7 @@ function onDemand(rng: Rng, k: { skills: number; description: number }): SimEven
         target: task,
         caption: fires
           ? `description matches: agent loads the skill (${SKILL_COST} units)`
-          : 'description is too vague: no skill loads, agent improvises (+1 rework)',
+          : 'vague description: no skill loads (+1 rework)',
         metrics: { cost: k.skills * NAME_COST + (fires ? SKILL_COST : 0), rework: fires ? 0 : 1 },
       },
       {

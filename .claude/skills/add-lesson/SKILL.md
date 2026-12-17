@@ -24,6 +24,7 @@ Read one finished concept of a similar area, for example `content/concepts/accep
 
 - `scene.ts`: two lanes (without, with), at most 3 knobs, a caption on every event, one-button failure case, seeded `rng` (never `Math.random`), toy-model assumptions in `scene.assumptions`. Name the lanes with `roles: { without, with }` (key order does not matter).
 - `concept.yaml`: valid against the schema, at least 1 source with author and date, at least 1 entry in `links[]` to an existing concept.
+- Text budget (tested in `tests/text-limits.test.ts`), plain words for practising engineers, no hype: `hook` is one sentence (≤ 30 words) on why it matters; `watchHint` (≤ 30 words) says what to look for in the lanes; `predict.prompt` is a question and `predict.choices` are plain outcome sentences, one `lane: without` and one `lane: with` (a "tie" choice is added for you), each answering that question; every scene caption ≤ 8 words; the `# The idea` section of `lesson.md` ≤ 60 words.
 - `lesson.md`: trade-offs, failure modes and metrics first, then a plain takeaway for beginners.
 - Cite only sources you are sure exist; say if a URL was not checked.
 - Look: dark purple, flat, no glow.
@@ -36,7 +37,8 @@ Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`. All mus
 
 ## 6. Definition of Done
 
-- [ ] `concept.yaml` validates, with at least 1 source (author and date)
+- [ ] `concept.yaml` validates, with at least 1 source (author and date), a `hook`, a `watchHint` and outcome `predict.choices`
+- [ ] Text budget holds: captions ≤ 8 words, idea ≤ 60 words, hook one sentence
 - [ ] Comparison scene with a visible failure or cost case
 - [ ] Toy-model assumptions listed; caption covers every step
 - [ ] Links to at least 1 other concept

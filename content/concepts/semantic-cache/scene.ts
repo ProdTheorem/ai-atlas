@@ -21,7 +21,7 @@ function none(rng: Rng, k: K): SimEvent[] {
       t: 0,
       kind: 'spawn',
       actor: 'app',
-      caption: `no cache: every query calls the model (cost ${FRESH}, 2 ticks)`,
+      caption: `no cache: every query calls the model`,
     },
   ]
   let t = 0
@@ -55,7 +55,7 @@ function cache(rng: Rng, k: K): SimEvent[] {
       t: 0,
       kind: 'spawn',
       actor: 'app',
-      caption: 'semantic cache: look up a similar earlier query first (cost 0.2, 1 tick)',
+      caption: 'cache first: look up similar earlier queries',
     },
   ]
   let t = 0
@@ -79,7 +79,7 @@ function cache(rng: Rng, k: K): SimEvent[] {
         target: q,
         caption: d.same
           ? `${q} served from cache: correct and cheap`
-          : `${q} served a ${BAD}: it only looked similar`,
+          : `${q} got a ${BAD}: looked similar`,
         metrics: { quality: d.same ? 1 : 0 },
       })
     } else {

@@ -1,6 +1,6 @@
 # The idea
 
-Both lanes get the same four tasks, each needing one of the available skills. In the prompt dump, every skill's full text sits in the prompt for every step: nothing is ever missed, but the cost is high, and with many skills the agent starts ignoring instructions. With skills, only a short name and description per skill is visible, and the full text loads when the agent decides a skill fits. If the description is vague, the skill is never picked and the agent improvises.
+Both lanes get the same four tasks, each needing one skill. The prompt dump puts every skill's full text in every step: nothing is missed, but cost is high and a crowded prompt gets ignored. With skills, only names and descriptions show, and the full text loads on demand. A vague description means the skill is never picked.
 
 # When to use / when not to
 

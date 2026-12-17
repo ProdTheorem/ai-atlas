@@ -13,7 +13,7 @@ const defectsOf = (rng: Rng) => Array.from({ length: ITEMS }, () => rng.next() <
 function ungated(rng: Rng): SimEvent[] {
   const a = 'agent'
   const events: SimEvent[] = [
-    { t: 0, kind: 'spawn', actor: a, caption: 'agent produces six outputs and ships each as is' },
+    { t: 0, kind: 'spawn', actor: a, caption: 'agent ships six outputs unchecked' },
   ]
   defectsOf(rng).forEach((bad, i) => {
     const out = `output-${i + 1}`,
@@ -49,7 +49,7 @@ function gated(rng: Rng, k: { strictness: number }): SimEvent[] {
       t: 0,
       kind: 'spawn',
       actor: a,
-      caption: 'agent produces six outputs; a gate checks each against the criteria',
+      caption: 'agent writes six outputs; a gate checks each',
     },
   ]
   let t = 0
@@ -76,9 +76,7 @@ function gated(rng: Rng, k: { strictness: number }): SimEvent[] {
             t,
             out,
             true,
-            bad
-              ? `Gate passes ${out}, but it ${SHIPPED}: the criteria missed it`
-              : `Gate passes ${out}`,
+            bad ? `Gate passes ${out}; it ${SHIPPED}` : `Gate passes ${out}`,
             cost,
           ),
         )
@@ -97,9 +95,7 @@ function gated(rng: Rng, k: { strictness: number }): SimEvent[] {
           t,
           out,
           false,
-          bad
-            ? `Gate fails ${out}: defect caught`
-            : `Gate fails ${out}: nothing is wrong, the criteria are too strict`,
+          bad ? `Gate fails ${out}: defect caught` : `Gate fails ${out}: nothing was wrong`,
           cost,
         ),
       )
@@ -111,7 +107,7 @@ function gated(rng: Rng, k: { strictness: number }): SimEvent[] {
           kind: 'done',
           actor: a,
           target: out,
-          caption: `${out} ships after ${MAX_ATTEMPTS} attempts: the loop was capped`,
+          caption: `${out} ships after ${MAX_ATTEMPTS} attempts: capped`,
         })
         break
       }

@@ -1,6 +1,6 @@
 # The idea
 
-Eight turns of a conversation pile into a window of 20 units. A pinned rule from the start takes 2 units. The first lane just appends everything and the oldest text falls off when the window is full, taking the rule with it. The second lane pins the rule and compacts old turns into short summaries once usage passes a threshold. Compaction costs a little and can drop a detail.
+Eight turns pile into a window of 20 units, with a 2-unit rule pinned at the start. The first lane appends everything, so when the window fills the oldest text falls off, rule included. The second lane pins the rule and compacts old turns into short summaries past a threshold. Compaction costs a little and can drop a detail.
 
 # When to use / when not to
 

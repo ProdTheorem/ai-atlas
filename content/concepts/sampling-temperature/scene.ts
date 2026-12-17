@@ -13,7 +13,7 @@ function greedy(rng: Rng, k: K): SimEvent[] {
       t: 0,
       kind: 'spawn',
       actor: 'model',
-      caption: 'temperature 0: the model always picks its most likely answer',
+      caption: 'temperature 0: always the likeliest answer',
     },
   ]
   let t = 0
@@ -55,7 +55,7 @@ function sampled(rng: Rng, k: K): SimEvent[] {
       t: 0,
       kind: 'spawn',
       actor: 'model',
-      caption: `temperature ${k.temperature}: the model samples from less likely answers too`,
+      caption: `temperature ${k.temperature}: less likely answers allowed`,
     },
   ]
   let t = 0
@@ -77,7 +77,7 @@ function sampled(rng: Rng, k: K): SimEvent[] {
       actor: 'model',
       target: run,
       caption: bad
-        ? `${run} is ${OFF}: a low-probability word led it astray`
+        ? `${run} is ${OFF}: unlikely word chosen`
         : `${run} is fine${k.variety >= 5 ? ' and different from the others' : ''}`,
       metrics: bad ? { rework: 1 } : undefined,
     })

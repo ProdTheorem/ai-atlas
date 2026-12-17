@@ -32,7 +32,7 @@ function serial(rng: Rng): SimEvent[] {
     t,
     kind: 'done',
     actor: a,
-    caption: 'Serial run is done: no handoffs, nothing to merge',
+    caption: 'Serial done: no handoffs, no merge',
   })
   return events
 }
@@ -47,7 +47,7 @@ function parallel(rng: Rng, k: { workers: number; dependent: number }): SimEvent
     t: 0,
     kind: 'spawn',
     actor: a,
-    caption: `${a} joins and loads its own copy of the context`,
+    caption: `${a} joins, loads its own context`,
     metrics: { cost: 1 },
   }))
   const freeAt = names.map(() => 0)
@@ -78,7 +78,7 @@ function parallel(rng: Rng, k: { workers: number; dependent: number }): SimEvent
         kind: 'message',
         actor: owner[i - 1],
         target: a,
-        caption: `${owner[i - 1]} hands its result to ${a} (1 tick, 1 cost)`,
+        caption: `${owner[i - 1]} hands result to ${a} (1 tick)`,
         metrics: { cost: 1 },
       })
     }
@@ -114,7 +114,7 @@ function parallel(rng: Rng, k: { workers: number; dependent: number }): SimEvent
       clashes === 0,
       clashes === 0
         ? 'Merge gate passes: the pieces fit'
-        : `Merge gate fails: ${clashes} dependent step(s) clash`,
+        : `Merge gate fails: ${clashes} step(s) clash`,
     ),
   )
   const rework = clashes * 2 // each clash costs 2 ticks and 2 cost to fix

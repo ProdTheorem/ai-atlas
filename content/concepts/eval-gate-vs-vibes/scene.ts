@@ -15,7 +15,7 @@ function vibes(rng: Rng, k: { fragility: number }): SimEvent[] {
       t: 0,
       kind: 'spawn',
       actor: 'agent',
-      caption: 'agent changes the prompt and spot-checks the case it fixed',
+      caption: 'agent spot-checks only the case it fixed',
     },
   ]
   regressionsOf(rng, k.fragility).forEach((bad, i) => {
@@ -35,9 +35,7 @@ function vibes(rng: Rng, k: { fragility: number }): SimEvent[] {
         kind: 'done',
         actor: 'agent',
         target: change,
-        caption: bad
-          ? `${change} fixes its case and ${LEAK}, unseen`
-          : `${change} fixes its case, looks good`,
+        caption: bad ? `${change} fixes its case, ${LEAK}` : `${change} fixes its case, looks good`,
         metrics: { cost: 1 },
       },
     )
@@ -58,7 +56,7 @@ function evalSet(rng: Rng, k: { fragility: number; coverage: number }): SimEvent
       t: 0,
       kind: 'spawn',
       actor: 'agent',
-      caption: `agent runs a ${k.coverage}-case eval set before shipping each change`,
+      caption: `agent runs a ${k.coverage}-case eval set first`,
     },
   ]
   let t = 0
@@ -78,7 +76,7 @@ function evalSet(rng: Rng, k: { fragility: number; coverage: number }): SimEvent
     t += Math.ceil(k.coverage / 3)
     if (caught) {
       events.push(
-        gate(t, change, false, `Eval gate fails ${change}: a covered case regressed`, {
+        gate(t, change, false, `Gate fails ${change}: a case regressed`, {
           cost: evalCost,
           defectsCaught: 1,
         }),
@@ -99,9 +97,7 @@ function evalSet(rng: Rng, k: { fragility: number; coverage: number }): SimEvent
           t,
           change,
           true,
-          bad
-            ? `Eval gate passes ${change}, but it ${LEAK}: no case covered that area`
-            : `Eval gate passes ${change}`,
+          bad ? `Gate passes ${change}; it ${LEAK}` : `Eval gate passes ${change}`,
           { cost: evalCost },
         ),
       )

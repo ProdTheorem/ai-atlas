@@ -8,7 +8,7 @@ const sizesOf = (rng: Rng) => Array.from({ length: SUBTASKS }, () => rng.int(2, 
 function single(rng: Rng): SimEvent[] {
   const a = 'agent-1'
   const events: SimEvent[] = [
-    { t: 0, kind: 'spawn', actor: a, caption: `${a} starts with the whole task in one context` },
+    { t: 0, kind: 'spawn', actor: a, caption: `${a} starts with the whole task` },
   ]
   let t = 0
   sizesOf(rng).forEach((size, i) => {
@@ -33,7 +33,7 @@ function single(rng: Rng): SimEvent[] {
     t += size
     events.push({ t, kind: 'done', actor: a, target: task, caption: `${a} finishes ${task}` })
   })
-  events.push({ t, kind: 'done', actor: a, caption: 'Single agent is done: no handoffs, no merge' })
+  events.push({ t, kind: 'done', actor: a, caption: 'Single agent done: no handoffs' })
   return events
 }
 
@@ -45,7 +45,7 @@ function swarm(rng: Rng, k: { agents: number; coupling: number }): SimEvent[] {
     t: 0,
     kind: 'spawn',
     actor: a,
-    caption: `${a} joins and loads its own copy of the context`,
+    caption: `${a} joins, loads its own context`,
     metrics: { cost: 1 },
   }))
   const freeAt = names.map(() => 0)
@@ -81,7 +81,7 @@ function swarm(rng: Rng, k: { agents: number; coupling: number }): SimEvent[] {
         kind: 'message',
         actor: owner[i - 1],
         target: a,
-        caption: `${owner[i - 1]} re-sends context to ${a} (1 tick, 1 cost)`,
+        caption: `${owner[i - 1]} re-sends context to ${a} (1 tick)`,
         metrics: { cost: 1 },
       })
     }
@@ -102,9 +102,7 @@ function swarm(rng: Rng, k: { agents: number; coupling: number }): SimEvent[] {
         kind: 'work',
         actor: a,
         target: task,
-        caption: extra
-          ? `${a} works on ${task} and fixes clashes with the earlier work (+1 tick rework)`
-          : `${a} works on ${task}`,
+        caption: extra ? `${a} does ${task}, fixes clashes (+1 tick)` : `${a} works on ${task}`,
         metrics: { cost: size + extra, rework: extra },
       },
       { t: end, kind: 'done', actor: a, target: task, caption: `${a} finishes ${task}` },

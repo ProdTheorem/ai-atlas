@@ -18,9 +18,16 @@ sources:
     date: 2024-03-29
     note: Argues for looking at real traces of your LLM application. URL not checked by fetch.
 lastReviewed: 2026-12-17
+hook: 'When only final answers are logged, finding which step went wrong means re-running the whole request.'
+watchHint: 'Compare the effort to find the failing step with and without a trace.'
 predict:
-  prompt: 'Which lane spends less effort finding why a request failed?'
+  prompt: 'Some requests answer wrongly. Which lane spends less effort finding the cause?'
   metric: cost
+  choices:
+    - text: 'Final-answer logs: fewer things to record, so less effort overall.'
+      lane: without
+    - text: 'Step traces: the failing step is visible, so there is no re-running.'
+      lane: with
 example: 'A support bot retrieves, plans, calls a tool and answers. A wrong answer is logged, nothing else. With a trace you see the retrieval returned the wrong page; without one you replay all four steps by hand.'
 check:
   question: 'What goes wrong if you trace only a small sample of requests?'

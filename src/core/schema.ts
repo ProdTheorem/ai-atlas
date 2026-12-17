@@ -26,6 +26,12 @@ export type Category = z.infer<typeof categoryEnum>
 export const TIERS = ['small', 'mid', 'frontier'] as const
 export type Tier = (typeof TIERS)[number]
 
+/** A prediction answer written as a plain outcome sentence, mapped to the lane (or tie) it means. */
+export const choiceSchema = z.strictObject({
+  text: z.string().min(1),
+  lane: z.enum(['without', 'with', 'tie']),
+})
+
 export const conceptSchema = z.strictObject({
   id: conceptId,
   title: z.string().min(1),
@@ -47,8 +53,24 @@ export const conceptSchema = z.strictObject({
     .strictObject({
       prompt: z.string().min(1),
       metric: z.enum(METRIC_NAMES).optional(),
+      /** Outcome sentences, one per lane (tie optional). Absent: the page offers the lane names. */
+      choices: z
+        .array(choiceSchema)
+        .min(2)
+        .max(3)
+        .refine(
+          (c) =>
+            new Set(c.map((x) => x.lane)).size === c.length &&
+            ['without', 'with'].every((l) => c.some((x) => x.lane === l)),
+          'needs one choice for each of "without" and "with", and at most one "tie"',
+        )
+        .optional(),
     })
     .optional(),
+  /** One sentence on why this matters, shown on the Hook step. */
+  hook: z.string().min(1).optional(),
+  /** What to look for in the lanes, shown above them on the Watch step. */
+  watchHint: z.string().min(1).optional(),
   example: z.string().min(1).optional(),
   check: z.strictObject({ question: z.string().min(1), answer: z.string().min(1) }).optional(),
   /** Optional hint: which model tiers this technique matters most for. */

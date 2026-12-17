@@ -15,7 +15,7 @@ function append(_rng: Rng, k: K): SimEvent[] {
       t: 0,
       kind: 'spawn',
       actor: 'model',
-      caption: `the window holds ${WINDOW} units; the rule takes ${RULE}; every turn is appended`,
+      caption: `window holds ${WINDOW} units; every turn is appended`,
     },
   ]
   let used = RULE,
@@ -29,7 +29,7 @@ function append(_rng: Rng, k: K): SimEvent[] {
         kind: 'work',
         actor: 'model',
         target: `turn-${i}`,
-        caption: `window overflows at turn ${i}: the oldest text, including the rule, is dropped`,
+        caption: `overflow at turn ${i}: the rule is dropped`,
         metrics: { rework: 1 },
       })
     }
@@ -52,7 +52,7 @@ function budget(rng: Rng, k: K): SimEvent[] {
       t: 0,
       kind: 'spawn',
       actor: 'model',
-      caption: `the rule is pinned; old turns are compacted when usage passes ${limit} of ${WINDOW} units`,
+      caption: `rule pinned; compact past ${limit} of ${WINDOW} units`,
     },
   ]
   const turns: number[] = []
@@ -66,7 +66,7 @@ function budget(rng: Rng, k: K): SimEvent[] {
         kind: 'merge',
         actor: 'model',
         target: `turn-${i}`,
-        caption: `compaction squeezes ${old.length} old turns to a third of their size (cost 1)`,
+        caption: `compacts ${old.length} old turns (cost 1)`,
         metrics: { cost: 1 },
       })
       old.forEach((_, j) => {

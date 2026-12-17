@@ -18,9 +18,16 @@ sources:
     date: 2024-03-29
     note: Argues for evals before fine-tuning. URL not checked by fetch.
 lastReviewed: 2026-12-17
+hook: 'Fine-tuning a small model pays off at high volume and only if live inputs resemble the training data.'
+watchHint: 'Compare the up-front set-up cost with the per-request cost, and count the wrong answers.'
 predict:
-  prompt: 'At low request volume, which lane costs less in total?'
+  prompt: 'Request volume is low. Which lane costs less in total?'
   metric: cost
+  choices:
+    - text: 'Prompting a large model: there is no training cost to pay back.'
+      lane: without
+    - text: 'The fine-tuned small model: each request is cheaper.'
+      lane: with
 example: 'A team labels 500 support tickets and fine-tunes a small model to tag them. At a million tickets a month it is far cheaper than prompting a large model. After a product launch, tickets mention new features the small model never saw, and its accuracy drops.'
 check:
   question: 'Why can a fine-tuned model score well on its test set and fail in production?'

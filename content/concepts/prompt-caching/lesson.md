@@ -1,6 +1,6 @@
 # The idea
 
-Eight calls share a long prefix: system prompt, tools and documents. The first lane pays full price for the whole prompt each time. The second lane caches the prefix: the first call pays a write premium, later calls read it at a deep discount. The cache expires if calls come too far apart, and any edit to the prefix starts it over.
+Eight calls share a long prefix. The first lane pays full price for the whole prompt each time. The second lane caches the prefix: the first call pays a write premium, later calls read it at a deep discount. The cache expires if calls come too far apart, and any edit to the prefix starts it over.
 
 # When to use / when not to
 

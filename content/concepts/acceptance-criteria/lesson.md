@@ -1,6 +1,6 @@
 # The idea
 
-Both lanes get the same six outputs from the same agent, and some have defects. The ungated lane ships everything as it is. The gated lane checks each output against acceptance criteria and sends failures back for rework. Stricter criteria catch more defects, but past a point they also reject good work, and the agent loops on rework until it hits the attempt cap.
+Both lanes get the same six outputs from the same agent; some have defects. The ungated lane ships everything. The gated lane checks each output against acceptance criteria and sends failures back for rework. Stricter criteria catch more defects, but past a point they reject good work and the agent loops on rework.
 
 # When to use / when not to
 

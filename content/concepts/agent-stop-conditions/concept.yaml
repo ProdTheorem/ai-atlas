@@ -18,9 +18,16 @@ sources:
     date: 2022-10-06
     note: ReAct, the reason-and-act loop most agents are built on. URL not checked by fetch.
 lastReviewed: 2026-12-17
+hook: 'An agent with no stop rule keeps trying a task it cannot finish, and you pay for every step.'
+watchHint: 'Watch the impossible tasks: how many steps each lane spends before giving up.'
 predict:
-  prompt: 'Which lane spends more steps when tasks are impossible?'
+  prompt: 'Some tasks are impossible. Which lane spends fewer steps overall?'
   metric: cost
+  choices:
+    - text: 'No stop rule: the agent works until it finds a way, which uses fewer steps.'
+      lane: without
+    - text: 'The capped agent stops early on hopeless tasks, so it spends fewer steps.'
+      lane: with
 example: 'A coding agent keeps retrying a test that fails because of a missing credential. With a 6-step cap it stops and hands back a note, instead of spending 14 steps and making unrelated edits.'
 check:
   question: 'What is the risk of setting the cap very low?'

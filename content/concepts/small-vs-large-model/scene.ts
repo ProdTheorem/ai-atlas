@@ -16,7 +16,7 @@ function large(rng: Rng, k: K): SimEvent[] {
       t: 0,
       kind: 'spawn',
       actor: 'large',
-      caption: `large model takes every task (${k.gap}x the price, 2 ticks each)`,
+      caption: `large model takes every task (${k.gap}x price)`,
     },
   ]
   let t = 0
@@ -51,7 +51,7 @@ function small(rng: Rng, k: K): SimEvent[] {
       t: 0,
       kind: 'spawn',
       actor: 'small',
-      caption: 'small model takes every task (1x the price, 1 tick each)',
+      caption: 'small model takes every task (1x price)',
     },
   ]
   let t = 0
@@ -71,9 +71,7 @@ function small(rng: Rng, k: K): SimEvent[] {
       kind: 'done',
       actor: 'small',
       target: task,
-      caption: wrong
-        ? `${task} ${WRONG}${d.hard ? ': too hard for the small model' : ''}`
-        : `${task} is correct`,
+      caption: wrong ? `${task} ${WRONG}${d.hard ? ': too hard' : ''}` : `${task} is correct`,
       metrics: { quality: wrong ? 0 : 1 },
     })
     t += 1

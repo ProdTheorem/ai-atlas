@@ -11,7 +11,7 @@ function inContext(_rng: unknown, k: { size: number }): SimEvent[] {
       t: 0,
       kind: 'spawn',
       actor: 'agent',
-      caption: 'agent keeps every tool output in its context window',
+      caption: 'every tool output stays in context',
     },
   ]
   let ctx = 0
@@ -35,8 +35,8 @@ function inContext(_rng: unknown, k: { size: number }): SimEvent[] {
         actor: 'agent',
         target: call,
         caption: overflow
-          ? `context full (${WINDOW}/${WINDOW}): oldest content dropped, agent forgets earlier work (+1 rework)`
-          : `output goes into context (${ctx}/${WINDOW}); agent re-reads all of it`,
+          ? `context full: oldest content dropped (+1 rework)`
+          : `context ${ctx}/${WINDOW}: agent re-reads all`,
         metrics: { cost: ctx + (overflow ? 2 : 0), rework: overflow ? 1 : 0 },
       },
       { t: t + 1, kind: 'done', actor: 'agent', target: call, caption: `${call} handled` },
@@ -58,7 +58,7 @@ function offloaded(rng: { next(): number }, k: { size: number; precision: number
       t: 0,
       kind: 'spawn',
       actor: 'agent',
-      caption: 'agent stores tool output outside the window and retrieves slices',
+      caption: 'output stored outside; agent fetches slices',
     },
   ]
   let t = 0
@@ -87,8 +87,8 @@ function offloaded(rng: { next(): number }, k: { size: number; precision: number
         actor: 'agent',
         target: call,
         caption: found
-          ? `retrieves a ${SLICE}-unit slice with the key line (${1 + SLICE} cost)`
-          : `retrieval misses the key line: agent acts on incomplete data (+1 rework)`,
+          ? `fetches a ${SLICE}-unit slice (${1 + SLICE} cost)`
+          : `retrieval misses the key line (+1 rework)`,
         metrics: { cost: 1 + SLICE + (found ? 0 : 2), rework: found ? 0 : 1 },
       },
       {

@@ -306,7 +306,8 @@ svg * {
 }
 .predict .row {
   display: flex;
-  gap: 18px;
+  flex-direction: column; /* outcome sentences read best stacked */
+  gap: 10px;
   flex-wrap: wrap;
 }
 .predict input[type='radio'] {
