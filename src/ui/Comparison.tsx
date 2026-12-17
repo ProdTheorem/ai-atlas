@@ -51,8 +51,11 @@ export function Comparison({
   const [copied, setCopied] = useState(false)
   const [tick, setTick] = useState(-1) // -1 = nothing has happened yet
   const [playing, setPlaying] = useState(false) // nothing plays until the reader presses Start
+  // The renderer picker is a developer tool: it shows only with ?dev in the URL.
+  const showStyle = params.has('dev')
   const [rendererId, setRendererId] = useState(renderers[0].id)
   const renderer = renderers.find((r) => r.id === rendererId) ?? renderers[0]
+  const [nudge, setNudge] = useState(false)
   const k = resolveKnobs(scene, knobs)
   const timelines = useMemo(() => simulate(scene, seed, knobs), [scene, seed, knobs])
   const lanes = Object.entries(timelines)
@@ -72,6 +75,7 @@ export function Comparison({
     setPlaying(false)
     setCopied(false)
     setGuess(null)
+    setNudge(false)
   }, [seed, knobs]) // any change returns to a paused start
   useEffect(() => {
     if (!playing) return
@@ -166,20 +170,20 @@ export function Comparison({
         <legend>Knobs</legend>
         {mainKnob && knobInput(mainKnob)}
         <details>
-          <summary>
-            More options: {moreKnobs.length ? 'other knobs, ' : ''}seed, style, share link
-          </summary>
+          <summary>More options: {moreKnobs.length ? 'other knobs, ' : ''}seed, share link</summary>
           {moreKnobs.map(knobInput)}
-          <label>
-            Style{' '}
-            <select value={rendererId} onChange={(e) => setRendererId(e.target.value)}>
-              {renderers.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.name}
-                </option>
-              ))}
-            </select>
-          </label>{' '}
+          {showStyle && (
+            <label>
+              Style{' '}
+              <select value={rendererId} onChange={(e) => setRendererId(e.target.value)}>
+                {renderers.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}{' '}
           <label>
             Seed{' '}
             <input
@@ -217,6 +221,12 @@ export function Comparison({
         Press <strong>Start</strong>, watch both lanes, then try a failure case. Changing a setting
         returns to a paused start.
       </p>
+      {nudge && (
+        <p className="nudge" role="status">
+          Tip: pick a prediction above first, so the results can show how close you were. You can
+          still watch without one.
+        </p>
+      )}
       <div role="group" aria-label="Playback">
         <button onClick={() => go(-1)}>Restart</button>
         <button onClick={() => go(tick - 1)} disabled={tick < 0}>
@@ -224,13 +234,15 @@ export function Comparison({
         </button>
         <button
           className="primary"
-          onClick={() =>
-            prefersReducedMotion()
+          onClick={() => {
+            if (tick < 0 && !guess && !playing) setNudge(true)
+            else setNudge(false)
+            return prefersReducedMotion()
               ? go(finished ? -1 : tick + 1)
               : finished
                 ? (setTick(-1), setPlaying(true))
                 : setPlaying(!playing)
-          }
+          }}
         >
           {playing ? 'Pause' : tick < 0 ? 'Start' : finished ? 'Replay' : 'Play'}
         </button>
@@ -240,7 +252,16 @@ export function Comparison({
         <span>
           tick {Math.max(tick, 0)}/{end}
         </span>
-        <progress max={end} value={Math.max(tick, 0)} aria-label="Playback progress" />
+        <input
+          type="range"
+          className="scrub"
+          min={0}
+          max={end}
+          step={1}
+          value={Math.max(tick, 0)}
+          onChange={(e) => go(Number(e.target.value))}
+          aria-label="Playback progress"
+        />
         <strong data-testid="status">
           {finished ? 'Finished' : playing ? 'Playing' : tick < 0 ? 'Not started' : 'Paused'}
         </strong>

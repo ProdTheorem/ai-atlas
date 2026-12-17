@@ -374,3 +374,16 @@ footer {
   color: var(--muted);
   font-size: 13px;
 }
+
+.scrub {
+  width: 140px;
+  vertical-align: middle;
+  accent-color: var(--accent);
+}
+.nudge {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 8px 0;
+  padding-left: 8px;
+  border-left: 2px solid var(--accent);
+}
