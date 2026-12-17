@@ -21,7 +21,7 @@ jobs:
   screenshots:
     needs: build-test
     if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # Playwright 1.52 does not support ubuntu-latest (26.04)
     permissions:
       contents: read
       pull-requests: write
