@@ -1,0 +1,33 @@
+id: fleet-orchestration-limits
+title: Fleet orchestration limits
+takeaway: Running many agents in parallel only helps as far as a human can review what they produce.
+category: orchestration
+level: core
+links:
+  - to: swarm-vs-single
+    rel: builds on parallel agents
+  - to: human-in-the-loop-review
+    rel: the reviewer is the limit
+sources:
+  - url: https://www.anthropic.com/engineering/multi-agent-research-system
+    author: Anthropic (engineering team)
+    date: 2025-06-13
+    note: How we built our multi-agent research system; covers when parallel agents pay off and their coordination cost. URL not checked this session.
+lastReviewed: 2026-12-17
+hook: 'Ten agents can write code faster than one person can read it, so unchecked output piles up and defects ship.'
+watchHint: 'Watch the reviewer queue grow in the fleet lane, then count which outputs get skimmed and ship with a defect.'
+predict:
+  prompt: 'One agent and a fleet of six hand work to one human reviewer. What happens to defects reaching users?'
+  metric: defectsCaught
+  choices:
+    - text: 'One agent keeps pace with the reviewer, so every defect is caught before shipping.'
+      lane: without
+    - text: 'The fleet finishes sooner, but the reviewer skims the backlog and some defects ship.'
+      lane: with
+example: 'A team runs six agents on six tickets and gets six pull requests in the time it took to review one. The reviewer starts skimming, and a pull request with a broken migration gets merged.'
+check:
+  question: 'Your fleet writes code faster than you can review it. Name two ways to respond that do not just add reviewers.'
+  answer: 'Cap the fleet at what review can absorb, and add automated gates (tests, acceptance criteria) so humans only review what passes. Reviewing less carefully is the failure, not the fix.'
+models:
+  tiers: [small, mid, frontier]
+  why: 'Fleet size is limited by review capacity, whatever the model tier.'
