@@ -22,7 +22,7 @@ const LEVELS = ['intro', 'core', 'advanced'] as const
 type Cam = { x: number; y: number; k: number }
 
 /** Map view kept in the URL, so leaving for a concept and coming back returns to the same view. */
-const MAP_KEYS = ['view', 'area', 'level', 'tier', 'z', 'x', 'y'] as const
+const MAP_KEYS = ['view', 'area', 'level', 'tier', 'z', 'x', 'y', 'fly'] as const
 const listParam = (qs: URLSearchParams, key: string, allowed: readonly string[]) =>
   new Set((qs.get(key) ?? '').split(',').filter((v) => allowed.includes(v)))
 const num = (v: string | null) =>
@@ -162,6 +162,12 @@ export function Constellation({
     svgRef.current?.focus({ preventScroll: true }) // the area stops being a tab stop when zoomed in; Tab then reaches its concepts
     moveTo({ x: a.x, y: a.y, k: AREA_K })
   }
+  // `?fly=<area>` (from the sidebar's Areas tree) flies the map to that area; the param is then dropped.
+  const fly = qs.get('fly')
+  useEffect(() => {
+    if (fly && area.has(fly as Category)) openArea(fly as Category)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fly])
   const vw = W / cam.k,
     vh = H / cam.k
   const s = 1 / cam.k // keeps text and strokes a steady size on screen
@@ -188,7 +194,6 @@ export function Constellation({
   const crumb = detail
     ? galaxy.areas.find((a) => Math.hypot(a.x - cam.x, (a.y - cam.y) / 0.78) <= a.r)?.id
     : undefined
-  const steps = (path?.ids ?? []).filter((id) => concepts.has(id))
   const status = detail
     ? `${shown} of ${graph.nodes.length} concepts shown${shown === 0 ? ': none match these filters, so clear a filter.' : ''}`
     : `${galaxy.areas.length} areas, ${graph.nodes.length} concepts; ${unexplored} areas unexplored. Click an area or zoom in to see its concepts.`
@@ -273,7 +278,6 @@ export function Constellation({
             </div>
           </div>
         </details>
-        <Link to="/models">Choosing a model</Link>
         {(cats.size > 0 || levels.size > 0 || tiers.size > 0) && (
           <button
             onClick={() => {
@@ -559,22 +563,6 @@ export function Constellation({
         see concepts: colour = area, size = level. Hover to see neighbours; the bright route is the
         "{path?.title ?? 'start here'}" path.
       </p>
-      {path && (
-        <>
-          <h2>
-            Start here <small style={{ color: theme.muted }}>· {steps.length} steps</small>
-          </h2>
-          <ol aria-label="Start here">
-            {steps.map((id) => (
-              <li key={id}>
-                <Link to={`/c/${id}`} state={back}>
-                  {concepts.get(id)!.title}
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </>
-      )}
     </section>
   )
 }
