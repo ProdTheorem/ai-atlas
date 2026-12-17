@@ -4,6 +4,8 @@ takeaway: A regression eval set catches what a spot check misses, but a tiny set
 category: evaluation
 level: core
 links:
+  - to: sampling-temperature
+    rel: test a temperature setting on your own cases
   - to: acceptance-criteria
     rel: builds on the gate idea
   - to: serial-vs-parallel

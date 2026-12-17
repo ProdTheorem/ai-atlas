@@ -113,6 +113,28 @@ function traced(rng: Rng, k: K): SimEvent[] {
 }
 
 export default defineScene({
+  roles: { without: 'logsOnly', with: 'traced' },
+  measures: {
+    untraced: (tl) => tl.events.filter((e) => e.caption?.includes(UNTRACED)).length,
+  },
+  claims: [
+    {
+      says: 'traces cut debugging cost',
+      knobs: { steps: 6, bugRate: 6, sampling: 10 },
+      measure: 'cost',
+      lane: 'with',
+      is: 'less',
+      than: 'without',
+    },
+    {
+      says: 'thin sampling leaves runs without a trace',
+      knobs: { steps: 6, bugRate: 6, sampling: 1 },
+      measure: 'untraced',
+      lane: 'with',
+      is: 'more',
+      than: 0,
+    },
+  ],
   presentation: {
     laneLabels: { logsOnly: 'Final answers only (without)', traced: 'Step-level traces (with)' },
     failures: [

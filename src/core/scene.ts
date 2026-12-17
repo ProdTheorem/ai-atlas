@@ -22,7 +22,7 @@ export type Knobs = Record<string, number>
 /** One lane of a scene, such as "with" or "without" the technique. Gets a fresh Rng from the same seed. */
 export type LaneFn = (rng: Rng, knobs: Knobs) => SimEvent[]
 
-/** Optional wording for the comparison UI. Lane order: the first lane is "without", the second "with". */
+/** Optional wording for the comparison UI. Lane order comes from Scene.roles, not key order. */
 export type Presentation = Readonly<{
   laneLabels: Readonly<Record<string, string>>
   /** One button per failure case: sets a knob to a value. */
@@ -31,7 +31,37 @@ export type Presentation = Readonly<{
   verdict: (tl: Readonly<Record<string, Timeline>>) => string
 }>
 
+/** Which lane runs without the technique and which with it. Required for two or more lanes. */
+export type Role = 'without' | 'with'
+export type Roles = Readonly<Record<Role, string>>
+/** A named count over one lane's timeline, e.g. "leaks". Defined next to the captions it counts. */
+export type Measure = (tl: Timeline) => number
+
+/**
+ * A checkable statement about the scene, e.g. "with has less rework than without at knobs K,
+ * summed over seeds 1-10". Checked for every concept by one generic test (src/core/claims.ts).
+ */
+export type Claim = Readonly<{
+  says: string
+  knobs?: Knobs
+  /** A Metrics key or a name in Scene.measures. */
+  measure: string
+  lane: Role
+  is: 'less' | 'more' | 'equal'
+  /** Another lane at the same knobs, a lane at other knobs, or a fixed number. */
+  than: Role | number | Readonly<{ lane: Role; knobs?: Knobs }>
+  /** Margin: "more" means got > than + by, "less" means got + by < than. Default 0. */
+  by?: number
+  /** Check every seed on its own instead of the sum. */
+  eachSeed?: boolean
+  /** Seeds 1..seeds. Default 10. */
+  seeds?: number
+}>
+
 export type Scene = Readonly<{
+  roles?: Roles
+  measures?: Readonly<Record<string, Measure>>
+  claims?: readonly Claim[]
   presentation?: Presentation
   knobs: Readonly<Record<string, KnobSpec>>
   lanes: Readonly<Record<string, LaneFn>>
@@ -43,7 +73,20 @@ export function defineScene(def: Scene): Scene {
   const knobNames = Object.keys(def.knobs)
   if (knobNames.length > 3)
     throw new Error(`A scene has at most 3 knobs (FR-2.5), got ${knobNames.length}`)
-  if (Object.keys(def.lanes).length === 0) throw new Error('A scene needs at least one lane')
+  const laneNames = Object.keys(def.lanes)
+  if (laneNames.length === 0) throw new Error('A scene needs at least one lane')
+  if (def.roles) {
+    const { without, with: w } = def.roles
+    if (without === w || !laneNames.includes(without) || !laneNames.includes(w))
+      throw new Error(`roles must name two different lanes of ${laneNames.join(', ')}`)
+  } else if (laneNames.length > 1 || def.claims?.length) {
+    throw new Error('A scene with two lanes or with claims needs roles: { without, with }')
+  }
+  const metricNames = ['ticks', 'cost', 'rework', 'defectsCaught']
+  for (const c of def.claims ?? []) {
+    if (!metricNames.includes(c.measure) && !def.measures?.[c.measure])
+      throw new Error(`claim "${c.says}": unknown measure "${c.measure}"`)
+  }
   for (const [name, k] of Object.entries(def.knobs)) {
     if (!(k.min <= k.default && k.default <= k.max))
       throw new Error(`knob "${name}": default must be within min..max`)
@@ -78,11 +121,18 @@ export function metricsOf(events: readonly SimEvent[]): Metrics {
   return m
 }
 
+/** Lane names in display order: "without" first, then "with", then any others in key order. */
+export function laneOrder(scene: Scene): string[] {
+  const first = scene.roles ? [scene.roles.without, scene.roles.with] : []
+  return [...first, ...Object.keys(scene.lanes).filter((n) => !first.includes(n))]
+}
+
 /** Pure and deterministic: same scene, seed and knobs give identical timelines (AC-5). */
 export function simulate(scene: Scene, seed: number, knobs: Knobs = {}): Record<string, Timeline> {
   const k = resolveKnobs(scene, knobs)
   return Object.fromEntries(
-    Object.entries(scene.lanes).map(([lane, run]) => {
+    laneOrder(scene).map((lane) => {
+      const run = scene.lanes[lane]
       const events = [...run(createRng(seed), k)].sort((a, b) => a.t - b.t) // stable sort keeps same-tick order
       return [lane, { events, metrics: metricsOf(events) }]
     }),

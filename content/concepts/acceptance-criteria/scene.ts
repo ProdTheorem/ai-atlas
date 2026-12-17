@@ -124,6 +124,36 @@ function gated(rng: Rng, k: { strictness: number }): SimEvent[] {
 const escaped = (tl: Timeline) => tl.events.filter((e) => e.caption?.endsWith(SHIPPED)).length
 
 export default defineScene({
+  roles: { without: 'ungated', with: 'gated' },
+  measures: {
+    escaped,
+  },
+  claims: [
+    {
+      says: 'vague criteria let more defects ship than mid-strict ones',
+      knobs: { strictness: 0 },
+      measure: 'escaped',
+      lane: 'with',
+      is: 'more',
+      than: { lane: 'with', knobs: { strictness: 7 } },
+    },
+    {
+      says: 'very strict criteria cause more rework',
+      knobs: { strictness: 10 },
+      measure: 'rework',
+      lane: 'with',
+      is: 'more',
+      than: { lane: 'with', knobs: { strictness: 6 } },
+    },
+    {
+      says: 'the gate costs extra',
+      knobs: { strictness: 7 },
+      measure: 'cost',
+      lane: 'without',
+      is: 'less',
+      than: 'with',
+    },
+  ],
   presentation: {
     laneLabels: { ungated: 'No gate (without)', gated: 'Gated (with)' },
     failures: [

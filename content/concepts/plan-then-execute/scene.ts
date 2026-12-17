@@ -123,6 +123,36 @@ function plan(rng: Rng, k: K): SimEvent[] {
 }
 
 export default defineScene({
+  roles: { without: 'dive', with: 'plan' },
+  measures: {
+    gates: (tl) => tl.events.filter((e) => e.kind.startsWith('gate')).length,
+  },
+  claims: [
+    {
+      says: 'planning is faster on complex tasks',
+      knobs: { complexity: 9, planQuality: 10 },
+      measure: 'ticks',
+      lane: 'with',
+      is: 'less',
+      than: 'without',
+    },
+    {
+      says: 'planning is slower on trivial tasks',
+      knobs: { complexity: 0, planQuality: 10 },
+      measure: 'ticks',
+      lane: 'with',
+      is: 'more',
+      than: 'without',
+    },
+    {
+      says: 'the plan is checked at a gate',
+      knobs: { complexity: 5, planQuality: 5 },
+      measure: 'gates',
+      lane: 'with',
+      is: 'more',
+      than: 0,
+    },
+  ],
   presentation: {
     laneLabels: { dive: 'Dive in (without)', plan: 'Plan first (with)' },
     failures: [

@@ -82,6 +82,30 @@ const wrong = (tl: { events: SimEvent[] }) =>
   tl.events.filter((e) => e.kind === 'done' && e.caption?.includes(WRONG)).length
 
 export default defineScene({
+  roles: { without: 'large', with: 'small' },
+  measures: {
+    wrong,
+  },
+  claims: [
+    {
+      says: 'a small model is cheaper',
+      knobs: { difficulty: 5, gap: 5 },
+      measure: 'cost',
+      lane: 'with',
+      is: 'less',
+      than: 'without',
+      eachSeed: true,
+    },
+    {
+      says: 'a small model is wrong more on hard tasks',
+      knobs: { difficulty: 10, gap: 5 },
+      measure: 'wrong',
+      lane: 'with',
+      is: 'more',
+      than: 'without',
+      by: 20,
+    },
+  ],
   presentation: {
     laneLabels: { large: 'Large model (without)', small: 'Small model (with)' },
     failures: [

@@ -98,6 +98,30 @@ const wrong = (tl: { events: SimEvent[] }) =>
   tl.events.filter((e) => e.kind === 'done' && e.caption?.includes(WRONG)).length
 
 export default defineScene({
+  roles: { without: 'big', with: 'routed' },
+  measures: {
+    wrong,
+  },
+  claims: [
+    {
+      says: 'routing saves cost on a mixed workload',
+      knobs: { difficulty: 3, threshold: 5 },
+      measure: 'cost',
+      lane: 'with',
+      is: 'less',
+      than: 'without',
+      eachSeed: true,
+    },
+    {
+      says: 'a lazy router ships wrong answers on hard tasks',
+      knobs: { difficulty: 10, threshold: 10 },
+      measure: 'wrong',
+      lane: 'with',
+      is: 'more',
+      than: 'without',
+      by: 20,
+    },
+  ],
   presentation: {
     laneLabels: { big: 'One big model (without)', routed: 'Router (with)' },
     failures: [

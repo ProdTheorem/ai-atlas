@@ -91,6 +91,25 @@ const off = (tl: { events: SimEvent[] }) =>
   tl.events.filter((e) => e.kind === 'done' && e.caption?.includes(OFF)).length
 
 export default defineScene({
+  roles: { without: 'greedy', with: 'sampled' },
+  claims: [
+    {
+      says: 'high temperature hurts factual tasks',
+      knobs: { temperature: 10, variety: 0 },
+      measure: 'rework',
+      lane: 'with',
+      is: 'more',
+      than: 'without',
+    },
+    {
+      says: 'some temperature helps brainstorming',
+      knobs: { temperature: 5, variety: 10 },
+      measure: 'rework',
+      lane: 'with',
+      is: 'less',
+      than: 'without',
+    },
+  ],
   presentation: {
     laneLabels: { greedy: 'Temperature 0 (without)', sampled: 'Higher temperature (with)' },
     failures: [

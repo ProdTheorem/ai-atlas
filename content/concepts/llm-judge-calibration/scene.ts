@@ -125,6 +125,30 @@ const count = (tl: { events: SimEvent[] }, s: string) =>
   tl.events.filter((e) => e.caption?.includes(s)).length
 
 export default defineScene({
+  roles: { without: 'raw', with: 'calibrated' },
+  measures: {
+    missed: (tl) => tl.events.filter((e) => e.caption?.includes(MISSED)).length,
+    personCatches: (tl) =>
+      tl.events.filter((e) => e.caption?.includes('the person catches')).length,
+  },
+  claims: [
+    {
+      says: 'a lenient raw judge misses bad outputs',
+      knobs: { badShare: 4, strictness: 0 },
+      measure: 'missed',
+      lane: 'without',
+      is: 'more',
+      than: 0,
+    },
+    {
+      says: 'calibration against labels catches them',
+      knobs: { badShare: 4, strictness: 0 },
+      measure: 'personCatches',
+      lane: 'with',
+      is: 'more',
+      than: 0,
+    },
+  ],
   presentation: {
     laneLabels: {
       raw: 'Trust agreement (without)',

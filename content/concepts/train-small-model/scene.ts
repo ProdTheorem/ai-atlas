@@ -71,6 +71,33 @@ const wrong = (tl: { events: SimEvent[] }) =>
   tl.events.filter((e) => e.caption?.includes(WRONG)).length
 
 export default defineScene({
+  roles: { without: 'large', with: 'small' },
+  claims: [
+    {
+      says: 'a fine-tuned model pays back at volume',
+      knobs: { volume: 8, examples: 8, drift: 0 },
+      measure: 'cost',
+      lane: 'with',
+      is: 'less',
+      than: 'without',
+    },
+    {
+      says: 'it does not pay back at low volume',
+      knobs: { volume: 2, examples: 8, drift: 0 },
+      measure: 'cost',
+      lane: 'with',
+      is: 'more',
+      than: 'without',
+    },
+    {
+      says: 'drift makes it wrong more often',
+      knobs: { volume: 8, examples: 8, drift: 8 },
+      measure: 'rework',
+      lane: 'with',
+      is: 'more',
+      than: 'without',
+    },
+  ],
   presentation: {
     laneLabels: { large: 'Prompt a large model (without)', small: 'Fine-tuned small model (with)' },
     failures: [

@@ -98,6 +98,28 @@ const blocked = (tl: { events: SimEvent[] }) =>
   tl.events.filter((e) => e.caption?.includes('wrongly blocks')).length
 
 export default defineScene({
+  roles: { without: 'open', with: 'guarded' },
+  measures: {
+    leaks,
+  },
+  claims: [
+    {
+      says: 'scanning leaks less',
+      knobs: { attacks: 10, defence: 3 },
+      measure: 'leaks',
+      lane: 'with',
+      is: 'less',
+      than: 'without',
+    },
+    {
+      says: 'a weak scanner still leaks',
+      knobs: { attacks: 10, defence: 3 },
+      measure: 'leaks',
+      lane: 'with',
+      is: 'more',
+      than: 0,
+    },
+  ],
   presentation: {
     laneLabels: { open: 'Trust everything (without)', guarded: 'Scan first (with)' },
     failures: [

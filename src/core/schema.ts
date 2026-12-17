@@ -60,9 +60,25 @@ export type ConceptMeta = z.infer<typeof conceptSchema>
 
 export class ConceptError extends Error {}
 
+/** content/paths/<name>.yaml: an ordered list of concept ids. */
+export const pathSchema = z.strictObject({
+  title: z.string().min(1),
+  ids: z.array(conceptId).min(1),
+})
+export type LearningPathMeta = z.infer<typeof pathSchema>
+
+/** Validates a parsed learning-path YAML. Throws a ConceptError that names the file and every bad field. */
+export function parsePath(data: unknown, file: string): LearningPathMeta {
+  return parseWith(pathSchema, data, file)
+}
+
 /** Validates parsed YAML. Throws a ConceptError that names the file and every bad field. */
 export function parseConcept(data: unknown, file: string): ConceptMeta {
-  const result = conceptSchema.safeParse(data)
+  return parseWith(conceptSchema, data, file)
+}
+
+function parseWith<T>(schema: z.ZodType<T>, data: unknown, file: string): T {
+  const result = schema.safeParse(data)
   if (result.success) return result.data
   const lines = result.error.issues.map(
     (i) => `  field "${i.path.join('.') || '(root)'}": ${i.message}`,

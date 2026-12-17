@@ -90,6 +90,29 @@ const shipped = (tl: { events: SimEvent[] }) =>
   tl.events.filter((e) => e.caption?.includes(SHIPPED)).length
 
 export default defineScene({
+  roles: { without: 'auto', with: 'reviewed' },
+  measures: {
+    tiredApprovals: (tl) =>
+      tl.events.filter((e) => e.caption?.includes('tired reviewer approved')).length,
+  },
+  claims: [
+    {
+      says: 'the review gate catches defects',
+      knobs: { defects: 5, reviewShare: 10, fatigue: 0 },
+      measure: 'defectsCaught',
+      lane: 'with',
+      is: 'more',
+      than: 0,
+    },
+    {
+      says: 'fatigue lets defects through',
+      knobs: { defects: 8, reviewShare: 10, fatigue: 10 },
+      measure: 'tiredApprovals',
+      lane: 'with',
+      is: 'more',
+      than: 0,
+    },
+  ],
   presentation: {
     laneLabels: { auto: 'Ship unchecked (without)', reviewed: 'Human review gate (with)' },
     failures: [

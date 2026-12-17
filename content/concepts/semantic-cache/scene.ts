@@ -100,6 +100,29 @@ const bad = (tl: { events: SimEvent[] }) =>
   tl.events.filter((e) => e.kind === 'done' && e.caption?.includes(BAD)).length
 
 export default defineScene({
+  roles: { without: 'none', with: 'cache' },
+  measures: {
+    wrongHits: bad,
+  },
+  claims: [
+    {
+      says: 'a semantic cache is cheaper on repeats',
+      knobs: { repeats: 8, strictness: 5 },
+      measure: 'cost',
+      lane: 'with',
+      is: 'less',
+      than: 'without',
+    },
+    {
+      says: 'a loose threshold serves wrong answers',
+      knobs: { repeats: 10, strictness: 0 },
+      measure: 'wrongHits',
+      lane: 'with',
+      is: 'more',
+      than: { lane: 'with', knobs: { repeats: 10, strictness: 8 } },
+      by: 5,
+    },
+  ],
   presentation: {
     laneLabels: { none: 'No cache (without)', cache: 'Semantic cache (with)' },
     failures: [

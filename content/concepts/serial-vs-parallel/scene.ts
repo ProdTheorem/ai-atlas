@@ -144,6 +144,48 @@ function parallel(rng: Rng, k: { workers: number; dependent: number }): SimEvent
 }
 
 export default defineScene({
+  roles: { without: 'serial', with: 'parallel' },
+  measures: {
+    gateFails: (tl) => tl.events.filter((e) => e.kind === 'gate-fail').length,
+  },
+  claims: [
+    {
+      says: 'independent steps run faster in parallel',
+      knobs: { dependent: 0 },
+      measure: 'ticks',
+      lane: 'with',
+      is: 'less',
+      than: 'without',
+      eachSeed: true,
+    },
+    {
+      says: 'a chain of dependent steps is slower in parallel',
+      knobs: { dependent: 5 },
+      measure: 'ticks',
+      lane: 'with',
+      is: 'more',
+      than: 'without',
+      eachSeed: true,
+    },
+    {
+      says: 'a chain of dependent steps costs more in parallel',
+      knobs: { dependent: 5 },
+      measure: 'cost',
+      lane: 'with',
+      is: 'more',
+      than: 'without',
+      eachSeed: true,
+    },
+    {
+      says: 'conflicts fail at the merge gate',
+      knobs: { dependent: 5 },
+      measure: 'gateFails',
+      lane: 'with',
+      is: 'more',
+      than: 0,
+      eachSeed: true,
+    },
+  ],
   presentation: {
     laneLabels: { serial: 'Serial (without)', parallel: 'Parallel (with)' },
     failures: [{ label: 'Show the failure case', knob: 'dependent', value: 5 }],
