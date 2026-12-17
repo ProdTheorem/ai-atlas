@@ -18,9 +18,16 @@ sources:
     date: 2022-03-29
     note: Training compute-optimal LLMs; a smaller model trained on more data can match a larger one.
 lastReviewed: 2026-12-17
+hook: 'A small model is much cheaper on easy work, and wrong more often on hard work.'
+watchHint: 'Compare the price per task, and count the wrong answers on hard tasks.'
 predict:
-  prompt: 'Which lane spends less on the same tasks?'
+  prompt: 'Both lanes get the same eight tasks. What happens to the cost?'
   metric: cost
+  choices:
+    - text: 'The large model costs less overall: it is never wrong, so nothing is redone.'
+      lane: without
+    - text: 'The small model costs less: it is far cheaper per task, though sometimes wrong.'
+      lane: with
 example: 'Classifying support tickets into five categories works well with a small model at a fraction of the cost. Drafting a legal-sounding reply to an angry customer is where the large model earns its price.'
 check:
   question: 'The small model looks great in the demo but fails in production. What did you skip?'

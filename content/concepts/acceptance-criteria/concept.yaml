@@ -14,9 +14,16 @@ sources:
     date: 2024-12-19
     note: Building effective agents; describes gates in prompt chains and the evaluator-optimizer loop.
 lastReviewed: 2026-12-16
+hook: 'An agent that grades its own work will ship defects unless you say, checkably, what done means.'
+watchHint: 'Count which outputs ship with a defect, and which good ones get sent back.'
 predict:
-  prompt: 'With the default settings, which lane catches more defects before they ship?'
+  prompt: 'The same six outputs run with and without a gate. What happens to the defects?'
   metric: defectsCaught
+  choices:
+    - text: 'No gate means no checking, so defects flow straight through to users.'
+      lane: without
+    - text: 'The gate catches defects before they ship, at the price of some rework.'
+      lane: with
 example: "A team asks an agent to add CSV export. With only 'make it work' as the goal, the agent ships a file that breaks on commas in names. With the criteria 'quotes fields with commas; test passes on the sample file', the gate fails the first attempt and the bug is fixed before merge."
 check:
   question: "Your gate's criteria are so strict that nearly every change fails. What goes wrong, and what is the fix?"

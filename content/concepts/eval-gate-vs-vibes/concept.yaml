@@ -20,9 +20,16 @@ sources:
     date: 2024-12-19
     note: Building effective agents; stresses measuring performance and iterating.
 lastReviewed: 2026-12-16
+hook: 'Spot-checking the case you just fixed tells you nothing about the cases you broke.'
+watchHint: 'Watch which changes ship a regression, and which the eval set stops.'
 predict:
-  prompt: 'Which lane catches more regressions before they ship?'
+  prompt: 'Each change fixes one case and may break another. Which lane catches more regressions?'
   metric: defectsCaught
+  choices:
+    - text: 'Spot checks catch as many: the author knows what to look at.'
+      lane: without
+    - text: 'The eval gate catches more: it reruns stored cases on every change.'
+      lane: with
 example: 'A prompt tweak makes a support bot friendlier. Three spot checks look great. A 200-case eval set shows refund questions now get the wrong policy 8% of the time, and the change is held back.'
 check:
   question: 'Your eval set has 5 cases and all pass. Why might that be false confidence?'

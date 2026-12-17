@@ -18,7 +18,7 @@ function auto(rng: Rng, k: K): SimEvent[] {
       t: 0,
       kind: 'spawn',
       actor: 'agent',
-      caption: 'every output ships as soon as the agent finishes',
+      caption: 'every output ships the moment it finishes',
     },
   ]
   draws(rng, k).forEach((d, i) =>
@@ -40,7 +40,7 @@ function reviewed(rng: Rng, k: K): SimEvent[] {
       t: 0,
       kind: 'spawn',
       actor: 'reviewer',
-      caption: `a person reviews about ${k.reviewShare * 10}% of outputs (2 ticks each); fatigue lowers their catch rate`,
+      caption: `person reviews ~${k.reviewShare * 10}% of outputs; fatigue builds`,
     },
   ]
   let t = 0,
@@ -54,7 +54,7 @@ function reviewed(rng: Rng, k: K): SimEvent[] {
         kind: 'done',
         actor: 'agent',
         target: o,
-        caption: d.bad ? `${o} ${SHIPPED}: it was not picked for review` : `${o} ships fine`,
+        caption: d.bad ? `${o} ${SHIPPED}: not reviewed` : `${o} ships fine`,
         metrics: d.bad ? { cost: 1, rework: 1 } : { cost: 1 },
       })
       return
@@ -68,7 +68,7 @@ function reviewed(rng: Rng, k: K): SimEvent[] {
         kind: 'gate-fail',
         actor: 'reviewer',
         target: o,
-        caption: `${o} reviewed: the person catches the defect (catch rate ${Math.round(catchP * 100)}%)`,
+        caption: `${o}: reviewer catches it (${Math.round(catchP * 100)}%)`,
         metrics: { cost: 3, defectsCaught: 1 },
       })
     else
@@ -77,9 +77,7 @@ function reviewed(rng: Rng, k: K): SimEvent[] {
         kind: 'gate-pass',
         actor: 'reviewer',
         target: o,
-        caption: d.bad
-          ? `${o} reviewed but ${SHIPPED}: the tired reviewer approved it (catch rate ${Math.round(catchP * 100)}%)`
-          : `${o} reviewed and approved`,
+        caption: d.bad ? `${o} ${SHIPPED}: tired reviewer approved` : `${o} reviewed and approved`,
         metrics: d.bad ? { cost: 3, rework: 1 } : { cost: 3 },
       })
   })

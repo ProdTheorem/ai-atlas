@@ -14,9 +14,16 @@ sources:
     date: 2025-10-16
     note: Equipping agents for the real world with Agent Skills; skills load progressively instead of all at once.
 lastReviewed: 2026-12-16
+hook: 'Pasting every instruction into every prompt is the simplest setup, and it gets expensive and less reliable as the list grows.'
+watchHint: 'Compare the units read per step, and look for a skill that never loads.'
 predict:
-  prompt: 'Which lane spends less context cost to finish the same tasks?'
+  prompt: 'Both agents do the same four tasks. How does the context cost compare?'
   metric: cost
+  choices:
+    - text: 'The prompt dump costs less: nothing is looked up, and everything is already there.'
+      lane: without
+    - text: 'Skills on demand cost less: only the needed instructions are read.'
+      lane: with
 example: 'A coding agent has 30 house guides (release steps, migrations, style). Pasting them all into the system prompt burns thousands of tokens per call. As skills, only the one-line descriptions load, and the agent opens the release guide when it is asked to ship.'
 check:
   question: 'A skill exists for database migrations, but the agent never uses it. What is the most likely cause?'

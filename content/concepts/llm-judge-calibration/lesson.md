@@ -1,6 +1,6 @@
 # The idea
 
-Twelve outputs, some of them bad. A judge model marks each good or bad. The first lane reports the judge's agreement with the truth and trusts it. The second lane has a person label a sample of what the judge passed and reports how many bad outputs it missed (recall). A lenient judge looks fine on agreement because most outputs are good anyway.
+Twelve outputs, some bad. A judge model marks each good or bad. The first lane reports the judge's agreement and trusts it. The second lane has a person label a sample of what the judge passed and reports how many bad outputs it missed (recall). A lenient judge looks fine on agreement because most outputs are good anyway.
 
 # When to use / when not to
 

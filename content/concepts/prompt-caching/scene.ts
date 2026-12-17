@@ -37,7 +37,7 @@ function cached(rng: Rng, k: K): SimEvent[] {
       t: 0,
       kind: 'spawn',
       actor: 'app',
-      caption: `the first ${pre.toFixed(0)} units are a cached prefix (write costs 1.25x, read costs 0.1x, lifetime ${TTL} min)`,
+      caption: `first ${pre.toFixed(0)} units cached (write 1.25x, read 0.1x)`,
     },
   ]
   let warm = false
@@ -56,10 +56,10 @@ function cached(rng: Rng, k: K): SimEvent[] {
       })
     } else {
       const why = !warm
-        ? 'first call writes the cache'
+        ? 'writes the cache'
         : edited
-          ? 'the prefix was edited: cache miss, rewrite'
-          : `the ${k.gap}-minute gap outlived the ${TTL}-minute cache: rewrite`
+          ? 'prefix edited: miss, rewrite'
+          : `${k.gap}-minute gap expired the cache: rewrite`
       events.push({
         t: i,
         kind: 'done',

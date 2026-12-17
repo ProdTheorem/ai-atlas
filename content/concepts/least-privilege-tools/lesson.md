@@ -1,6 +1,6 @@
 # The idea
 
-Both lanes run the same six steps and some are hijacked by hostile input. With every tool available, a hijacked step runs its damaging action. With an allowlist, each call is checked first: a call to a tool outside the list is blocked. Two things still go wrong. A hijacked call that uses an allowed tool passes, and a legitimate step that needs a tool outside the list stalls until a human approves it.
+Both lanes run the same six steps and some are hijacked by hostile input. With every tool available, a hijacked step runs its damaging action. With an allowlist, each call is checked first and tools outside the list are blocked. Still, a hijacked call using an allowed tool passes, and a legitimate step needing another tool stalls.
 
 # When to use / when not to
 

@@ -18,9 +18,16 @@ sources:
     date: 2024-09-19
     note: Combines embeddings with BM25 keyword search to cut failed retrievals. The vendor's own claims. URL not checked by fetch.
 lastReviewed: 2026-12-17
+hook: 'Embedding search finds paraphrases but not exact IDs, and keyword search is the reverse.'
+watchHint: 'Check which queries miss their document, and why in each lane.'
 predict:
-  prompt: 'Which lane misses more documents when queries are error codes?'
+  prompt: 'Many queries are error codes. Which lane misses fewer documents?'
   metric: rework
+  choices:
+    - text: 'Embeddings only: meaning matches are enough for codes too.'
+      lane: without
+    - text: 'Hybrid: keyword search finds exact IDs that embeddings cannot.'
+      lane: with
 example: "A support bot searches a help centre. 'How do I reset my password?' works with embeddings. 'ERR-4172' does not, because the code has no meaning to embed; keyword search finds the page that contains it."
 check:
   question: 'When can adding keyword search make retrieval worse?'

@@ -14,9 +14,16 @@ sources:
     date: 2015-03-04
     note: Why retries need backoff and jitter. URL not checked by fetch.
 lastReviewed: 2026-12-17
+hook: "A short provider blip should not fail the user's request, and a long outage should not be retried forever."
+watchHint: 'Count the failed requests, and how many needed a fallback after retries.'
 predict:
-  prompt: 'Which lane fails fewer requests when the provider has a short blip?'
+  prompt: 'The provider has a short blip. Which lane fails fewer requests?'
   metric: rework
+  choices:
+    - text: 'One attempt: retrying only adds delay, so fewer requests fail.'
+      lane: without
+    - text: 'Retry and fall back: most blips pass on a retry, so fewer requests fail.'
+      lane: with
 example: 'A summarising service gets a 429 or 503 from its model provider now and then. Retrying after 1 s, 2 s and 4 s clears most. When the provider is down for an hour, the same retries delay every request by seven seconds before the fallback model answers.'
 check:
   question: 'Why not just retry many more times?'

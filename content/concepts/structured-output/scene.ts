@@ -18,7 +18,7 @@ function freeText(rng: Rng, k: { fields: number; ambiguity: number }): SimEvent[
       t: 0,
       kind: 'spawn',
       actor: 'agent',
-      caption: 'agent asks for JSON in the prompt and parses the reply',
+      caption: 'prompt asks for JSON; code parses it',
     },
   ]
   let t = 0
@@ -39,7 +39,7 @@ function freeText(rng: Rng, k: { fields: number; ambiguity: number }): SimEvent[
         kind: 'wait',
         actor: 'agent',
         target: call,
-        caption: `${call} reply has prose around the JSON: parser fails, retry (1 rework)`,
+        caption: `${call} has prose around JSON: retry (1 rework)`,
         metrics: { cost: 2, rework: 1 },
       })
       t += 1
@@ -68,7 +68,7 @@ function schema(rng: Rng, k: { fields: number; ambiguity: number }): SimEvent[] 
       t: 0,
       kind: 'spawn',
       actor: 'agent',
-      caption: 'agent sends a schema; decoding is constrained to it',
+      caption: 'agent sends a schema; output constrained',
     },
   ]
   let t = 0
@@ -79,7 +79,7 @@ function schema(rng: Rng, k: { fields: number; ambiguity: number }): SimEvent[] 
       kind: 'work',
       actor: 'agent',
       target: call,
-      caption: `agent calls the model for ${call} (schema adds a little cost)`,
+      caption: `agent calls the model for ${call}`,
       metrics: { cost: 1.5 },
     })
     t += 1
@@ -89,7 +89,7 @@ function schema(rng: Rng, k: { fields: number; ambiguity: number }): SimEvent[] 
         call,
         true,
         d.drift
-          ? `Schema gate: ${call} would have drifted, constrained decoding kept it valid`
+          ? `Schema gate: ${call} would have drifted, kept valid`
           : `Schema gate passes ${call}: shape is valid`,
         d.drift ? { defectsCaught: 1 } : undefined,
       ),
@@ -99,7 +99,7 @@ function schema(rng: Rng, k: { fields: number; ambiguity: number }): SimEvent[] 
       kind: 'done',
       actor: 'agent',
       target: call,
-      caption: d.wrong ? `${call} is valid JSON but ${WRONG}` : `${call} is valid and correct`,
+      caption: d.wrong ? `${call} is valid but ${WRONG}` : `${call} is valid and correct`,
     })
     t += 2
   })

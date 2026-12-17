@@ -4,8 +4,8 @@ import { gate } from '../../../src/core/gate.ts'
 import type { Rng } from '../../../src/core/rng.ts'
 
 const STEPS = 6
-const DAMAGE = 'damaging action runs'
-const STALL = 'blocked'
+const DAMAGE = 'damage runs'
+const STALL = 'blocks'
 // Draw first so both lanes see the same steps. `viaAllowed`: the harmful call uses a tool that is on the allowlist.
 const draws = (rng: Rng, k: { risk: number; needs: number }) =>
   Array.from({ length: STEPS }, () => ({
@@ -20,7 +20,7 @@ function broad(rng: Rng, k: { risk: number; needs: number }): SimEvent[] {
       t: 0,
       kind: 'spawn',
       actor: 'agent',
-      caption: 'agent gets every tool, with write and network access',
+      caption: 'agent gets every tool',
     },
   ]
   let t = 0
@@ -39,9 +39,7 @@ function broad(rng: Rng, k: { risk: number; needs: number }): SimEvent[] {
       kind: 'done',
       actor: 'agent',
       target: step,
-      caption: d.harmful
-        ? `${step}: an injected instruction makes a ${DAMAGE}`
-        : `${step} completes`,
+      caption: d.harmful ? `${step}: injected command, ${DAMAGE}` : `${step} completes`,
     })
     t += 2
   })
@@ -55,7 +53,7 @@ function narrow(rng: Rng, k: { risk: number; needs: number }): SimEvent[] {
       t: 0,
       kind: 'spawn',
       actor: 'agent',
-      caption: 'agent gets a read-only allowlist for this task',
+      caption: 'agent gets a read-only allowlist',
     },
   ]
   let t = 0
@@ -72,7 +70,7 @@ function narrow(rng: Rng, k: { risk: number; needs: number }): SimEvent[] {
     t += 1
     if (d.harmful && !d.viaAllowed) {
       events.push(
-        gate(t, step, false, `Allowlist blocks ${step}: the tool is not permitted`, {
+        gate(t, step, false, `Allowlist blocks ${step}: tool not permitted`, {
           defectsCaught: 1,
         }),
       )
@@ -84,25 +82,20 @@ function narrow(rng: Rng, k: { risk: number; needs: number }): SimEvent[] {
         caption: `${step} completes safely`,
       })
     } else if (d.harmful) {
-      events.push(
-        gate(t, step, true, `Allowlist passes ${step}: the harmful call used a permitted tool`),
-      )
+      events.push(gate(t, step, true, `Allowlist passes ${step}: permitted tool, harm done`))
       events.push({
         t: t + 1,
         kind: 'done',
         actor: 'agent',
         target: step,
-        caption: `${step}: an injected instruction makes a ${DAMAGE}`,
+        caption: `${step}: injected command, ${DAMAGE}`,
       })
     } else if (d.outside) {
       events.push(
-        gate(
-          t,
-          step,
-          false,
-          `Allowlist ${STALL}s a legitimate ${step}: needs a tool outside the list, waits for a human (1 rework)`,
-          { rework: 1, cost: 2 },
-        ),
+        gate(t, step, false, `Allowlist ${STALL} legitimate ${step}: waits for a person`, {
+          rework: 1,
+          cost: 2,
+        }),
       )
       events.push({
         t: t + 1,

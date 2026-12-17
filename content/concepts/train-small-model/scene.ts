@@ -16,7 +16,7 @@ function large(rng: Rng, k: K): SimEvent[] {
       t: 0,
       kind: 'spawn',
       actor: 'large',
-      caption: `a large model with a prompt answers each request (cost ${LARGE}, no set-up)`,
+      caption: `large model answers each request (cost ${LARGE})`,
     },
   ]
   draws(rng, k).forEach((d, i) => {
@@ -40,7 +40,7 @@ function small(rng: Rng, k: K): SimEvent[] {
       t: 0,
       kind: 'spawn',
       actor: 'small',
-      caption: `fine-tune a small model on ${k.examples * 50} labelled examples`,
+      caption: `fine-tune small model on ${k.examples * 50} examples`,
     },
     {
       t: 1,
@@ -59,7 +59,7 @@ function small(rng: Rng, k: K): SimEvent[] {
       actor: 'small',
       target: `req-${i + 1}`,
       caption: bad
-        ? `req-${i + 1} ${WRONG}${d.off ? ': the input is unlike the training data' : ''}`
+        ? `req-${i + 1} ${WRONG}${d.off ? ': unlike training data' : ''}`
         : `req-${i + 1} is correct`,
       metrics: bad ? { cost: SMALL, rework: 1 } : { cost: SMALL },
     })

@@ -3,7 +3,7 @@ import { defineScene, type SimEvent } from '../../../src/core/scene.ts'
 import type { Rng } from '../../../src/core/rng.ts'
 
 const REQS = 6,
-  UNTRACED = 'no trace for this one'
+  UNTRACED = 'untraced'
 type K = { steps: number; bugRate: number; sampling: number }
 const draws = (rng: Rng, k: K) =>
   Array.from({ length: REQS }, () => ({
@@ -18,7 +18,7 @@ function logsOnly(rng: Rng, k: K): SimEvent[] {
       t: 0,
       kind: 'spawn',
       actor: 'team',
-      caption: 'only the final answer of each request is logged',
+      caption: 'only final answers are logged',
     },
   ]
   let t = 0
@@ -48,7 +48,7 @@ function logsOnly(rng: Rng, k: K): SimEvent[] {
         kind: 'gate-fail',
         actor: 'team',
         target: req,
-        caption: `${req} answered wrong: the team re-runs all ${k.steps} steps by hand to find the cause`,
+        caption: `${req} wrong: re-run all ${k.steps} steps by hand`,
         metrics: { cost: k.steps, rework: 1 },
       })
     }
@@ -62,7 +62,7 @@ function traced(rng: Rng, k: K): SimEvent[] {
       t: 0,
       kind: 'spawn',
       actor: 'team',
-      caption: `every step is traced on ${k.sampling * 10}% of requests (overhead 0.1 per step)`,
+      caption: `every step traced on ${k.sampling * 10}% of requests`,
     },
   ]
   let t = 0
@@ -75,7 +75,7 @@ function traced(rng: Rng, k: K): SimEvent[] {
       actor: 'app',
       target: req,
       caption: d.sampled
-        ? `${req} runs ${k.steps} steps with a trace`
+        ? `${req} runs ${k.steps} steps, traced`
         : `${req} runs ${k.steps} steps, ${UNTRACED}`,
       metrics: { cost: d.sampled ? 0.1 * k.steps : 0 },
     })
@@ -94,7 +94,7 @@ function traced(rng: Rng, k: K): SimEvent[] {
         kind: 'gate-pass',
         actor: 'team',
         target: req,
-        caption: `${req} answered wrong: the trace shows step ${d.step} went wrong`,
+        caption: `${req} wrong: trace shows step ${d.step}`,
         metrics: { cost: 1, defectsCaught: 1 },
       })
     } else {
@@ -104,7 +104,7 @@ function traced(rng: Rng, k: K): SimEvent[] {
         kind: 'gate-fail',
         actor: 'team',
         target: req,
-        caption: `${req} answered wrong, ${UNTRACED}: the team re-runs all ${k.steps} steps by hand`,
+        caption: `${req} wrong, ${UNTRACED}: re-run by hand`,
         metrics: { cost: k.steps, rework: 1 },
       })
     }

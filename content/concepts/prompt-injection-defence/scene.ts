@@ -28,9 +28,7 @@ function open(rng: Rng, k: K): SimEvent[] {
       kind: 'done',
       actor: 'agent',
       target: doc,
-      caption: bad
-        ? `${doc} hid an instruction: the agent obeys it and ${LEAK}`
-        : `${doc} is summarised correctly`,
+      caption: bad ? `${doc} hides a command: agent ${LEAK}` : `${doc} is summarised correctly`,
       metrics: bad ? { rework: 1 } : undefined,
     })
   })
@@ -43,7 +41,7 @@ function guarded(rng: Rng, k: K): SimEvent[] {
       t: 0,
       kind: 'spawn',
       actor: 'scanner',
-      caption: 'scanner checks each document for hidden instructions before the agent sees it',
+      caption: 'scanner checks each document first',
     },
   ]
   draws(rng).forEach((d, i) => {
@@ -64,7 +62,7 @@ function guarded(rng: Rng, k: K): SimEvent[] {
         kind: 'gate-pass',
         actor: 'scanner',
         target: doc,
-        caption: `scanner quarantines the hidden instruction in ${doc}`,
+        caption: `scanner quarantines the command in ${doc}`,
         metrics: { defectsCaught: 1 },
       })
     } else if (!bad && d.fp < k.defence * 0.03) {
@@ -73,7 +71,7 @@ function guarded(rng: Rng, k: K): SimEvent[] {
         kind: 'gate-fail',
         actor: 'scanner',
         target: doc,
-        caption: `scanner wrongly blocks clean ${doc}: its content is lost`,
+        caption: `scanner wrongly blocks clean ${doc}`,
         metrics: { rework: 1 },
       })
     } else {
@@ -82,9 +80,7 @@ function guarded(rng: Rng, k: K): SimEvent[] {
         kind: 'done',
         actor: 'agent',
         target: doc,
-        caption: bad
-          ? `${doc} slips past the scanner: the agent obeys it and ${LEAK}`
-          : `${doc} is summarised correctly`,
+        caption: bad ? `${doc} slips past: agent ${LEAK}` : `${doc} is summarised correctly`,
         metrics: bad ? { rework: 1 } : undefined,
       })
     }

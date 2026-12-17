@@ -16,9 +16,16 @@ sources:
     date: 2025-06-12
     note: Argues that sharing context between agents is hard and parallel agents make conflicting decisions.
 lastReviewed: 2026-12-16
+hook: 'More agents finish faster only when the work splits cleanly, and each extra agent adds handoff cost.'
+watchHint: 'Watch which agents wait on a previous result, and where clashes add rework.'
 predict:
-  prompt: 'With the default settings, which lane finishes first?'
+  prompt: 'Same task, one agent or several. Which lane finishes first?'
   metric: ticks
+  choices:
+    - text: 'The single agent: no handoffs, no context copies, no clashes to fix.'
+      lane: without
+    - text: 'The swarm: independent subtasks run at the same time.'
+      lane: with
 example: 'Researching five unrelated competitors splits cleanly, so five agents finish much faster than one. Refactoring one tightly coupled module does not: agents clash and spend the gain on merging.'
 check:
   question: 'When does adding more agents make a task slower?'

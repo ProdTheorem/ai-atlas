@@ -23,7 +23,7 @@ function single(rng: Rng, k: K): SimEvent[] {
       kind: 'done',
       actor: 'app',
       target: `req-${i + 1}`,
-      caption: ok ? `req-${i + 1} succeeds` : `req-${i + 1} FAILED: the user sees an error`,
+      caption: ok ? `req-${i + 1} succeeds` : `req-${i + 1} FAILED: user sees error`,
       metrics: ok ? { cost: 1 } : { cost: 1, rework: 1 },
     })
   })
@@ -36,7 +36,7 @@ function resilient(rng: Rng, k: K): SimEvent[] {
       t: 0,
       kind: 'spawn',
       actor: 'app',
-      caption: `retry up to ${k.retries} times with waits of 1, 2, 4... ticks, then fall back to a cheaper model`,
+      caption: `retry ${k.retries}x with backoff, then fall back`,
     },
   ]
   let t = 0
@@ -75,7 +75,7 @@ function resilient(rng: Rng, k: K): SimEvent[] {
         kind: 'gate-pass',
         actor: 'fallback',
         target: req,
-        caption: `${req} falls back to the cheaper model after ${tries} failed attempts: a worse answer`,
+        caption: `${req} falls back after ${tries} tries: worse answer`,
         metrics: { cost: 0.5, rework: 0.5 },
       })
     else

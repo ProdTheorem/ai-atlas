@@ -20,9 +20,16 @@ sources:
     date: 2023-07-19
     note: Efficient Guided Generation for LLMs; constrains decoding to a grammar or schema.
 lastReviewed: 2026-12-17
+hook: 'Asking for JSON in the prompt works until it does not, and a schema fixes the shape but not the facts.'
+watchHint: 'Count the retries from broken format, and the wrong values that still ship.'
 predict:
-  prompt: 'Which lane needs fewer retries?'
+  prompt: 'Both lanes make the same six calls. Which needs fewer retries?'
   metric: rework
+  choices:
+    - text: 'Free text: the model follows the format instructions well enough.'
+      lane: without
+    - text: 'A schema: decoding is constrained, so replies always parse.'
+      lane: with
 example: 'An agent extracts order data into JSON. Without a schema, one reply in twenty wraps the JSON in prose and the parser fails. With a schema, every reply parses, but a wrong quantity still gets through.'
 check:
   question: 'Your schema validation passes 100%. Can you ship?'

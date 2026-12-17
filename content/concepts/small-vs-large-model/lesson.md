@@ -1,6 +1,6 @@
 # The idea
 
-Both lanes get the same eight tasks. The large model takes two ticks and costs several times more per task, and is rarely wrong. The small model is fast and cheap and is fine on easy tasks, but on hard ones it is wrong most of the time. Wrong answers ship unchecked in both lanes, so the final result shows what the savings cost.
+Both lanes get the same eight tasks. The large model takes two ticks and costs several times more per task, but is rarely wrong. The small model is fast and cheap and fine on easy tasks, but wrong most of the time on hard ones. Wrong answers ship unchecked in both lanes, so the result shows what the savings cost.
 
 # When to use / when not to
 

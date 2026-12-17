@@ -14,9 +14,16 @@ sources:
     date: 2024-11-08
     note: GPTCache; an open-source semantic cache for LLM queries. Not checked by fetch tonight.
 lastReviewed: 2026-12-17
+hook: 'Answering a repeat question from a cache is cheap, but a loose similarity match can serve the wrong answer.'
+watchHint: 'Check which queries hit the cache, and which get a wrong cached answer.'
 predict:
-  prompt: 'Which lane answers the same questions for less?'
+  prompt: 'Users ask similar questions. What happens to the cost?'
   metric: cost
+  choices:
+    - text: 'No cache costs less: every answer is fresh and none can be wrong.'
+      lane: without
+    - text: 'The cache costs less: similar questions reuse earlier answers.'
+      lane: with
 example: "An internal FAQ bot gets 'How do I reset my VPN?' in many phrasings. A semantic cache serves the stored answer for close matches and skips most model calls."
 check:
   question: "Users ask 'cancel my order' and get the cached answer for 'cancel my subscription'. What setting is wrong?"

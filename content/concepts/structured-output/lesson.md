@@ -1,6 +1,6 @@
 # The idea
 
-Both lanes make the same six model calls. In the free-text lane the prompt asks for JSON and hand-written code parses the reply. Sometimes the reply drifts out of format, the parser fails and the call is retried. In the schema lane decoding is constrained to the schema, so the shape is always valid and the retries disappear at a small extra cost per call. Both lanes still ship the same wrong values: a schema checks the shape of an answer, not whether it is true.
+Both lanes make the same six model calls. In the free-text lane the prompt asks for JSON and hand-written code parses the reply; when it drifts, the parser fails and the call is retried. In the schema lane decoding is constrained, so the shape is always valid, at a small extra cost. Both lanes still ship the same wrong values.
 
 # When to use / when not to
 

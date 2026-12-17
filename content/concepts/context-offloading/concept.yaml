@@ -18,9 +18,16 @@ sources:
     date: 2026-12-16
     note: Date is when it was read, not published. Plugin that sandboxes tool output and searches it. Its savings figures are the author's own claims, not used here.
 lastReviewed: 2026-12-16
+hook: 'Every tool result you keep in the context window is paid for again on every later step.'
+watchHint: 'Watch the context fill up in one lane, and the slice sizes in the other.'
 predict:
-  prompt: 'Which lane spends less to get through the tool calls?'
+  prompt: 'Both agents make the same five tool calls. What happens to the cost?'
   metric: cost
+  choices:
+    - text: 'Keeping everything in context is cheaper: no extra retrieval work.'
+      lane: without
+    - text: 'Offloading is cheaper: the agent reads a small slice instead of everything.'
+      lane: with
 example: 'An agent runs a test suite that prints 20,000 lines of logs. Instead of pasting all of it into context, the harness saves it to a file and gives the agent a grep tool, so the agent pulls only the three failing-test lines.'
 check:
   question: 'Offloading saved budget, but the agent fixed the wrong bug. What failed?'
