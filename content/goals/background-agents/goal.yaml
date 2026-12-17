@@ -3,7 +3,7 @@ title: Background agents
 order: 2
 aim: Let agents work unattended and come back to results you can review. Few lessons cover this yet, so the path is short.
 path:
-  novice: [agent-stop-conditions, human-in-the-loop-review]
-  practitioner: [sandboxed-code-execution, least-privilege-tools]
+  novice: [background-agents, agent-stop-conditions, human-in-the-loop-review]
+  practitioner: [agent-self-verification, sandboxed-code-execution, least-privilege-tools]
   expert: [fleet-orchestration-limits, observability-tracing]
 practitioners: [armin-ronacher, mitchell-hashimoto]

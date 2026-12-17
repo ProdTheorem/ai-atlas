@@ -1,0 +1,37 @@
+id: agent-instructions-file
+title: Agent instructions file
+takeaway: A short AGENTS.md or CLAUDE.md saves the agent from guessing your conventions, but a stale file misleads it with confidence.
+category: context
+level: core
+links:
+  - to: context-window-budget
+    rel: the file is loaded every run, so every line spends context
+  - to: agent-skills-vs-prompt-dump
+    rel: long or situational guidance belongs in skills, not the file
+sources:
+  - url: https://github.com/openai/codex/blob/main/codex-rs/tui/src/bottom_pane/AGENTS.md
+    author: OpenAI (openai/codex contributors)
+    date: 2026-12-17
+    note: "A nested AGENTS.md beside the code it covers. Read on the date shown (a living file, not a dated post). Author's own repo."
+  - url: https://www.anthropic.com/engineering/claude-code-best-practices
+    author: Anthropic (Boris Cherny)
+    date: 2025-04-18
+    note: 'Describes CLAUDE.md files, including ones in subfolders. URL not checked by fetch.'
+lastReviewed: 2026-12-17
+hook: 'An instructions file tells the agent your build command and conventions once, instead of letting it guess every task.'
+watchHint: 'Watch wrong conventions per task: the guessing lane gets some wrong, the file lane follows rules, right or stale.'
+predict:
+  prompt: 'With an accurate file, which lane gets fewer conventions wrong?'
+  metric: rework
+  choices:
+    - text: 'The agent guesses the conventions well enough, so it gets fewer wrong.'
+      lane: without
+    - text: 'The agent follows the file, so it gets fewer wrong.'
+      lane: with
+example: 'A monorepo has an AGENTS.md at the root and a short one in codex-rs/tui; the agent reads the nearest file when it edits there, so local rules apply only where they matter.'
+check:
+  question: 'What goes wrong when the file is old?'
+  answer: 'The agent follows an outdated rule as if it were true, and fails more often than a guess. Keep the file short and review it when commands change.'
+models:
+  tiers: [small, mid, frontier]
+  why: 'Every tier reads the file; the cost is the context it takes on each run.'

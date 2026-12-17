@@ -7,14 +7,14 @@ blurb: OpenAI's open-source coding agent, whose own repo keeps agent instruction
 practices:
   - name: Nested AGENTS.md beside the code
     why: A short file in a folder (for example codex-rs/tui/src/bottom_pane/AGENTS.md) tells an agent the local rules only when it works there.
-    concepts: [agent-skills-vs-prompt-dump, context-window-budget]
+    concepts: [agent-instructions-file, agent-skills-vs-prompt-dump, context-window-budget]
     source:
       url: https://github.com/openai/codex/blob/main/codex-rs/tui/src/bottom_pane/AGENTS.md
       date: 2026-12-17
       note: File read on the date shown (a living repo, not a dated post)
   - name: A checkable rule after every edit
     why: That file asks for a sanity check that docs mention only behaviour that exists in code, a gate the agent can run itself.
-    concepts: [acceptance-criteria]
+    concepts: [agent-self-verification, acceptance-criteria]
     source:
       url: https://github.com/openai/codex/blob/main/codex-rs/tui/src/bottom_pane/AGENTS.md
       date: 2026-12-17

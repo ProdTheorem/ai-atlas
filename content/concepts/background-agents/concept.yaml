@@ -1,0 +1,37 @@
+id: background-agents
+title: Background agents
+takeaway: An agent that runs unattended and returns a pull request frees your attention, but vague tasks return PRs you throw away.
+category: operations
+level: core
+links:
+  - to: agent-stop-conditions
+    rel: an unattended run needs a stop rule
+  - to: human-in-the-loop-review
+    rel: the returned PR is where your review happens
+sources:
+  - url: https://mitchellh.com/writing/my-ai-adoption-journey
+    author: Mitchell Hashimoto
+    date: 2026-02-05
+    note: 'Steps "End-of-Day Agents" and "Always Have an Agent Running", the author''s own workflow. URL not checked by fetch.'
+  - url: https://www.anthropic.com/engineering/building-effective-agents
+    author: Anthropic (Erik Schluntz, Barry Zhang)
+    date: 2024-12-19
+    note: 'Advises sandboxed testing and guardrails for autonomous agents. URL not checked by fetch.'
+lastReviewed: 2026-12-17
+hook: 'A background agent works while you do something else and hands back a pull request to review.'
+watchHint: 'Watch your attention: the foreground lane spends it on every step, the background lane only on review.'
+predict:
+  prompt: 'With clear tasks, which lane costs you less attention?'
+  metric: cost
+  choices:
+    - text: 'Watching the agent step by step, since you catch mistakes early.'
+      lane: without
+    - text: 'Letting it run and reviewing the PR, since you only spend attention at review.'
+      lane: with
+example: 'Before leaving, you start an agent on a well-specified bug. In the morning there is a PR with tests; you review it in ten minutes.'
+check:
+  question: 'When is a background run a bad idea?'
+  answer: 'When the task is vague or needs judgement mid-way. You get a wrong PR, review it, reject it and redo the work, which costs more than doing it live.'
+models:
+  tiers: [mid, frontier]
+  why: 'Long unattended runs need a capable agent and a sandbox it can safely work in.'

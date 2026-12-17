@@ -1,0 +1,33 @@
+id: harness-engineering
+title: Harness engineering
+takeaway: Turn each agent mistake into a permanent fix, a rule plus a check, so it stops recurring; vague fixes only add work.
+category: workflow
+level: core
+links:
+  - to: agent-skills-vs-prompt-dump
+    rel: fixes belong in loadable files, not in one growing prompt
+  - to: acceptance-criteria
+    rel: a check turns a rule into something the agent can fail
+sources:
+  - url: https://mitchellh.com/writing/my-ai-adoption-journey
+    author: Mitchell Hashimoto
+    date: 2026-02-05
+    note: 'Step "Engineer the Harness": when an agent errs, change its instructions or tools so it cannot repeat the error. The author''s own account. URL not checked by fetch.'
+lastReviewed: 2026-12-17
+hook: 'If you correct the same agent mistake in chat every session, you pay for it every session.'
+watchHint: 'Watch repeat mistakes: one lane re-corrects them each session, the other fixes each kind once.'
+predict:
+  prompt: 'Over several sessions, which lane makes fewer mistakes in total?'
+  metric: rework
+  choices:
+    - text: 'Correcting in chat each time is enough, so it makes fewer mistakes.'
+      lane: without
+    - text: 'Fixing each kind once in the harness stops repeats, so it makes fewer mistakes.'
+      lane: with
+example: 'The agent keeps running the wrong test command. You add the right command to AGENTS.md and a script that fails on the wrong one; it never happens again.'
+check:
+  question: 'When does a harness fix not pay off?'
+  answer: 'When the fix is vague ("be careful") or the mistake is a one-off. A rule without a check is easy to ignore, so the same mistake returns.'
+models:
+  tiers: [small, mid, frontier]
+  why: 'Any tier repeats mistakes; weaker tiers repeat more, so they gain most from checks.'
