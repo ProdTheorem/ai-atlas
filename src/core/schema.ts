@@ -140,3 +140,23 @@ export type Practitioner = z.infer<typeof practitionerSchema>
 export function parsePractitioner(data: unknown, file: string): Practitioner {
   return parseWith(practitionerSchema, data, file)
 }
+
+/** content/goals/<id>/goal.yaml: start from what you want to do (issue #84). */
+export const goalSchema = z.strictObject({
+  id: conceptId,
+  title: z.string().min(1),
+  order: z.number().int(),
+  aim: z.string().min(1),
+  path: z.strictObject({
+    novice: z.array(conceptId).min(1),
+    practitioner: z.array(conceptId),
+    expert: z.array(conceptId),
+  }),
+  practitioners: z.array(conceptId),
+})
+export type Goal = z.infer<typeof goalSchema>
+
+/** Validates a parsed goal YAML. Throws a ConceptError that names the file and every bad field. */
+export function parseGoal(data: unknown, file: string): Goal {
+  return parseWith(goalSchema, data, file)
+}

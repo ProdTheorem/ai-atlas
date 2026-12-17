@@ -1,0 +1,16 @@
+id: coding-agents
+title: Coding agents
+order: 1
+aim: Get a coding agent to ship changes you can trust, from one task to several running at once.
+path:
+  novice: [acceptance-criteria, human-in-the-loop-review, plan-then-execute]
+  practitioner:
+    [
+      sandboxed-code-execution,
+      context-window-budget,
+      agent-skills-vs-prompt-dump,
+      agent-stop-conditions,
+    ]
+  expert:
+    [agent-native-cli, evaluator-optimizer-loop, serial-vs-parallel, fleet-orchestration-limits]
+practitioners: [simon-willison, armin-ronacher, mitchell-hashimoto, openai-codex, anthropics-skills]

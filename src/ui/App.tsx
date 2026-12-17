@@ -1,7 +1,7 @@
 import { Link, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import type { Concept } from '../core/registry.ts'
 import type { Scene } from '../core/scene.ts'
-import { paths, practitioners } from '../core/content.ts'
+import { goals, paths, practitioners } from '../core/content.ts'
 import { Constellation } from './Constellation.tsx'
 import { ConceptPage, type NextStop } from './ConceptPage.tsx'
 import { StarPrototypes } from './StarPrototypes.tsx'
@@ -9,6 +9,7 @@ import { ModelsGuide } from './ModelsGuide.tsx'
 import { Playground } from './Playground.tsx'
 import { Sidebar } from './Sidebar.tsx'
 import { AreasPage, PathsPage } from './NavPages.tsx'
+import { GoalPage } from './GoalPage.tsx'
 
 type Props = { concepts: Map<string, Concept> }
 type AppProps = Props & { scenes: Map<string, Scene> }
@@ -63,11 +64,15 @@ function ConceptRoute({ concepts, scenes }: AppProps) {
 export function App({ concepts, scenes }: AppProps) {
   return (
     <div className="shell">
-      <Sidebar concepts={concepts} />
+      <Sidebar concepts={concepts} goals={goals} />
       <div className="content">
         <Routes>
           <Route path="/" element={<Home concepts={concepts} />} />
           <Route path="/paths" element={<PathsPage concepts={concepts} paths={paths} />} />
+          <Route
+            path="/goal/:id"
+            element={<GoalPage concepts={concepts} goals={goals} people={practitioners} />}
+          />
           <Route path="/areas" element={<AreasPage concepts={concepts} />} />
           <Route path="/c/:id" element={<ConceptRoute concepts={concepts} scenes={scenes} />} />
           <Route path="/models" element={<ModelsGuide />} />

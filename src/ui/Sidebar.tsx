@@ -1,9 +1,10 @@
 // App-wide left sidebar (issue #56): search over concept titles, then Map, Paths, Areas (a tree with
-// counts) and Choosing a model. Folds away on wide screens; a menu button opens it on narrow ones.
+// counts) and Choosing a model. Goals (issue #84) sit above Areas. Folds away on wide screens; a menu button opens it on narrow ones.
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useMatch, useNavigate } from 'react-router-dom'
 import type { Concept } from '../core/registry.ts'
 import { CATEGORIES, type Category } from '../core/schema.ts'
+import type { Goal } from '../core/goals.ts'
 import { AREA_COLOURS, areaLabel } from './areas.ts'
 import './sidebar.css'
 
@@ -27,7 +28,13 @@ export function areaTree(concepts: Map<string, Concept>) {
 /** The map URL that flies to an area. */
 export const flyTo = (area: Category) => `/?fly=${area}`
 
-export function Sidebar({ concepts }: { concepts: Map<string, Concept> }) {
+export function Sidebar({
+  concepts,
+  goals = [],
+}: {
+  concepts: Map<string, Concept>
+  goals?: Goal[]
+}) {
   const nav = useNavigate()
   const loc = useLocation()
   const here = concepts.get(useMatch('/c/:id')?.params.id ?? '')
@@ -170,6 +177,20 @@ export function Sidebar({ concepts }: { concepts: Map<string, Concept> }) {
             People &amp; repos
           </NavLink>
           <NavLink to="/paths">Paths</NavLink>
+          {goals.length > 0 && (
+            <>
+              <span id="side-goals-label" className="side-group">
+                Start from a goal
+              </span>
+              <div role="group" aria-labelledby="side-goals-label" className="side-goals">
+                {goals.map((g) => (
+                  <NavLink key={g.id} to={`/goal/${g.id}`} data-testid={`side-goal-${g.id}`}>
+                    {g.title}
+                  </NavLink>
+                ))}
+              </div>
+            </>
+          )}
           <NavLink to="/areas" end>
             Areas
           </NavLink>
