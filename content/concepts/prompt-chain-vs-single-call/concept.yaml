@@ -1,0 +1,33 @@
+id: prompt-chain-vs-single-call
+title: Prompt chain vs single call
+takeaway: Split a hard task into checked steps for accuracy; on an easy task one call is cheaper and faster.
+category: specification
+level: core
+links:
+  - to: acceptance-criteria
+    rel: each chain step needs a checkable gate
+  - to: serial-vs-parallel
+    rel: a chain is the serial case
+sources:
+  - url: https://www.anthropic.com/engineering/building-effective-agents
+    author: Anthropic (Erik Schluntz, Barry Zhang)
+    date: 2024-12-19
+    note: Building effective agents; describes prompt chaining as a workflow that trades latency for accuracy. URL not re-checked today.
+lastReviewed: 2026-12-17
+hook: 'A chain of checked steps can beat one big prompt on hard tasks, but you pay in latency and cost.'
+watchHint: 'Compare right answers, ticks and cost per lane as the task gets harder or easier.'
+predict:
+  prompt: 'A hard task runs as one big call and as a checked chain. What happens to quality and cost?'
+  metric: quality
+  choices:
+    - text: 'One call is fastest and cheapest, but fewer answers come out right.'
+      lane: without
+    - text: 'The chain gets more answers right, at the price of time and cost.'
+      lane: with
+example: 'A team generates a report in one prompt: outline, draft, and tone all at once. On hard briefs it drifts off-topic. Split into outline, draft and check steps, each gated, it stays on target. On a one-line summary the same three steps only add delay.'
+check:
+  question: 'Your chain has five steps but the task is a simple rewrite. What goes wrong, and what is the fix?'
+  answer: 'Latency and cost multiply with no quality gain. Start with one call, measure errors, and add chain steps only where a step fails often.'
+models:
+  tiers: [small, mid, frontier]
+  why: 'Smaller models gain most from splitting; frontier models often do easy tasks in one call.'
