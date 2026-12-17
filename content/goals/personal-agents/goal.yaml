@@ -4,6 +4,6 @@ order: 3
 aim: Run an agent on your own mail, notes and errands without handing it every key. Few lessons cover this yet, so the path is short.
 path:
   novice: [least-privilege-tools, prompt-injection-defence]
-  practitioner: [memory-and-compaction, mcp-tool-design]
+  practitioner: [memory-and-compaction, mcp-tool-design, personal-agents]
   expert: [context-offloading]
 practitioners: [simon-willison]
