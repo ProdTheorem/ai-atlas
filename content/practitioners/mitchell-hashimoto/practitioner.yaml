@@ -1,0 +1,34 @@
+id: mitchell-hashimoto
+kind: person
+name: Mitchell Hashimoto
+handle: mitchellh
+avenue: Blog, mitchellh.com
+blurb: HashiCorp co-founder and Ghostty author who adopted agents step by step, ending with "harness engineering".
+practices:
+  - name: Engineer the harness
+    why: Each time an agent makes a mistake, change its instructions or tools so it cannot make that mistake again.
+    concepts: [agent-skills-vs-prompt-dump, agent-native-cli]
+    source:
+      url: https://mitchellh.com/writing/my-ai-adoption-journey
+      date: 2026-02-05
+      note: Post "My AI Adoption Journey", step 5 "Engineer the Harness" (AGENTS.md and better tools)
+  - name: End-of-day agents
+    why: Start agents on research or triage before stopping work, so time you are away still produces something to review.
+    concepts: [human-in-the-loop-review]
+    source:
+      url: https://mitchellh.com/writing/my-ai-adoption-journey
+      date: 2026-02-05
+      note: Step 3 "End-of-Day Agents"
+  - name: Always have one agent running
+    why: Keep a background agent on a task it will solve well, one at a time, while you work on something else.
+    concepts: [serial-vs-parallel, fleet-orchestration-limits]
+    source:
+      url: https://mitchellh.com/writing/my-ai-adoption-journey
+      date: 2026-02-05
+      note: Steps 4 "Outsource the Slam Dunks" and 6 "Always Have an Agent Running"
+path:
+  - agent-skills-vs-prompt-dump
+  - agent-native-cli
+  - human-in-the-loop-review
+  - fleet-orchestration-limits
+lastReviewed: 2026-12-17

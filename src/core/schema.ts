@@ -108,3 +108,35 @@ function parseWith<T>(schema: z.ZodType<T>, data: unknown, file: string): T {
   )
   throw new ConceptError(`Invalid ${file}\n${lines.join('\n')}`)
 }
+
+/** content/practitioners/<id>/practitioner.yaml: a person or repo and the AI practices it uses (issue #83). */
+export const practitionerSchema = z.strictObject({
+  id: conceptId,
+  kind: z.enum(['person', 'repo']),
+  name: z.string().min(1),
+  handle: z.string().min(1),
+  avenue: z.string().min(1),
+  blurb: z.string().min(1),
+  practices: z
+    .array(
+      z.strictObject({
+        name: z.string().min(1),
+        why: z.string().min(1),
+        concepts: z.array(conceptId).min(1),
+        source: z.strictObject({
+          url: z.url(),
+          date: isoDate,
+          note: z.string().optional(),
+        }),
+      }),
+    )
+    .min(1),
+  path: z.array(conceptId).min(1),
+  lastReviewed: isoDate,
+})
+export type Practitioner = z.infer<typeof practitionerSchema>
+
+/** Validates a parsed practitioner YAML. Throws a ConceptError that names the file and every bad field. */
+export function parsePractitioner(data: unknown, file: string): Practitioner {
+  return parseWith(practitionerSchema, data, file)
+}
