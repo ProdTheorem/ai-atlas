@@ -5,6 +5,7 @@ import { afterEach, expect, it } from 'vitest'
 import { concepts, scenes } from '../src/core/content.ts'
 import { App } from '../src/ui/App.tsx'
 import { entrance } from '../src/ui/motion.ts'
+import { lessonKey } from '../src/ui/keys.ts'
 import { growOrder, Reveal } from '../src/ui/Reveal.tsx'
 
 afterEach(cleanup)
@@ -92,4 +93,52 @@ it('playback: dragging the timeline seeks and pauses', () => {
   expect(t.value).toBe('2')
   expect(screen.getByTestId('status').textContent).toMatch(/Paused|Finished/)
   expect(Number(t.style.getPropertyValue('--p'))).toBeGreaterThan(0)
+})
+
+it('lesson keys: arrows step, N opens the next lesson, typing places are ignored', () => {
+  const ev = (key: string, target: EventTarget | null = document.body, mod = {}) =>
+    lessonKey({
+      key,
+      target,
+      altKey: false,
+      ctrlKey: false,
+      metaKey: false,
+      defaultPrevented: false,
+      ...mod,
+    })
+  expect(ev('ArrowRight')).toBe('forward')
+  expect(ev('ArrowLeft')).toBe('back')
+  expect(ev('N')).toBe('next-lesson')
+  expect(ev('n', document.body, { metaKey: true })).toBeNull()
+  expect(ev('n', document.createElement('input'))).toBeNull()
+  expect(ev('x')).toBeNull()
+})
+
+it('arrow keys move the stepper; N goes to the next lesson', () => {
+  reduce(true)
+  open(null)
+  const h1 = screen.getByRole('heading', { level: 1 }).textContent
+  const bar = screen.getByTestId('progress')
+  const p0 = bar.style.getPropertyValue('--p')
+  fireEvent.keyDown(window, { key: 'ArrowRight' })
+  expect(bar.style.getPropertyValue('--p')).not.toBe(p0)
+  fireEvent.keyDown(window, { key: 'ArrowLeft' })
+  expect(bar.style.getPropertyValue('--p')).toBe(p0)
+  fireEvent.keyDown(window, { key: 'n' })
+  expect(screen.queryByRole('heading', { level: 1 })?.textContent).not.toBe(h1)
+})
+
+it('hovering a star shows its one-line hook', () => {
+  reduce(true)
+  render(
+    <MemoryRouter>
+      <App concepts={concepts} scenes={scenes} />
+    </MemoryRouter>,
+  )
+  fireEvent.keyDown(screen.getByTestId('graph'), { key: '+' })
+  fireEvent.keyDown(screen.getByTestId('graph'), { key: '+' })
+  expect(screen.queryByTestId('star-peek')).toBeNull()
+  fireEvent.mouseEnter(screen.getByTestId('node-acceptance-criteria'))
+  const c = concepts.get('acceptance-criteria')!
+  expect(screen.getByTestId('star-peek').textContent).toContain(c.hook ?? c.takeaway)
 })

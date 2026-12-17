@@ -246,3 +246,37 @@ input.timeline:active::-webkit-slider-thumb {
     animation: none;
   }
 }
+
+/* Star hover preview (issue #111): a one-line hook above the star, flat. */
+.star-peek {
+  position: absolute;
+  z-index: 4;
+  transform: translate(-50%, calc(-100% - 18px));
+  display: grid;
+  gap: 2px;
+  max-width: 300px;
+  padding: 6px 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+  font-size: 13px;
+  pointer-events: none;
+  animation: peek-in 150ms var(--ease-out) both;
+}
+.star-peek span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+}
+@keyframes peek-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-100% - 12px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .star-peek {
+    animation: fade-in 150ms linear both;
+  }
+}
