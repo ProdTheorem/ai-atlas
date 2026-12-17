@@ -1,0 +1,27 @@
+id: agent-stop-conditions
+title: Agent stop conditions
+takeaway: A step cap stops an agent burning budget on a task it cannot finish, but a cap set too low cuts off tasks it would have solved.
+category: orchestration
+level: core
+links:
+  - to: plan-then-execute
+    rel: a plan gives the loop something to stop against
+  - to: serial-vs-parallel
+    rel: long serial loops are where uncapped runs cost the most
+sources:
+  - url: https://www.anthropic.com/engineering/building-effective-agents
+    author: Anthropic (Erik Schluntz, Barry Zhang)
+    date: 2024-12-19
+    note: Advises including stopping conditions such as a maximum number of iterations. URL not checked by fetch.
+  - url: https://arxiv.org/abs/2210.03629
+    author: Shunyu Yao et al.
+    date: 2022-10-06
+    note: ReAct, the reason-and-act loop most agents are built on. URL not checked by fetch.
+lastReviewed: 2026-12-17
+predict:
+  prompt: "Which lane spends more steps when tasks are impossible?"
+  metric: cost
+example: "A coding agent keeps retrying a test that fails because of a missing credential. With a 6-step cap it stops and hands back a note, instead of spending 14 steps and making unrelated edits."
+check:
+  question: "What is the risk of setting the cap very low?"
+  answer: "It cuts off tasks that needed a few more steps. Set the cap from how many steps normal successes need and review the stops."
