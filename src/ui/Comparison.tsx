@@ -12,6 +12,7 @@ import {
 import { stateAt } from '../core/state.ts'
 import { prefersReducedMotion } from './motion.ts'
 import { renderers } from './renderers/index.ts'
+import { Reveal } from './Reveal.tsx'
 
 const TICK_MS = 600
 const SEEDS = 20
@@ -301,6 +302,28 @@ export function Comparison({
               <p className="verdict">
                 <strong>{pres?.verdict(timelines) ?? ''}</strong>
               </p>
+              {
+                <Reveal
+                  rows={[
+                    ...lanes.map(([n, tl]) => ({
+                      id: n,
+                      label: short(n),
+                      value: val(tl.metrics, metric),
+                    })),
+                    ...(guess === TIE || actual === TIE
+                      ? [{ id: TIE, label: 'About the same' }]
+                      : []),
+                  ]}
+                  winner={actual}
+                  guess={guess}
+                  metricName={METRIC_LABEL[metric] ?? metric}
+                  summary={
+                    guess
+                      ? `You picked ${choiceLabel(guess)}${predict?.choices ? '' : ` to do better on ${metricName}`}; actual: ${choiceLabel(actual)}.`
+                      : undefined
+                  }
+                />
+              }
               <table>
                 <thead>
                   <tr>
@@ -329,24 +352,6 @@ export function Comparison({
                     </tr>
                   ))}
                 </tbody>
-                {guess && (
-                  <tfoot>
-                    <tr
-                      data-testid="prediction-row"
-                      className={guess === actual ? 'right' : 'wrong'}
-                    >
-                      <th>Your prediction</th>
-                      <td colSpan={3}>
-                        You picked <strong>{choiceLabel(guess)}</strong>
-                        {predict?.choices ? '' : ` to do better on ${metricName}`}; actual:{' '}
-                        <strong>{choiceLabel(actual)}</strong>.{' '}
-                        {guess === actual
-                          ? 'Right.'
-                          : 'Not this time: look at the captions to see why.'}
-                      </td>
-                    </tr>
-                  </tfoot>
-                )}
               </table>
             </>
           ) : (

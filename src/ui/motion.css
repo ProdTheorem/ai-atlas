@@ -94,3 +94,98 @@
     transition: none;
   }
 }
+
+/* Predict reveal (issue #109): bars grow staggered, the pick's outline moves, no glow. */
+.reveal {
+  position: relative;
+  display: grid;
+  gap: 0;
+  margin: 8px 0 14px;
+  max-width: 520px;
+}
+.reveal-metric {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.reveal-row {
+  display: grid;
+  grid-template-columns: 9.5em 1fr 3.5em;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  padding: 0 8px;
+}
+.reveal-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.reveal-track {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--surface);
+}
+.reveal-bar {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--line-2);
+  transform: scaleX(var(--w, 0));
+  transform-origin: left;
+  animation: bar-grow 260ms var(--ease-out) both;
+}
+.reveal-row[data-winner] .reveal-bar {
+  background: var(--accent);
+}
+.reveal-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+/* The pick: a solid outline on the chosen row; a wrong pick slides to the right row once the bars settle. */
+.reveal-pick {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc((var(--rows) - 1 - var(--to)) * 34px);
+  height: 34px;
+  border: 2px solid var(--accent-soft);
+  border-radius: 6px;
+  pointer-events: none;
+}
+.reveal.wrong .reveal-pick {
+  animation: pick-slide 260ms var(--ease-out) var(--settled) backwards;
+}
+@keyframes pick-slide {
+  from {
+    transform: translateY(calc((var(--from) - var(--to)) * 34px));
+  }
+}
+.reveal-check {
+  display: inline-block;
+  margin-left: 6px;
+  color: var(--accent-soft);
+  animation: check-pulse 300ms var(--ease-out) var(--settled) backwards;
+}
+@keyframes check-pulse {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-bar,
+  .reveal.wrong .reveal-pick,
+  .reveal-check {
+    animation: none;
+  }
+}
