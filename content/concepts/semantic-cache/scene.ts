@@ -5,6 +5,7 @@ import type { Rng } from '../../../src/core/rng.ts'
 const QUERIES = 8
 const BAD = 'wrong cached answer'
 const FRESH = 5 // cost of a model call
+const MS = { fresh: 1500, lookup: 50 } // latency
 type K = { repeats: number; strictness: number }
 // Draw first so both lanes see the same queries. `prior`: a similar query was asked before; `same`: it really means the same thing.
 const draws = (rng: Rng, k: K) =>
@@ -32,9 +33,16 @@ function none(rng: Rng, k: K): SimEvent[] {
       actor: 'app',
       target: q,
       caption: `model answers ${q}`,
-      metrics: { cost: FRESH },
+      metrics: { cost: FRESH, latency: MS.fresh },
     })
-    events.push({ t: t + 2, kind: 'done', actor: 'app', target: q, caption: `${q} answered fresh` })
+    events.push({
+      t: t + 2,
+      kind: 'done',
+      actor: 'app',
+      target: q,
+      caption: `${q} answered fresh`,
+      metrics: { quality: 1 },
+    })
     t += 2
   })
   events.push({ t, kind: 'done', actor: 'app', caption: 'Done: always fresh, always full price' })
@@ -60,7 +68,7 @@ function cache(rng: Rng, k: K): SimEvent[] {
       actor: 'app',
       target: q,
       caption: `cache looks up ${q}${d.prior ? ` (best match scores ${d.score.toFixed(1)})` : ' (nothing similar yet)'}`,
-      metrics: { cost: 0.2 },
+      metrics: { cost: 0.2, latency: MS.lookup },
     })
     t += 1
     if (hit) {
@@ -72,6 +80,7 @@ function cache(rng: Rng, k: K): SimEvent[] {
         caption: d.same
           ? `${q} served from cache: correct and cheap`
           : `${q} served a ${BAD}: it only looked similar`,
+        metrics: { quality: d.same ? 1 : 0 },
       })
     } else {
       events.push({
@@ -80,7 +89,7 @@ function cache(rng: Rng, k: K): SimEvent[] {
         actor: 'app',
         target: q,
         caption: `cache miss: model answers ${q}`,
-        metrics: { cost: FRESH },
+        metrics: { cost: FRESH, latency: MS.fresh },
       })
       events.push({
         t: t + 2,
@@ -88,6 +97,7 @@ function cache(rng: Rng, k: K): SimEvent[] {
         actor: 'app',
         target: q,
         caption: `${q} answered fresh`,
+        metrics: { quality: 1 },
       })
       t += 2
     }
@@ -122,6 +132,23 @@ export default defineScene({
       than: { lane: 'with', knobs: { repeats: 10, strictness: 8 } },
       by: 5,
     },
+    {
+      says: 'a semantic cache cuts latency on repeats',
+      knobs: { repeats: 8, strictness: 5 },
+      measure: 'latency',
+      lane: 'with',
+      is: 'less',
+      than: 'without',
+    },
+    {
+      says: 'a loose threshold costs quality',
+      knobs: { repeats: 10, strictness: 0 },
+      measure: 'quality',
+      lane: 'with',
+      is: 'less',
+      than: 'without',
+      by: 5,
+    },
   ],
   presentation: {
     laneLabels: { none: 'No cache (without)', cache: 'Semantic cache (with)' },
@@ -129,7 +156,7 @@ export default defineScene({
       { label: 'Show the failure case: loose threshold', knob: 'strictness', value: 0 },
       { label: 'Show where it helps: strict threshold', knob: 'strictness', value: 8 },
     ],
-    metrics: ['ticks', 'cost'],
+    metrics: ['quality', 'latency', 'cost'],
     verdict: (t) => {
       const b = bad(t.cache)
       const note = `Wrong cached answers: ${b}. Cost: ${t.none.metrics.cost} fresh vs ${t.cache.metrics.cost} cached.`
@@ -157,6 +184,7 @@ export default defineScene({
     '60% of those earlier queries really mean the same thing; the rest only look alike',
     'The similarity score is 8 for a true match and 6 for a lookalike, plus noise of up to +-2.5; a hit needs a score at or above the threshold',
     `A fresh call costs ${FRESH} and 2 ticks; a lookup costs 0.2 and 1 tick, and is paid on a miss too`,
+    `Latency: ${MS.fresh} ms per model call, ${MS.lookup} ms per lookup; quality is 1 point per correct answer served`,
     'Stale answers and cache invalidation are not modelled',
   ],
   lanes: { none, cache },

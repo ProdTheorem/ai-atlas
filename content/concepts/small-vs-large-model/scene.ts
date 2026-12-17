@@ -4,6 +4,7 @@ import type { Rng } from '../../../src/core/rng.ts'
 
 const TASKS = 8
 const WRONG = 'answer is wrong'
+const MS = { large: 2000, small: 500 } // latency per task
 type K = { difficulty: number; gap: number }
 // Draw first so both lanes see the same tasks and the same luck.
 const draws = (rng: Rng, k: K) =>
@@ -27,14 +28,16 @@ function large(rng: Rng, k: K): SimEvent[] {
       actor: 'large',
       target: task,
       caption: `large model works on ${d.hard ? 'hard' : 'easy'} ${task}`,
-      metrics: { cost: k.gap },
+      metrics: { cost: k.gap, latency: MS.large },
     })
+    const wrong = d.luck < 0.05
     events.push({
       t: t + 2,
       kind: 'done',
       actor: 'large',
       target: task,
-      caption: d.luck < 0.05 ? `${task} ${WRONG}` : `${task} is correct`,
+      caption: wrong ? `${task} ${WRONG}` : `${task} is correct`,
+      metrics: { quality: wrong ? 0 : 1 },
     })
     t += 2
   })
@@ -61,7 +64,7 @@ function small(rng: Rng, k: K): SimEvent[] {
       actor: 'small',
       target: task,
       caption: `small model works on ${d.hard ? 'hard' : 'easy'} ${task}`,
-      metrics: { cost: 1 },
+      metrics: { cost: 1, latency: MS.small },
     })
     events.push({
       t: t + 1,
@@ -71,6 +74,7 @@ function small(rng: Rng, k: K): SimEvent[] {
       caption: wrong
         ? `${task} ${WRONG}${d.hard ? ': too hard for the small model' : ''}`
         : `${task} is correct`,
+      metrics: { quality: wrong ? 0 : 1 },
     })
     t += 1
   })
@@ -105,6 +109,32 @@ export default defineScene({
       than: 'without',
       by: 20,
     },
+    {
+      says: 'a small model answers faster',
+      measure: 'latency',
+      lane: 'with',
+      is: 'less',
+      than: 'without',
+      eachSeed: true,
+    },
+    {
+      says: 'on easy tasks the small model loses little quality',
+      knobs: { difficulty: 0, gap: 5 },
+      measure: 'quality',
+      lane: 'with',
+      is: 'more',
+      than: 'without',
+      by: -10,
+    },
+    {
+      says: 'on hard tasks the small model loses quality',
+      knobs: { difficulty: 10, gap: 5 },
+      measure: 'quality',
+      lane: 'with',
+      is: 'less',
+      than: 'without',
+      by: 20,
+    },
   ],
   presentation: {
     laneLabels: { large: 'Large model (without)', small: 'Small model (with)' },
@@ -112,7 +142,7 @@ export default defineScene({
       { label: 'Show the failure case: hard tasks', knob: 'difficulty', value: 10 },
       { label: 'Show where it helps: easy tasks', knob: 'difficulty', value: 0 },
     ],
-    metrics: ['ticks', 'cost'],
+    metrics: ['quality', 'latency', 'cost'],
     verdict: (t) => {
       const [a, b] = [wrong(t.large), wrong(t.small)]
       const note = `Wrong answers: ${a} with the large model, ${b} with the small. Cost: ${t.large.metrics.cost} vs ${t.small.metrics.cost}.`
@@ -136,6 +166,7 @@ export default defineScene({
     'The small model is wrong 10% of the time on easy tasks and 65% on hard ones',
     'Wrong answers ship unchecked in both lanes; no routing or fallback (that is a separate lesson)',
     'Cost is per task: 1 for the small model, the price gap for the large one',
+    `Latency is ${MS.large} ms per task for the large model and ${MS.small} ms for the small; quality is 1 point per correct answer`,
   ],
   lanes: { large, small },
 })

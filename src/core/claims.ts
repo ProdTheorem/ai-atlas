@@ -1,10 +1,18 @@
 // Pure: checks a scene's declared claims. One generic test runs every concept's claims.
-import { simulate, type Claim, type Knobs, type Role, type Scene, type Timeline } from './scene.ts'
+import {
+  simulate,
+  type Claim,
+  type MetricName,
+  type Knobs,
+  type Role,
+  type Scene,
+  type Timeline,
+} from './scene.ts'
 
 export type ClaimResult = { ok: boolean; got: number; vs: number; seed?: number }
 
 const measure = (scene: Scene, name: string, tl: Timeline) =>
-  scene.measures?.[name]?.(tl) ?? tl.metrics[name as keyof Timeline['metrics']]
+  scene.measures?.[name]?.(tl) ?? tl.metrics[name as MetricName] ?? 0 // an absent optional metric counts as 0
 
 function value(scene: Scene, c: Claim, role: Role, knobs: Knobs | undefined, seed: number) {
   return measure(scene, c.measure, simulate(scene, seed, knobs)[scene.roles![role]])

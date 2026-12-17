@@ -321,6 +321,13 @@ tr.wrong td {
 tr.right td {
   color: #a8e0c0;
 }
+/* Difference column (#48): coloured by each metric's better direction; screen readers get the word. */
+td.diff-better {
+  color: #a8e0c0;
+}
+td.diff-worse {
+  color: #f0a8b8;
+}
 .example,
 .check {
   border-left: 3px solid var(--accent);

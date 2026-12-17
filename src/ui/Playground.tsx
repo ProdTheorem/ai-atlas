@@ -153,6 +153,8 @@ export function Playground({ scenes }: { scenes: Map<string, Scene> }) {
       <p>
         Metrics so far: {state.metrics.ticks} ticks · cost {state.metrics.cost} · rework{' '}
         {state.metrics.rework} · defects caught {state.metrics.defectsCaught}
+        {state.metrics.latency !== undefined && ` · latency ${state.metrics.latency} ms`}
+        {state.metrics.quality !== undefined && ` · quality ${state.metrics.quality}`}
       </p>
       <details>
         <summary>Toy model assumptions</summary>
