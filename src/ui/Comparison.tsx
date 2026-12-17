@@ -1,19 +1,37 @@
 // Comparison lanes (FR-3): every lane of a scene plays in sync on one tick clock, then a results strip compares them.
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { resolveKnobs, simulate, type Knobs, type Scene } from "../core/scene.ts";
 import { stateAt } from "../core/state.ts";
 import { prefersReducedMotion } from "./motion.ts";
 import { renderers } from "./renderers/index.ts";
 
 const TICK_MS = 600;
+const SEEDS = 20;
+const METRIC_HELP: Record<string, string> = {
+  ticks: "How long the lane takes, in simulation steps. Lower is faster.",
+  cost: "Total spend in the scene's own units (model calls, tool calls). Lower is cheaper.",
+  rework: "Times work had to be redone or a wrong turn fixed. Lower is better.",
+  defectsCaught: "Problems a checkpoint stopped before they shipped. Higher means more were caught.",
+};
 const VIEWPORT = { width: 480, height: 200 };
 const METRIC_LABEL: Record<string, string> = {
   ticks: "Time (ticks)", cost: "Cost (units)", rework: "Rework loops", defectsCaught: "Defects caught by the gate",
 };
 
 export function Comparison({ scene }: { scene: Scene }) {
-  const [seed, setSeed] = useState(1);
-  const [knobs, setKnobs] = useState<Knobs>({});
+  // Seed and knobs live in the URL (?seed=2&difficulty=5), so a setup can be shared as a link.
+  const [params, setParams] = useSearchParams();
+  const [seed, setSeed] = useState(() => Number(params.get("seed")) || 1);
+  const [knobs, setKnobs] = useState<Knobs>(() => {
+    const init: Knobs = {};
+    for (const name of Object.keys(scene.knobs)) {
+      const v = params.get(name);
+      if (v !== null && v.trim() !== "" && Number.isFinite(Number(v))) init[name] = Number(v);
+    }
+    return init;
+  });
+  const [copied, setCopied] = useState(false);
   const [tick, setTick] = useState(-1); // -1 = nothing has happened yet
   const [playing, setPlaying] = useState(false); // nothing plays until the reader presses Start
   const [rendererId, setRendererId] = useState(renderers[0].id);
@@ -24,7 +42,13 @@ export function Comparison({ scene }: { scene: Scene }) {
   const end = Math.max(...lanes.map(([, tl]) => tl.metrics.ticks));
   const finished = tick >= end;
 
-  useEffect(() => { setTick(-1); setPlaying(false); }, [seed, knobs]); // any change returns to a paused start
+  useEffect(() => {
+    const next = new URLSearchParams(params);
+    next.set("seed", String(seed));
+    for (const [name, v] of Object.entries(knobs)) next.set(name, String(v));
+    if (next.toString() !== params.toString()) setParams(next, { replace: true });
+  }, [seed, knobs]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setTick(-1); setPlaying(false); setCopied(false); }, [seed, knobs]); // any change returns to a paused start
   useEffect(() => {
     if (!playing) return;
     if (finished) { setPlaying(false); return; }
@@ -38,6 +62,18 @@ export function Comparison({ scene }: { scene: Scene }) {
   const pres = scene.presentation;
   const [a, b] = lanes.map(([, tl]) => tl);
   const short = (n: string) => (pres?.laneLabels[n] ?? n).replace(/ \(.*\)$/, "");
+  const [many, setMany] = useState<Record<string, Record<string, number>> | null>(null);
+  useEffect(() => setMany(null), [knobs, scene]);
+  const runMany = () => {
+    const sums: Record<string, Record<string, number>> = {};
+    for (let sd = 1; sd <= SEEDS; sd++) {
+      for (const [name, tl] of Object.entries(simulate(scene, sd, knobs))) {
+        const row = (sums[name] ??= {});
+        for (const [m, v] of Object.entries(tl.metrics)) row[m] = (row[m] ?? 0) + v / SEEDS;
+      }
+    }
+    setMany(sums);
+  };
   const sign = (n: number) => (n > 0 ? `+${n}` : `${n}`);
 
   return (
@@ -59,6 +95,9 @@ export function Comparison({ scene }: { scene: Scene }) {
           </select></label>{" "}
           <label>Seed <input type="number" value={seed} onChange={(e) => setSeed(Number(e.target.value) || 0)} /></label>
         </details>
+        <button onClick={() => { void navigator.clipboard?.writeText(window.location.href); setCopied(true); }}>
+          {copied ? "Link copied" : "Copy link to this setup"}
+        </button>
         {pres && (
           <div role="group" aria-label="Failure cases" className="row">
             <span>Try a failure case:</span>
@@ -118,6 +157,30 @@ export function Comparison({ scene }: { scene: Scene }) {
           </>
         ) : <p>Results appear when playback ends.</p>}
       </div>
+
+      <div>
+        <button onClick={runMany}>Run {SEEDS} seeds and average</button>
+        {many && a && b && (
+          <table data-testid="many-seeds">
+            <caption>Average over seeds 1 to {SEEDS} with the current knobs (the same toy model, not a benchmark)</caption>
+            <thead><tr><th></th><th>{short(lanes[0][0])}</th><th>{short(lanes[1][0])}</th></tr></thead>
+            <tbody>
+              {(pres?.metrics ?? ["ticks", "cost", "rework"]).map((m) => (
+                <tr key={m}><th>{METRIC_LABEL[m] ?? m}</th><td>{many[lanes[0][0]][m].toFixed(1)}</td><td>{many[lanes[1][0]][m].toFixed(1)}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+
+      <details>
+        <summary>Metric glossary</summary>
+        <dl>
+          {(pres?.metrics ?? ["ticks", "cost", "rework"]).map((m) => (
+            <div key={m}><dt>{METRIC_LABEL[m] ?? m}</dt><dd>{METRIC_HELP[m] ?? ""}</dd></div>
+          ))}
+        </dl>
+      </details>
 
       <details>
         <summary>Toy model assumptions</summary>

@@ -5,3 +5,9 @@ Both lanes get the same eight tasks. The large model takes two ticks and costs s
 # When to use / when not to
 
 Start with the small model for narrow, easy, high-volume work and measure it on your own tasks first. Do not pick a model from a benchmark average: your mix of hard cases decides. Raise the share of hard tasks to see the small model fail, or lower it to see the savings.
+
+# What to notice
+
+- The small model's cost advantage on easy tasks.
+- How many wrong answers it ships when most tasks are hard.
+- Wrong answers ship unchecked in both lanes.

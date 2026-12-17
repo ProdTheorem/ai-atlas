@@ -5,3 +5,9 @@ Both lanes get the same eight queries. Without a cache every query calls the mod
 # When to use / when not to
 
 Cache when many users ask near-identical questions and the answers stay valid, such as FAQs and support. Do not cache when answers depend on personal data, fresh data or small wording differences. Start strict, and measure the wrong-hit rate on real queries before loosening the threshold.
+
+# What to notice
+
+- Cache hits cost almost nothing and take one tick.
+- Press the loose threshold case: lookalike queries get someone else's answer.
+- Every miss still pays the lookup fee on top of the model call.
