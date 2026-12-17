@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { centreOf } from './motion.ts'
+import { useDismiss } from './useDismiss.ts'
 import { buildGalaxy } from '../core/galaxy.ts'
 import { buildGraph, neighbours, type LearningPath } from '../core/graph.ts'
 import type { Concept } from '../core/registry.ts'
@@ -67,6 +68,8 @@ export function Constellation({
   const [levels, setLevels] = useState<Set<string>>(() => listParam(qs, 'level', LEVELS))
   const [tiers, setTiers] = useState<Set<string>>(() => listParam(qs, 'tier', TIERS))
   const [hover, setHover] = useState<string | null>(null)
+  const filterRef = useRef<HTMLDetailsElement>(null)
+  useDismiss(filterRef)
   const graph = useMemo(() => buildGraph(concepts), [concepts])
   const galaxy = useMemo(() => buildGalaxy(concepts, graph), [concepts, graph])
   const { width: W, height: H } = galaxy
@@ -281,7 +284,7 @@ export function Constellation({
           alignItems: 'center',
         }}
       >
-        <details className="filter">
+        <details className="filter" ref={filterRef} data-testid="filter">
           <summary>
             Filter{levels.size + tiers.size > 0 ? ` (${levels.size + tiers.size})` : ''}
           </summary>

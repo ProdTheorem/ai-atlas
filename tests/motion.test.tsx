@@ -142,3 +142,22 @@ it('hovering a star shows its one-line hook', () => {
   const c = concepts.get('acceptance-criteria')!
   expect(screen.getByTestId('star-peek').textContent).toContain(c.hook ?? c.takeaway)
 })
+
+it('filter popover closes on outside click and on Escape, returning focus', () => {
+  reduce(true)
+  render(
+    <MemoryRouter>
+      <App concepts={concepts} scenes={scenes} />
+    </MemoryRouter>,
+  )
+  const f = screen.getByTestId('filter') as HTMLDetailsElement
+  f.open = true
+  fireEvent.mouseDown(f.querySelector('button')!) // inside: stays open
+  expect(f.open).toBe(true)
+  fireEvent.mouseDown(document.body)
+  expect(f.open).toBe(false)
+  f.open = true
+  fireEvent.keyDown(document, { key: 'Escape' })
+  expect(f.open).toBe(false)
+  expect(document.activeElement).toBe(f.querySelector('summary'))
+})
