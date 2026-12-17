@@ -1,0 +1,83 @@
+/* "Your progress" page (issue #120): flat chips and bars, no glow. Motion comes from motion.css. */
+.progress-page section {
+  margin-top: 28px;
+}
+.pp-badges,
+.pp-milestones,
+.pp-areas {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.pp-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pp-badge {
+  padding: 6px 12px;
+  border: 1px solid var(--c, var(--accent));
+  border-radius: 6px;
+  background: var(--surface);
+}
+.pp-badge > span {
+  color: var(--c, var(--accent));
+}
+.pp-badge small,
+.pp-milestones li {
+  color: var(--muted);
+}
+.pp-milestones li {
+  padding: 4px 0;
+}
+.pp-milestones li[data-reached] {
+  color: var(--text);
+}
+.pp-milestones li[data-reached] > span:first-child {
+  color: var(--accent-soft);
+}
+.pp-areas li {
+  display: grid;
+  grid-template-columns: minmax(120px, 180px) 48px 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+.pp-count {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.pp-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    var(--c, var(--accent)) calc(var(--p, 0) * 100%),
+    var(--line) calc(var(--p, 0) * 100%)
+  );
+}
+.pp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.pp-actions a.button {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  padding: 5px 12px;
+  font-size: 13px;
+  text-decoration: none;
+}
+.pp-actions a.button:hover {
+  border-color: var(--accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pp-badge {
+    animation: none;
+  }
+}

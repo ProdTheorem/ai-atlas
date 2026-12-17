@@ -22,6 +22,7 @@ export function Star({
   colour,
   variant = DEFAULT_STAR,
   panel = '#17141f',
+  hollow = false,
 }: {
   id: string
   x: number
@@ -30,7 +31,21 @@ export function Star({
   colour: string
   variant?: StarVariant
   panel?: string
+  /** An unfinished lesson (issue #120): a flat outline in the area colour, no halo or core. */
+  hollow?: boolean
 }): ReactElement {
+  if (hollow)
+    return (
+      <g data-done="false">
+        <polygon
+          points={points(x, y, r * 1.5, 4, 0.3)}
+          fill={panel}
+          stroke={colour}
+          strokeWidth={Math.max(r * 0.16, 0.6)}
+          strokeLinejoin="round"
+        />
+      </g>
+    )
   const glow = `glow-${id}`
   const halo = (
     <>

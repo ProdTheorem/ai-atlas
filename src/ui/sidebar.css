@@ -215,3 +215,7 @@
   margin: 4px 0;
   font-size: 1em;
 }
+/* Issue #120: a quiet tick after finished lessons. */
+.side-done {
+  color: var(--accent-soft);
+}

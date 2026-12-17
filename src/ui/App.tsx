@@ -11,6 +11,7 @@ import { Playground } from './Playground.tsx'
 import { Sidebar } from './Sidebar.tsx'
 import { AreasPage, PathsPage } from './NavPages.tsx'
 import { GoalPage } from './GoalPage.tsx'
+import { ProgressPage } from './ProgressPage.tsx'
 import { entrance, type Origin } from './motion.ts'
 
 type Props = { concepts: Map<string, Concept> }
@@ -90,6 +91,7 @@ export function App({ concepts, scenes }: AppProps) {
           />
           <Route path="/areas" element={<AreasPage concepts={concepts} />} />
           <Route path="/c/:id" element={<ConceptRoute concepts={concepts} scenes={scenes} />} />
+          <Route path="/progress" element={<ProgressPage concepts={concepts} />} />
           <Route path="/models" element={<ModelsGuide />} />
           <Route path="/stars" element={<StarPrototypes />} />
           <Route path="/playground" element={<Playground scenes={scenes} />} />

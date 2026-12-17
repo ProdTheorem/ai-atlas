@@ -6,6 +6,7 @@ import type { Concept } from '../core/registry.ts'
 import { CATEGORIES, type Category } from '../core/schema.ts'
 import type { Goal } from '../core/goals.ts'
 import { AREA_COLOURS, areaLabel } from './areas.ts'
+import { isDone, useProgress } from './progress.ts'
 import './sidebar.css'
 
 const FOLD_KEY = 'atlas.sidebar.folded'
@@ -43,6 +44,7 @@ export function Sidebar({
   const [q, setQ] = useState('')
   const search = useRef<HTMLInputElement>(null)
   const tree = areaTree(concepts)
+  const progress = useProgress()
   const onPeople = loc.pathname === '/' && new URLSearchParams(loc.search).get('layer') === 'people'
 
   const fold = (v: boolean) => {
@@ -73,6 +75,8 @@ export function Sidebar({
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
+
+  const doneIn = (cs: Concept[]) => cs.filter((c) => isDone(progress, c.id)).length
 
   const term = q.trim().toLowerCase()
   const hits = term
@@ -209,7 +213,10 @@ export function Sidebar({
                         className="side-dot"
                         style={{ borderColor: AREA_COLOURS[a.id] }}
                       />
-                      {areaLabel(a.id)} · {a.concepts.length}
+                      {areaLabel(a.id)} ·{' '}
+                      <span aria-label={`${doneIn(a.concepts)} of ${a.concepts.length} done`}>
+                        {doneIn(a.concepts)}/{a.concepts.length}
+                      </span>
                     </Link>
                   </summary>
                   <ul>
@@ -220,6 +227,12 @@ export function Sidebar({
                           aria-current={here?.id === c.id ? 'page' : undefined}
                         >
                           {c.title}
+                          {isDone(progress, c.id) && (
+                            <span className="side-done" data-testid={`side-done-${c.id}`}>
+                              <span aria-hidden="true"> ✓</span>
+                              <span className="sr-only"> (done)</span>
+                            </span>
+                          )}
                         </Link>
                       </li>
                     ))}
@@ -229,6 +242,10 @@ export function Sidebar({
             ))}
           </ul>
           <NavLink to="/models">Choosing a model</NavLink>
+          {/* Issue #120: reader progress, kept apart from the other sections. */}
+          <NavLink to="/progress" data-testid="side-progress">
+            Your progress
+          </NavLink>
         </nav>
       </aside>
     </>

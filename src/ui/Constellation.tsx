@@ -9,6 +9,7 @@ import { buildGraph, neighbours, type LearningPath } from '../core/graph.ts'
 import type { Concept } from '../core/registry.ts'
 import { CATEGORIES, TIERS, type Category } from '../core/schema.ts'
 import { AREA_COLOURS, areaLabel } from './areas.ts'
+import { isDone, useProgress } from './progress.ts'
 import { backdrop, DEFAULT_STAR, Star, STAR_VARIANTS, type StarVariant } from './Star.tsx'
 import { prefersReducedMotion } from './motion.ts'
 import { PEOPLE_K, PeopleOverlay, PeoplePanel, type Selection } from './PeopleLayer.tsx'
@@ -42,6 +43,7 @@ export function Constellation({
   people?: Practitioner[]
 }) {
   const nav = useNavigate()
+  const progress = useProgress()
   const [qs, setQs] = useSearchParams()
   // Layer and selection live in the URL (`?layer=people&who=<id>` or `&uses=<concept>`), so the sidebar can link to them.
   const peopleOn = qs.get('layer') === 'people'
@@ -450,6 +452,7 @@ export function Constellation({
                           colour={col}
                           variant={star}
                           panel={theme.panel}
+                          hollow={!isDone(progress, id)}
                         />
                       ))}
                     <text
@@ -548,8 +551,9 @@ export function Constellation({
                       key={n.id}
                       role="link"
                       tabIndex={on ? 0 : -1}
-                      aria-label={`${n.title}: ${c.takeaway}`}
+                      aria-label={`${n.title}${isDone(progress, n.id) ? ' (done)' : ''}: ${c.takeaway}`}
                       data-testid={`node-${n.id}`}
+                      data-done={isDone(progress, n.id) || undefined}
                       style={{ cursor: 'pointer' }}
                       opacity={!on ? 0.3 : dim(n.id) ? 0.4 : 1}
                       aria-hidden={!on || undefined}
@@ -569,6 +573,7 @@ export function Constellation({
                         colour={AREA_COLOURS[n.category]}
                         variant={star}
                         panel={theme.panel}
+                        hollow={!isDone(progress, n.id)}
                       />
                       <text
                         x={p.x}

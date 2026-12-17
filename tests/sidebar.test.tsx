@@ -65,7 +65,7 @@ it('areas are a tree with counts, and clicking one flies the map to it', () => {
   const tree = screen.getByRole('list', { name: 'Areas' })
   for (const c of CATEGORIES) {
     const n = [...concepts.values()].filter((x) => x.category === c).length
-    expect(within(tree).getByTestId(`side-area-${c}`).textContent).toMatch(new RegExp(`· ${n}$`))
+    expect(within(tree).getByTestId(`side-area-${c}`).textContent).toMatch(new RegExp(`· 0/${n}$`))
   }
   const area = first.category
   fireEvent.click(within(tree).getByTestId(`side-area-${area}`))

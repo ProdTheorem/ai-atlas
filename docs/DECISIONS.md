@@ -21,3 +21,4 @@ One dated line per decision (owner unless noted). Newest last.
 - 2026-12-17: Model filters use an optional `models.tiers` hint on concepts plus a "Choosing a model" guide (PR #20).
 - 2026-12-17: Learning flow v2: predict, worked example, check question, fewer visible controls (PR #21).
 - 2026-12-17: Work is tracked in GitHub issues (Idea form, then triage to `ready`); `docs/IDEAS.md` and the CLAUDE.md milestone list are retired.
+- 2026-12-17: Reader progress is browser-only (`localStorage` key `atlas.progress`): a lesson is done when its Check step is finished; quiet badges and milestones, no streaks or points (#120).
