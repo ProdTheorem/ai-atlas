@@ -8,6 +8,7 @@ import { concepts, paths, scenes } from '../src/core/content.ts'
 import { defineScene, simulate, type Scene } from '../src/core/scene.ts'
 import { ConceptError, parsePath } from '../src/core/schema.ts'
 import { App } from '../src/ui/App.tsx'
+import { finishRun, next, toEnd, toResult } from './stepper.ts'
 
 afterEach(cleanup)
 const all = [...scenes].sort(([a], [b]) => a.localeCompare(b))
@@ -64,11 +65,15 @@ describe.each(all)('%s', (id, scene) => {
     )
     for (const lane of Object.keys(scene.lanes))
       expect(screen.getByTestId(`lane-${lane}`)).toBeTruthy()
+    toResult()
     const before = screen.getByTestId('results').textContent
+    expect(screen.getByTestId('results').querySelector('.verdict')).toBeTruthy()
+    toEnd()
+    // The end screen offers a failure case; it goes back to Predict for the new setup.
     fireEvent.click(screen.getByRole('button', { name: scene.presentation!.failures[0].label }))
-    const step = () => screen.getByRole('button', { name: 'Step forward' }) as HTMLButtonElement
-    for (let i = 0; i < 400 && !step().disabled; i++) fireEvent.click(step())
-    expect(step().disabled).toBe(true)
+    next() // skip the prediction
+    finishRun()
+    expect(screen.getByTestId('status').textContent).toBe('Finished')
     expect(screen.getByTestId('results').textContent).not.toBe(before)
   })
 })

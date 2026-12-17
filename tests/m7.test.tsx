@@ -5,6 +5,7 @@ import { afterEach, expect, it } from 'vitest'
 import { concepts, scenes } from '../src/core/content.ts'
 import { reviewDue } from '../src/core/review.ts'
 import { App } from '../src/ui/App.tsx'
+import { toWatch } from './stepper.ts'
 
 afterEach(cleanup)
 const page = (path: string) =>
@@ -24,12 +25,13 @@ it('review due: flagged after 6 months, not before', () => {
 it('a concept page does not play until Start is pressed, and a knob change returns to a paused start', async () => {
   window.matchMedia = ((q: string) => ({ matches: false, media: q })) as typeof window.matchMedia // motion allowed
   page('/c/swarm-vs-single')
+  toWatch()
   expect(screen.getByRole('button', { name: 'Start' })).toBeTruthy()
   await new Promise((r) => setTimeout(r, 800)) // longer than one tick
   expect(screen.getByText(/tick 0\//)).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Start' }))
   expect(screen.getByRole('button', { name: 'Pause' })).toBeTruthy()
-  fireEvent.change(screen.getAllByRole('slider')[0], { target: { value: '4' } })
+  fireEvent.change(screen.getAllByRole('slider', { hidden: true })[0], { target: { value: '4' } })
   expect(screen.getByRole('button', { name: 'Start' })).toBeTruthy()
 })
 

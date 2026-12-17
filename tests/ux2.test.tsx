@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, expect, it } from 'vitest'
 import { concepts, scenes } from '../src/core/content.ts'
 import { App } from '../src/ui/App.tsx'
+import { toResult } from './stepper.ts'
 
 afterEach(cleanup)
 const page = (url: string) =>
@@ -25,6 +26,7 @@ it("every lesson has a 'Watch for' list", () => {
 
 it('glossary and the 20-seed summary appear', () => {
   page('/c/semantic-cache')
+  toResult()
   expect(screen.getByText('Metric glossary')).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: /Run 20 seeds/ }))
   expect(screen.getByTestId('many-seeds')).toBeTruthy()
