@@ -1,0 +1,27 @@
+id: context-window-budget
+title: Context window budget
+takeaway: Filling the window until it overflows silently drops the oldest text, including your rules; planning a budget with compaction keeps the rules but can lose details.
+category: context
+level: core
+links:
+  - to: context-offloading
+    rel: offloading is another way to keep the window small
+  - to: agent-skills-vs-prompt-dump
+    rel: loading everything up front is how budgets blow
+sources:
+  - url: https://arxiv.org/abs/2307.03172
+    author: Nelson F. Liu et al.
+    date: 2023-07-06
+    note: Lost in the Middle; models use information in the middle of long contexts less well. URL not checked by fetch.
+  - url: https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents
+    author: Anthropic
+    date: 2025-09-29
+    note: Describes compaction and treating context as a finite budget. URL not checked by fetch.
+lastReviewed: 2026-12-17
+predict:
+  prompt: "What happens to the rule from turn 1 once the window overflows?"
+  metric: rework
+example: "A long session starts with 'never edit the billing folder'. Appended tool output fills the window and the oldest text, that rule, is dropped. Pinning it keeps it in view, while old tool output is compacted."
+check:
+  question: "What does compaction cost you?"
+  answer: "Detail: every summary can drop something. Compact late enough to keep what matters and keep must-have rules pinned."

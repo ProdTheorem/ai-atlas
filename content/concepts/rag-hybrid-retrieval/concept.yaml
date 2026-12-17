@@ -1,0 +1,27 @@
+id: rag-hybrid-retrieval
+title: Hybrid retrieval (keyword plus embeddings)
+takeaway: Embedding search finds paraphrases but misses exact IDs and acronyms; fusing it with keyword search fixes that, until keyword weight drowns the meaning matches.
+category: context
+level: core
+links:
+  - to: context-offloading
+    rel: retrieval is how offloaded context comes back
+  - to: eval-gate-vs-vibes
+    rel: measure hit rate on your own queries before choosing
+sources:
+  - url: https://arxiv.org/abs/2005.11401
+    author: Patrick Lewis et al.
+    date: 2020-05-22
+    note: Retrieval-augmented generation for knowledge-intensive tasks. URL not checked by fetch.
+  - url: https://www.anthropic.com/news/contextual-retrieval
+    author: Anthropic
+    date: 2024-09-19
+    note: Combines embeddings with BM25 keyword search to cut failed retrievals. The vendor's own claims. URL not checked by fetch.
+lastReviewed: 2026-12-17
+predict:
+  prompt: "Which lane misses more documents when queries are error codes?"
+  metric: rework
+example: "A support bot searches a help centre. 'How do I reset my password?' works with embeddings. 'ERR-4172' does not, because the code has no meaning to embed; keyword search finds the page that contains it."
+check:
+  question: "When can adding keyword search make retrieval worse?"
+  answer: "When its weight is too high, it drowns paraphrase matches. Tune the weight on your own query mix."

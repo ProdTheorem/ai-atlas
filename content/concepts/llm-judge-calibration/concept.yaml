@@ -1,0 +1,27 @@
+id: llm-judge-calibration
+title: LLM judge calibration
+takeaway: When bad outputs are rare, a judge can agree with humans 90% of the time and still miss most bad outputs, so check recall against human labels, not agreement.
+category: evaluation
+level: core
+links:
+  - to: eval-gate-vs-vibes
+    rel: the judge is one scorer inside an eval gate
+  - to: acceptance-criteria
+    rel: the criteria are what the judge and humans label against
+sources:
+  - url: https://arxiv.org/abs/2306.05685
+    author: Lianmin Zheng et al.
+    date: 2023-06-09
+    note: Judging LLM-as-a-judge with MT-Bench and Chatbot Arena; documents judge biases. URL not checked by fetch.
+  - url: https://hamel.dev/blog/posts/llm-judge/
+    author: Hamel Husain
+    date: 2024-10-29
+    note: Practical advice on aligning a judge with a domain expert's labels. URL not checked by fetch.
+lastReviewed: 2026-12-17
+predict:
+  prompt: "Can a judge agree with the truth 90% of the time and still miss most bad outputs?"
+  metric: rework
+example: "Only 1 in 10 answers is bad. A judge that passes everything is right 90% of the time and catches none. Hand-labelled cases reveal that, an agreement score does not."
+check:
+  question: "Which number should you track besides agreement?"
+  answer: "Recall on the bad class (and false alarms), measured against human labels that include enough bad examples."
