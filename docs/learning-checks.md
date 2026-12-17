@@ -1,6 +1,6 @@
 # Learning check (AC-8) — template
 
-Run with at least 2 people who did not build AI Atlas. Practising engineers first, one curious beginner if possible. Not done yet: the owner ticks the M4 box after running it.
+Run with at least 2 people who did not build AI Atlas. Practising engineers first, one curious beginner if possible. Not done yet: tracked in the owner-only GitHub issue "Run the AC-8 learning check".
 
 **Setup (5 min each, one person at a time)**
 - Open the concept page. Say only: "Tell me what you think this shows." Do not explain. Note the time.

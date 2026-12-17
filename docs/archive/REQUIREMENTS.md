@@ -1,3 +1,5 @@
+> Historical, as of M0–M7. Kept for reference; not maintained. Current docs: ../ARCHITECTURE.md, ../DECISIONS.md.
+
 # AI Atlas: requirements and acceptance criteria
 
 Status: draft v1 (M0). Critic changes are already folded in; see `CRITIC_REVIEW.md`.

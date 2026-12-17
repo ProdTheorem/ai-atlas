@@ -1,0 +1,11 @@
+name: Idea
+description: A raw idea. It gets triaged into a ready issue later.
+labels: ["inbox"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Idea
+      description: Write it as loosely as you like.
+    validations:
+      required: true
