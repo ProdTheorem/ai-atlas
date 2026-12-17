@@ -1,9 +1,9 @@
-import { Link, Route, Routes, useParams } from 'react-router-dom'
+import { Link, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import type { Concept } from '../core/registry.ts'
 import type { Scene } from '../core/scene.ts'
 import { paths } from '../core/content.ts'
 import { Constellation } from './Constellation.tsx'
-import { ConceptPage } from './ConceptPage.tsx'
+import { ConceptPage, type NextStop } from './ConceptPage.tsx'
 import { StarPrototypes } from './StarPrototypes.tsx'
 import { ModelsGuide } from './ModelsGuide.tsx'
 import { Playground } from './Playground.tsx'
@@ -24,8 +24,20 @@ function Home({ concepts }: Props) {
   )
 }
 
+/** The concept after `id` on the first learning path that has one. */
+function nextOnPath(id: string, concepts: Map<string, Concept>): NextStop | undefined {
+  for (const p of paths) {
+    const i = p.ids.indexOf(id)
+    const nextId = i >= 0 ? p.ids.slice(i + 1).find((n) => concepts.has(n)) : undefined
+    if (nextId) return { id: nextId, title: concepts.get(nextId)!.title, path: p.title }
+  }
+}
+
 function ConceptRoute({ concepts, scenes }: AppProps) {
   const concept = concepts.get(useParams().id ?? '')
+  // The map passes its URL (zoom, pan, filters) in router state; keep it as the reader moves on.
+  const state = useLocation().state as { map?: string } | null
+  const mapHref = state?.map ?? '/'
   if (!concept)
     return (
       <main>
@@ -35,9 +47,13 @@ function ConceptRoute({ concepts, scenes }: AppProps) {
     )
   return (
     <main>
-      <Link to="/">← AI Atlas</Link>
+      <Link to={mapHref}>← Back to map</Link>
       <ConceptPage
+        key={concept.id}
         concept={concept}
+        next={nextOnPath(concept.id, concepts)}
+        mapHref={mapHref}
+        linkState={state}
         scene={scenes.get(concept.id)}
         known={new Set(concepts.keys())}
       />

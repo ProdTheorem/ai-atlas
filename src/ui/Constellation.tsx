@@ -1,13 +1,12 @@
 // Home graph (FR-5, FR-6.1) as a galaxy map with semantic zoom: zoomed out, each learning area is a galaxy;
 // zoomed in (or after clicking an area), concepts appear as stars and links as lines.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { buildGalaxy } from '../core/galaxy.ts'
 import { buildGraph, neighbours, type LearningPath } from '../core/graph.ts'
 import type { Concept } from '../core/registry.ts'
 import { CATEGORIES, TIERS, type Category } from '../core/schema.ts'
 import { AREA_COLOURS, areaLabel } from './areas.ts'
-import { useSearchParams } from 'react-router-dom'
 import { backdrop, DEFAULT_STAR, Star, STAR_VARIANTS, type StarVariant } from './Star.tsx'
 import { prefersReducedMotion } from './motion.ts'
 import { theme } from './renderers/pro.tsx'
@@ -22,6 +21,13 @@ const RADIUS = { intro: 9, core: 12, advanced: 15 } as const
 const LEVELS = ['intro', 'core', 'advanced'] as const
 type Cam = { x: number; y: number; k: number }
 
+/** Map view kept in the URL, so leaving for a concept and coming back returns to the same view. */
+const MAP_KEYS = ['view', 'area', 'level', 'tier', 'z', 'x', 'y'] as const
+const listParam = (qs: URLSearchParams, key: string, allowed: readonly string[]) =>
+  new Set((qs.get(key) ?? '').split(',').filter((v) => allowed.includes(v)))
+const num = (v: string | null) =>
+  v !== null && v !== '' && Number.isFinite(Number(v)) ? Number(v) : undefined
+
 export function Constellation({
   concepts,
   path,
@@ -30,20 +36,26 @@ export function Constellation({
   path?: LearningPath
 }) {
   const nav = useNavigate()
-  const [qs] = useSearchParams()
+  const [qs, setQs] = useSearchParams()
   const starParam = qs.get('star') as StarVariant | null
   const star: StarVariant =
     starParam && STAR_VARIANTS.includes(starParam) ? starParam : DEFAULT_STAR
-  const [view, setView] = useState<'graph' | 'list'>('graph')
-  const [cats, setCats] = useState<Set<string>>(new Set())
-  const [levels, setLevels] = useState<Set<string>>(new Set())
-  const [tiers, setTiers] = useState<Set<string>>(new Set())
+  const [view, setView] = useState<'graph' | 'list'>(() =>
+    qs.get('view') === 'list' ? 'list' : 'graph',
+  )
+  const [cats, setCats] = useState<Set<string>>(() => listParam(qs, 'area', CATEGORIES))
+  const [levels, setLevels] = useState<Set<string>>(() => listParam(qs, 'level', LEVELS))
+  const [tiers, setTiers] = useState<Set<string>>(() => listParam(qs, 'tier', TIERS))
   const [hover, setHover] = useState<string | null>(null)
   const graph = useMemo(() => buildGraph(concepts), [concepts])
   const galaxy = useMemo(() => buildGalaxy(concepts, graph), [concepts, graph])
   const { width: W, height: H } = galaxy
   const home: Cam = { x: W / 2, y: H / 2, k: 1 }
-  const [cam, setCamRaw] = useState<Cam>(home)
+  const [cam, setCamRaw] = useState<Cam>(() => ({
+    x: num(qs.get('x')) ?? home.x,
+    y: num(qs.get('y')) ?? home.y,
+    k: Math.min(MAX_K, Math.max(MIN_K, num(qs.get('z')) ?? 1)),
+  }))
   const camRef = useRef(cam)
   const anim = useRef(0)
   const svgRef = useRef<SVGSVGElement>(null)
@@ -102,6 +114,28 @@ export function Constellation({
     return () => el.removeEventListener('wheel', onWheel)
   }, [view, W, H])
   useEffect(() => () => cancelAnimationFrame(anim.current), [])
+
+  // The current view as URL params; other params (such as ?star=) are kept.
+  const mapParams = new URLSearchParams(qs)
+  MAP_KEYS.forEach((key) => mapParams.delete(key))
+  if (view === 'list') mapParams.set('view', 'list')
+  if (cats.size) mapParams.set('area', [...cats].join(','))
+  if (levels.size) mapParams.set('level', [...levels].join(','))
+  if (tiers.size) mapParams.set('tier', [...tiers].join(','))
+  if (cam.k !== 1 || cam.x !== home.x || cam.y !== home.y) {
+    mapParams.set('z', cam.k.toFixed(2))
+    mapParams.set('x', cam.x.toFixed(0))
+    mapParams.set('y', cam.y.toFixed(0))
+  }
+  const mapSearch = mapParams.toString()
+  // Concept links carry the map URL, so "Back to map" on a concept page returns to this view.
+  const back = { map: `/${mapSearch ? `?${mapSearch}` : ''}` }
+  // Replace (not push) after a short pause, so zooming does not flood the history.
+  useEffect(() => {
+    if (mapSearch === qs.toString()) return
+    const id = setTimeout(() => setQs(new URLSearchParams(mapSearch), { replace: true }), 150)
+    return () => clearTimeout(id)
+  }, [mapSearch, qs, setQs])
 
   const detail = cam.k >= DETAIL_K
   const visible = (c: { id: string; category: string; level: string }) =>
@@ -425,8 +459,8 @@ export function Constellation({
                   style={{ cursor: 'pointer' }}
                   opacity={!on ? 0.3 : dim(n.id) ? 0.4 : 1}
                   aria-hidden={!on || undefined}
-                  onClick={() => nav(`/c/${n.id}`)}
-                  onKeyDown={(e) => e.key === 'Enter' && nav(`/c/${n.id}`)}
+                  onClick={() => nav(`/c/${n.id}`, { state: back })}
+                  onKeyDown={(e) => e.key === 'Enter' && nav(`/c/${n.id}`, { state: back })}
                   onMouseEnter={() => setHover(n.id)}
                   onMouseLeave={() => setHover(null)}
                   onFocus={focus}
@@ -460,7 +494,10 @@ export function Constellation({
         <ul data-testid="concept-list">
           {[...concepts.values()].filter(visible).map((c) => (
             <li key={c.id}>
-              <Link to={`/c/${c.id}`}>{c.title}</Link>: {c.takeaway}
+              <Link to={`/c/${c.id}`} state={back}>
+                {c.title}
+              </Link>
+              : {c.takeaway}
             </li>
           ))}
         </ul>
@@ -476,7 +513,9 @@ export function Constellation({
             .filter((id) => concepts.has(id))
             .map((id) => (
               <li key={id}>
-                <Link to={`/c/${id}`}>{concepts.get(id)!.title}</Link>
+                <Link to={`/c/${id}`} state={back}>
+                  {concepts.get(id)!.title}
+                </Link>
               </li>
             ))}
         </ol>
