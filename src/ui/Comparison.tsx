@@ -1,6 +1,6 @@
 // Comparison lanes (FR-3): every lane of a scene plays in sync on one tick clock, then a results strip compares them.
-import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import { resolveKnobs, simulate, type Knobs, type Scene } from '../core/scene.ts'
 import { stateAt } from '../core/state.ts'
 import { prefersReducedMotion } from './motion.ts'
@@ -26,9 +26,19 @@ const METRIC_LABEL: Record<string, string> = {
 export type Predict = { prompt: string; metric?: 'ticks' | 'cost' | 'rework' | 'defectsCaught' }
 const TIE = 'tie'
 
-export function Comparison({ scene, predict }: { scene: Scene; predict?: Predict }) {
+/** One guided flow: Predict (with an optional real case as context) → Watch → Results. */
+export function Comparison({
+  scene,
+  predict,
+  intro,
+}: {
+  scene: Scene
+  predict?: Predict
+  intro?: ReactNode
+}) {
   // Seed and knobs live in the URL (?seed=2&difficulty=5), so a setup can be shared as a link.
   const [params, setParams] = useSearchParams()
+  const { state: routerState } = useLocation()
   const [seed, setSeed] = useState(() => Number(params.get('seed')) || 1)
   const [knobs, setKnobs] = useState<Knobs>(() => {
     const init: Knobs = {}
@@ -53,7 +63,8 @@ export function Comparison({ scene, predict }: { scene: Scene; predict?: Predict
     const next = new URLSearchParams(params)
     next.set('seed', String(seed))
     for (const [name, v] of Object.entries(knobs)) next.set(name, String(v))
-    if (next.toString() !== params.toString()) setParams(next, { replace: true })
+    if (next.toString() !== params.toString())
+      setParams(next, { replace: true, state: routerState }) // keeps the map view for "Back to map"
   }, [seed, knobs]) // eslint-disable-line react-hooks/exhaustive-deps
   const [guess, setGuess] = useState<string | null>(null)
   useEffect(() => {
@@ -126,6 +137,28 @@ export function Comparison({ scene, predict }: { scene: Scene; predict?: Predict
 
   return (
     <section aria-label="Comparison scene">
+      <h2 id="step-predict">Predict</h2>
+      {intro}
+      <fieldset className="predict" data-testid="predict" disabled={tick >= 0}>
+        <legend className="sr-only">Your prediction</legend>
+        <p>{prompt}</p>
+        <div className="row">
+          {[...lanes.map(([n]) => n), TIE].map((c) => (
+            <label key={c}>
+              <input
+                type="radio"
+                name="predict"
+                value={c}
+                checked={guess === c}
+                onChange={() => setGuess(c)}
+              />{' '}
+              {choiceLabel(c)}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <h2 id="step-watch">Watch</h2>
       <p>
         <strong>Toy model</strong> (an illustration, not a benchmark)
       </p>
@@ -178,25 +211,6 @@ export function Comparison({ scene, predict }: { scene: Scene; predict?: Predict
             ))}
           </div>
         )}
-      </fieldset>
-
-      <fieldset className="predict" data-testid="predict" disabled={tick >= 0}>
-        <legend>Predict first</legend>
-        <p>{prompt}</p>
-        <div className="row">
-          {[...lanes.map(([n]) => n), TIE].map((c) => (
-            <label key={c}>
-              <input
-                type="radio"
-                name="predict"
-                value={c}
-                checked={guess === c}
-                onChange={() => setGuess(c)}
-              />{' '}
-              {choiceLabel(c)}
-            </label>
-          ))}
-        </div>
       </fieldset>
 
       <p className="hint">
@@ -258,9 +272,9 @@ export function Comparison({ scene, predict }: { scene: Scene; predict?: Predict
       </div>
 
       <div data-testid="results" aria-live="polite">
-        <h3>
+        <h2 id="step-results">
           Results <small>(this toy model, single run, seed {seed})</small>
-        </h3>
+        </h2>
         {finished && a && b ? (
           <>
             <p className="verdict">
