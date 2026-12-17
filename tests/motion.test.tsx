@@ -5,6 +5,7 @@ import { afterEach, expect, it } from 'vitest'
 import { concepts, scenes } from '../src/core/content.ts'
 import { App } from '../src/ui/App.tsx'
 import { entrance } from '../src/ui/motion.ts'
+import { growOrder, Reveal } from '../src/ui/Reveal.tsx'
 
 afterEach(cleanup)
 const reduce = (on: boolean) =>
@@ -55,4 +56,24 @@ it('stepper: the progress bar fills and Back slides the step in from the other s
   fireEvent.click(screen.getByText('Back'))
   expect(article.dataset.dir).toBe('back')
   expect(Number(bar.style.getPropertyValue('--p'))).toBe(p0)
+})
+
+it('reveal: bars grow winner last; a wrong pick slides, a right pick gets a check', () => {
+  reduce(true)
+  const rows = [
+    { id: 'a', label: 'A', value: 3 },
+    { id: 'b', label: 'B', value: 5 },
+  ]
+  expect(growOrder(rows, 'a')).toEqual(['b', 'a'])
+  const { unmount } = render(<Reveal rows={rows} winner="a" guess="b" metricName="cost" />)
+  const box = screen.getByTestId('prediction-row')
+  expect(box.dataset.outcome).toBe('wrong')
+  expect(box.style.getPropertyValue('--from')).toBe('1')
+  expect(box.style.getPropertyValue('--to')).toBe('0')
+  expect(screen.queryByTestId('reveal-check')).toBeNull()
+  unmount()
+  render(<Reveal rows={rows} winner="b" guess="b" metricName="cost" />)
+  expect(screen.getByTestId('prediction-row').dataset.outcome).toBe('right')
+  expect(screen.getByTestId('reveal-check')).toBeTruthy()
+  expect(screen.getByTestId('reveal-b').textContent).toContain('5') // reduced motion: final number at once
 })
