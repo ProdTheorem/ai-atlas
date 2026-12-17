@@ -25,3 +25,6 @@ example: "A long session starts with 'never edit the billing folder'. Appended t
 check:
   question: "What does compaction cost you?"
   answer: "Detail: every summary can drop something. Compact late enough to keep what matters and keep must-have rules pinned."
+models:
+  tiers: [small, mid, frontier]
+  why: "Every tier has a finite window and uses long context less well in the middle."

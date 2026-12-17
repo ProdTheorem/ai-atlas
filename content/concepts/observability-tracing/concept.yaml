@@ -1,0 +1,30 @@
+id: observability-tracing
+title: Observability and tracing
+takeaway: With step-level traces you find the failing step in one look; with only final outputs logged you re-run everything, and sampling traces too thinly brings that back.
+category: operations
+level: core
+links:
+  - to: eval-gate-vs-vibes
+    rel: traces supply the cases an eval set is built from
+  - to: serial-vs-parallel
+    rel: multi-step pipelines are where a failure hides
+sources:
+  - url: https://research.google/pubs/dapper-a-large-scale-distributed-systems-tracing-infrastructure/
+    author: Benjamin H. Sigelman et al.
+    date: 2010-04-01
+    note: Dapper, Google's distributed tracing system; the origin of trace and span thinking. URL not checked by fetch.
+  - url: https://hamel.dev/blog/posts/evals/
+    author: Hamel Husain
+    date: 2024-03-29
+    note: Argues for looking at real traces of your LLM application. URL not checked by fetch.
+lastReviewed: 2026-12-17
+predict:
+  prompt: "Which lane spends less effort finding why a request failed?"
+  metric: cost
+example: "A support bot retrieves, plans, calls a tool and answers. A wrong answer is logged, nothing else. With a trace you see the retrieval returned the wrong page; without one you replay all four steps by hand."
+check:
+  question: "What goes wrong if you trace only a small sample of requests?"
+  answer: "The failing request is often not in the sample, so you are back to guessing. Keep traces for every error and sample only the successes."
+models:
+  tiers: [small, mid, frontier]
+  why: "Tracing is tier-independent; multi-step pipelines of any size need it."

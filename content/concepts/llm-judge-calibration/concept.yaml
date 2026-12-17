@@ -25,3 +25,6 @@ example: "Only 1 in 10 answers is bad. A judge that passes everything is right 9
 check:
   question: "Which number should you track besides agreement?"
   answer: "Recall on the bad class (and false alarms), measured against human labels that include enough bad examples."
+models:
+  tiers: [mid, frontier]
+  why: "Judges need enough capability to follow a rubric; calibrate whichever tier you choose."
