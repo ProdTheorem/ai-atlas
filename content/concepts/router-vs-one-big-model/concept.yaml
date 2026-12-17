@@ -1,0 +1,20 @@
+id: router-vs-one-big-model
+title: Router vs one big model
+takeaway: Routing each task to the cheapest model that can do it saves money on mixed work, but a misjudged hard task goes to the weak path and ships wrong.
+category: orchestration
+level: core
+links:
+  - to: small-vs-large-model
+    rel: the router chooses between these two
+  - to: eval-gate-vs-vibes
+    rel: measure the router on your own task mix
+sources:
+  - url: https://arxiv.org/abs/2305.05176
+    author: Lingjiao Chen, Matei Zaharia, James Zou
+    date: 2023-05-09
+    note: FrugalGPT; routes queries across models of different cost to cut spend. Not checked by fetch tonight.
+  - url: https://www.anthropic.com/engineering/building-effective-agents
+    author: Anthropic (Erik Schluntz, Barry Zhang)
+    date: 2024-12-19
+    note: Describes routing as a workflow pattern, including sending easy questions to smaller models. Not checked by fetch tonight.
+lastReviewed: 2026-12-17

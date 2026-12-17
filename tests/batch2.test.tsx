@@ -66,3 +66,15 @@ it("pages render and end in a verdict via their failure buttons", () => {
     expect(screen.getByTestId("results").textContent, id).toMatch(verdict);
   }
 });
+
+it("router-vs-one-big-model: routing saves cost on a mix, a lazy router ships wrong answers", () => {
+  const id = "router-vs-one-big-model";
+  for (const s of seeds) expect(m(id, s, { difficulty: 3, threshold: 5 }, "routed").cost).toBeLessThan(m(id, s, { difficulty: 3, threshold: 5 }, "big").cost);
+  const k = { difficulty: 10, threshold: 10 };
+  expect(sum((s) => done(id, s, k, "routed", "wrong"))).toBeGreaterThan(sum((s) => done(id, s, k, "big", "wrong")) + 20);
+  const c = concepts.get(id)!, scene = scenes.get(id)!;
+  expect(c.sources.every((x) => x.author && x.date)).toBe(true);
+  expect(c.links.every((l) => concepts.has(l.to))).toBe(true);
+  expect(simulate(scene, 4)).toEqual(simulate(scene, 4));
+  for (const tl of Object.values(simulate(scene, 5))) for (const e of tl.events) expect(e.caption).toBeTruthy();
+});
