@@ -1,0 +1,33 @@
+id: batch-vs-realtime
+title: Batch vs realtime
+takeaway: Batch APIs halve the price of non-urgent bulk work, but anything a user is waiting for must stay on realtime calls.
+category: operations
+level: core
+links:
+  - to: prompt-caching
+    rel: another way to cut cost, without adding wait time
+  - to: retries-and-fallbacks
+    rel: realtime calls need retries; batch jobs can simply be resubmitted
+sources:
+  - url: https://www.anthropic.com/news/message-batches-api
+    author: Anthropic
+    date: 2024-10-08
+    note: Announces the Message Batches API, with discounted asynchronous processing. Prices and turnaround change; check the current docs. URL not checked by fetch.
+lastReviewed: 2026-12-17
+hook: 'Batch processing costs about half as much, but results arrive later, so it suits bulk jobs and fails anything a user is waiting on.'
+watchHint: 'Compare cost and wait per request, and count the requests where a user waited for a batch result.'
+predict:
+  prompt: 'A nightly job of non-urgent requests. Which lane costs less?'
+  metric: cost
+  choices:
+    - text: 'Realtime costs less: no queue, no overhead.'
+      lane: without
+    - text: 'Batch costs less: the same work at a discount, and nobody is waiting.'
+      lane: with
+example: 'A team labels 50,000 support tickets overnight. Batch halves the bill and the results are ready by morning. Sending a live chat reply through the same batch would cost less too, but the user would wait minutes or hours for it.'
+check:
+  question: 'When is batch the wrong choice?'
+  answer: 'When a person or a downstream step is waiting on the result. Use batch for bulk, deadline-tolerant work, and keep interactive requests on realtime calls.'
+models:
+  tiers: [small, mid, frontier]
+  why: 'The choice depends on urgency and volume, not on model size.'
