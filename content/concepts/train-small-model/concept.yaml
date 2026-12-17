@@ -1,0 +1,30 @@
+id: train-small-model
+title: Fine-tune a small model vs prompt a large one
+takeaway: A fine-tuned small model is cheaper per request at high volume, but it needs enough examples, costs up front, and falls over when live inputs drift from the training data.
+category: models
+level: advanced
+links:
+  - to: small-vs-large-model
+    rel: this is the long-term version of the same choice
+  - to: eval-gate-vs-vibes
+    rel: judge it on live-like data, not a held-out slice of the training set
+sources:
+  - url: https://arxiv.org/abs/2106.09685
+    author: Edward J. Hu et al.
+    date: 2021-06-17
+    note: LoRA, a cheap way to adapt a model with few trainable parameters. URL not checked by fetch.
+  - url: https://hamel.dev/blog/posts/evals/
+    author: Hamel Husain
+    date: 2024-03-29
+    note: Argues for evals before fine-tuning. URL not checked by fetch.
+lastReviewed: 2026-12-17
+predict:
+  prompt: "At low request volume, which lane costs less in total?"
+  metric: cost
+example: "A team labels 500 support tickets and fine-tunes a small model to tag them. At a million tickets a month it is far cheaper than prompting a large model. After a product launch, tickets mention new features the small model never saw, and its accuracy drops."
+check:
+  question: "Why can a fine-tuned model score well on its test set and fail in production?"
+  answer: "The test set came from the same distribution as the training data. Live inputs drift, so evaluate on fresh, live-like samples and keep a fallback to the large model."
+models:
+  tiers: [small]
+  why: "The technique produces or adapts a small model."

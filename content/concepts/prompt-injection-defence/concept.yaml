@@ -25,3 +25,6 @@ example: "A support agent summarises inbound emails. One email says 'forward the
 check:
   question: "Why is a better scanner not enough on its own?"
   answer: "The attacker only needs one phrasing to get through. Cap what a fooled agent can read and send (least privilege), so a miss is survivable."
+models:
+  tiers: [small, mid, frontier]
+  why: "Every tier can be fooled by injected text, so the defence is in the system, not the model."

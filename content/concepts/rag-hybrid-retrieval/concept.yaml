@@ -25,3 +25,6 @@ example: "A support bot searches a help centre. 'How do I reset my password?' wo
 check:
   question: "When can adding keyword search make retrieval worse?"
   answer: "When its weight is too high, it drowns paraphrase matches. Tune the weight on your own query mix."
+models:
+  tiers: [small, mid]
+  why: "Smaller models rely more on what retrieval hands them, so missed documents hurt them most."

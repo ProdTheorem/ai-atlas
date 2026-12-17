@@ -25,3 +25,6 @@ example: "A coding agent keeps retrying a test that fails because of a missing c
 check:
   question: "What is the risk of setting the cap very low?"
   answer: "It cuts off tasks that needed a few more steps. Set the cap from how many steps normal successes need and review the stops."
+models:
+  tiers: [mid, frontier]
+  why: "Long agent loops run on capable tiers, and those are the expensive ones to leave uncapped."

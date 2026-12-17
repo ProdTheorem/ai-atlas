@@ -1,0 +1,30 @@
+id: human-in-the-loop-review
+title: Human-in-the-loop review
+takeaway: A person reviewing agent output catches defects before they ship, but review is slow, and tired reviewers who see everything start approving without looking.
+category: workflow
+level: core
+links:
+  - to: acceptance-criteria
+    rel: reviewers need criteria to check against
+  - to: serial-vs-parallel
+    rel: review is the serial bottleneck of parallel agent work
+sources:
+  - url: https://www.anthropic.com/engineering/building-effective-agents
+    author: Anthropic (Erik Schluntz, Barry Zhang)
+    date: 2024-12-19
+    note: Describes checkpoints where agents pause for human feedback. URL not checked by fetch.
+  - url: https://doi.org/10.1016/0005-1098(83)90046-8
+    author: Lisanne Bainbridge
+    date: 1983-11-01
+    note: Ironies of Automation; humans monitoring automation lose the vigilance needed to catch its failures. URL not checked by fetch.
+lastReviewed: 2026-12-17
+predict:
+  prompt: "Which lane ships fewer defects if the reviewer checks everything?"
+  metric: rework
+example: "An agent opens ten pull requests a day. Reviewing all ten catches problems early in the day, but by the eighth the reviewer skims. Reviewing only the risky ones keeps attention where it matters."
+check:
+  question: "Why might reviewing every output ship more defects than reviewing a risky subset?"
+  answer: "Attention is finite. Fatigue lowers the catch rate, so route review by risk, keep batches small and make approving a conscious choice."
+models:
+  tiers: [mid, frontier]
+  why: "Capable tiers produce more output than a person can review, so the gate becomes the bottleneck."
