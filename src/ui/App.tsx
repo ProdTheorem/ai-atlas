@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { Link, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import type { Concept } from '../core/registry.ts'
 import type { Scene } from '../core/scene.ts'
-import { goals, paths, practitioners } from '../core/content.ts'
+import { goals, paths, practitioners, tracks } from '../core/content.ts'
 import { Constellation } from './Constellation.tsx'
 import { ConceptPage, type NextStop } from './ConceptPage.tsx'
 import { StarPrototypes } from './StarPrototypes.tsx'
@@ -11,6 +11,7 @@ import { Playground } from './Playground.tsx'
 import { Sidebar } from './Sidebar.tsx'
 import { AreasPage, PathsPage } from './NavPages.tsx'
 import { GoalPage } from './GoalPage.tsx'
+import { TrackPage, TracksPage } from './TracksPage.tsx'
 import { entrance, type Origin } from './motion.ts'
 
 type Props = { concepts: Map<string, Concept> }
@@ -87,6 +88,14 @@ export function App({ concepts, scenes }: AppProps) {
           <Route
             path="/goal/:id"
             element={<GoalPage concepts={concepts} goals={goals} people={practitioners} />}
+          />
+          <Route
+            path="/tracks"
+            element={<TracksPage concepts={concepts} goals={goals} tracks={tracks} />}
+          />
+          <Route
+            path="/tracks/:id"
+            element={<TrackPage concepts={concepts} goals={goals} tracks={tracks} />}
           />
           <Route path="/areas" element={<AreasPage concepts={concepts} />} />
           <Route path="/c/:id" element={<ConceptRoute concepts={concepts} scenes={scenes} />} />

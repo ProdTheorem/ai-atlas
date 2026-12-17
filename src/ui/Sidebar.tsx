@@ -176,6 +176,7 @@ export function Sidebar({
           >
             People &amp; repos
           </NavLink>
+          <NavLink to="/tracks">Tracks</NavLink>
           <NavLink to="/paths">Paths</NavLink>
           {goals.length > 0 && (
             <>

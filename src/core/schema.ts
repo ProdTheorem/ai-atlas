@@ -160,3 +160,36 @@ export type Goal = z.infer<typeof goalSchema>
 export function parseGoal(data: unknown, file: string): Goal {
   return parseWith(goalSchema, data, file)
 }
+
+const stageIds = z.array(conceptId).default([])
+
+/** content/tracks/<id>/track.yaml: a role-based specialization built from goals (issue #119). */
+export const trackSchema = z.strictObject({
+  id: conceptId,
+  title: z.string().min(1),
+  order: z.number().int(),
+  /** Who the track is for, one sentence. */
+  role: z.string().min(1),
+  /** What you'll be able to do after the track. */
+  outcomes: z.array(z.string().min(1)).min(2).max(4),
+  /** Ordered sections: an existing goal, or extra lessons the goals don't cover. */
+  sections: z
+    .array(
+      z.union([
+        z.strictObject({ goal: conceptId }),
+        z.strictObject({
+          title: z.string().min(1),
+          novice: stageIds,
+          practitioner: stageIds,
+          expert: stageIds,
+        }),
+      ]),
+    )
+    .min(1),
+})
+export type Track = z.infer<typeof trackSchema>
+
+/** Validates a parsed track YAML. Throws a ConceptError that names the file and every bad field. */
+export function parseTrack(data: unknown, file: string): Track {
+  return parseWith(trackSchema, data, file)
+}

@@ -1,0 +1,99 @@
+/* Tracks (issue #119): flat role cards on dark purple, no glow. Entry motion uses .fade-in (motion.css). */
+.track-cards {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+.track-card {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--accent);
+  border-radius: 6px;
+  transition: border-color 150ms var(--ease-out);
+}
+.track-card:hover {
+  border-color: var(--line-2);
+  border-top-color: var(--accent-soft);
+}
+.track-card h2 {
+  margin: 2px 0 4px;
+  font-size: 1.1em;
+}
+.track-card ul {
+  margin: 4px 0;
+  padding-left: 18px;
+}
+.track-label {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.85em;
+}
+.track-meta {
+  margin: 8px 0 0;
+  color: var(--accent-soft);
+  font-size: 0.9em;
+}
+.track-card .track-meta {
+  margin-top: auto;
+  padding-top: 8px;
+}
+.track-areas {
+  list-style: none;
+  padding: 0 !important;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 8px 0 0;
+}
+.track-areas li {
+  padding: 0 6px;
+  border: 1px solid;
+  border-radius: 4px;
+  font-size: 0.8em;
+  color: var(--muted);
+}
+.track-section {
+  display: grid;
+  gap: 8px;
+}
+.track-section > h2 {
+  margin: 8px 0 0;
+}
+.track-section h3 {
+  margin: 4px 0;
+  font-size: 1em;
+}
+.track-picker {
+  margin-top: 24px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.track-picker fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0 0 12px;
+  display: grid;
+  gap: 2px;
+}
+.track-picker legend {
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+.track-pick {
+  padding: 8px 12px;
+  background: var(--surface-2);
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .track-card {
+    transition: none;
+  }
+}

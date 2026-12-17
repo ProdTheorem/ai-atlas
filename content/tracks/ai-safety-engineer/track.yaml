@@ -1,0 +1,14 @@
+id: ai-safety-engineer
+title: AI safety-minded engineer
+order: 4
+role: You decide what agents may touch, and how people stay in control.
+outcomes:
+  - Give agents the fewest keys and tools that still get the job done
+  - Defend against prompt injection and contain code an agent runs
+  - Set review, disclosure and scope rules for agents on a team
+sections:
+  - goal: personal-agents
+  - goal: background-agents
+  - title: Rules and scope
+    practitioner: [grounding-with-citations, ai-disclosure-policy]
+    expert: [ai-reviewer-charter, autonomous-security-testing-scope]
