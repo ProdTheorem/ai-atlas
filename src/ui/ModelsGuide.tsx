@@ -37,6 +37,15 @@ export function ModelsGuide() {
           </li>
         ))}
       </ul>
+      <h2>Keep learning</h2>
+      <ul>
+        <li>
+          <Link to="/?fly=models">Models area on the map</Link>
+        </li>
+        <li>
+          <Link to="/tracks/model-cost-specialist">Model &amp; cost track</Link>
+        </li>
+      </ul>
       <h2>Related lessons</h2>
       <ul>
         <li>

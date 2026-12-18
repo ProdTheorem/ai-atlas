@@ -13,7 +13,7 @@ import { AREA_COLOURS } from './areas.ts'
 import { theme } from './renderers/pro.tsx'
 
 /** Zoom that fits the ring around all areas. */
-export const PEOPLE_K = 0.75
+export const PEOPLE_K = 0.66
 /** At most this many lines from one practitioner, so the map stays readable. */
 export const MAX_LINES = 8
 const FONT = 'var(--font)'
@@ -219,7 +219,17 @@ type PanelProps = {
 export function PeoplePanel({ people, concepts, sel, select, back }: PanelProps) {
   const who = people.find((p) => p.id === sel.who)
   const used = sel.uses ? concepts.get(sel.uses) : undefined
-  if (!who && !used) return null
+  if (!who && !used && !sel.who) return null
+  if (!who && !used)
+    return (
+      <aside className="people-panel" aria-label="Unknown person">
+        <button className="people-close" aria-label="Close panel" onClick={() => select({})}>
+          ×
+        </button>
+        <h2>Not on the map</h2>
+        <p>No person or repo called “{sel.who}” is mapped here. Pick someone from the ring.</p>
+      </aside>
+    )
   const chip = (id: string) => (
     <Link key={id} to={`/c/${id}`} state={back} className="chip">
       <span
@@ -238,6 +248,27 @@ export function PeoplePanel({ people, concepts, sel, select, back }: PanelProps)
       {who ? (
         <>
           <h2>{who.name}</h2>
+          <section className="learn-like-box">
+            <h3>{learnLike(who).title}</h3>
+            <ol className="learn-like" data-testid="learn-like">
+              {learnLike(who).ids.map((id) => (
+                <li key={id}>
+                  <Link to={`/c/${id}`} state={back}>
+                    {concepts.get(id)!.title}
+                  </Link>
+                </li>
+              ))}
+            </ol>
+            {learnLike(who).ids[0] && (
+              <Link
+                className="button start-learning"
+                to={`/c/${learnLike(who).ids[0]}`}
+                state={back}
+              >
+                Start: {concepts.get(learnLike(who).ids[0])!.title}
+              </Link>
+            )}
+          </section>
           <p className="people-meta">
             {who.kind === 'repo' ? 'Repo' : 'Person'} · {who.handle} · {who.avenue}
           </p>
@@ -259,16 +290,6 @@ export function PeoplePanel({ people, concepts, sel, select, back }: PanelProps)
               </li>
             ))}
           </ul>
-          <h3>{learnLike(who).title}</h3>
-          <ol className="learn-like" data-testid="learn-like">
-            {learnLike(who).ids.map((id) => (
-              <li key={id}>
-                <Link to={`/c/${id}`} state={back}>
-                  {concepts.get(id)!.title}
-                </Link>
-              </li>
-            ))}
-          </ol>
           <p className="people-meta">Last reviewed {who.lastReviewed}</p>
         </>
       ) : (

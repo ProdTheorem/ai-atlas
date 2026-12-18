@@ -589,23 +589,19 @@ button.link {
   border-radius: 0 6px 6px 0;
 }
 .map-row.with-panel {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  gap: 12px;
-  align-items: start;
-}
-@media (max-width: 900px) {
-  .map-row.with-panel {
-    grid-template-columns: 1fr;
-  }
+  position: relative;
 }
 .people-panel {
-  position: relative;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(340px, 92%);
+  z-index: 5;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 14px 16px;
-  max-height: 70vh;
   overflow: auto;
   font-size: 14px;
 }
@@ -768,4 +764,18 @@ main.home .map > svg {
   main.home .zoom button {
     opacity: 0.85;
   }
+}
+.learn-like-box {
+  margin: 8px 0 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.start-learning {
+  display: inline-block;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: var(--radius-sm);
+  padding: 5px 12px;
+  text-decoration: none;
+  font-size: 13px;
 }
