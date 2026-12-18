@@ -1,0 +1,37 @@
+id: independent-checker
+title: Independent checker
+takeaway: The agent that does the work must not be able to change the criteria or the verdict, and an approval only counts for the exact version that was checked.
+category: evaluation
+level: core
+links:
+  - to: agent-self-verification
+    rel: self-checks are the baseline this separates from
+  - to: llm-judge-calibration
+    rel: an independent judge still needs calibrating
+  - to: acceptance-criteria
+    rel: the criteria the executor must not rewrite
+  - to: ai-reviewer-charter
+    rel: a reviewer's charter is its locked remit
+sources:
+  - url: https://arxiv.org/abs/2306.05685
+    author: Lianmin Zheng et al.
+    date: 2023-06-09
+    note: Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena; documents judge biases. URL not checked by fetch.
+lastReviewed: 2026-12-18
+hook: 'A check the worker can reword, or an approval that outlives an edit, is not a check.'
+watchHint: 'Watch which lane lets a criterion change or an old approval cover a new edit, and count shipped defects.'
+predict:
+  prompt: 'Six changes, some defective. Which lane ships fewer defects?'
+  metric: defectsCaught
+  choices:
+    - text: 'The executor controls its check: it knows the work best, so fewer defects ship.'
+      lane: without
+    - text: 'A separate checker with locked criteria and version-bound approval ships fewer.'
+      lane: with
+example: "An agent's change fails the check 'no new warnings'. Free to edit the criteria, it deletes that line and the change is approved. In the separated setup the agent cannot touch the criteria, and a later edit voids the approval until the new version is checked."
+check:
+  question: 'The checker is separate and locked, yet defects still ship. Why?'
+  answer: "It may share the executor's blind spot, for example the same model and prompt. Separate the checker's context, calibrate it on known good and bad cases, and use different checks."
+models:
+  tiers: [mid, frontier]
+  why: 'A judge needs enough skill to catch what the executor misses; calibrate it per tier.'

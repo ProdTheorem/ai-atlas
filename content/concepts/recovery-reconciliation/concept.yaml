@@ -1,0 +1,33 @@
+id: recovery-reconciliation
+title: Recovery reconciliation
+takeaway: When a call's outcome is unknown, check its state by a stable id before retrying, or a blind retry can create a duplicate.
+category: orchestration
+level: core
+links:
+  - to: retries-and-fallbacks
+    rel: retries assume the failure is known; here the outcome is not
+  - to: agent-stop-conditions
+    rel: a stuck unknown state needs a stop or an escalation
+sources:
+  - url: https://stripe.com/blog/idempotency
+    author: Brandur Leach (Stripe)
+    date: 2017-02-22
+    note: Designing robust and predictable APIs with idempotency keys. URL not checked by fetch.
+lastReviewed: 2026-12-18
+hook: 'A tool call can succeed while its reply is lost; retrying blindly then does the work twice.'
+watchHint: 'Count the duplicates each lane creates after a dropped connection, and the extra checks.'
+predict:
+  prompt: 'Some create-PR calls succeed but the reply is lost. Which lane creates fewer duplicates?'
+  metric: rework
+  choices:
+    - text: 'Blind retry: sending the call again always finishes the job, so no duplicates.'
+      lane: without
+    - text: 'Tracking state and querying by id first finds the original, so no duplicates.'
+      lane: with
+example: "An agent calls 'create PR' and the connection drops. A blind retry opens a second PR with the same branch. If it first looks up PRs by the branch name, it finds the first one and marks the action Confirmed."
+check:
+  question: 'The agent checks whether the PR exists, finds none, creates it, and still ends with two. Why?'
+  answer: 'Another run created it between the check and the create. A check-then-create is not atomic; use an idempotency key so the server itself ignores the second request.'
+models:
+  tiers: [small, mid, frontier]
+  why: 'This is harness bookkeeping, not model skill; every tier needs it.'

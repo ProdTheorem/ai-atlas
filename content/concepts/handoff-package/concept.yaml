@@ -1,0 +1,33 @@
+id: handoff-package
+title: Handoff package
+takeaway: Hand the next agent a small package of objective, artifact, criteria, limits and output, and include the decisions already made.
+category: orchestration
+level: core
+links:
+  - to: context-offloading
+    rel: both keep context small by reference
+  - to: memory-and-compaction
+    rel: compaction can drop the decision a handoff needs
+sources:
+  - url: https://www.anthropic.com/engineering/built-multi-agent-research-system
+    author: Anthropic
+    date: 2025-06-13
+    note: How we built our multi-agent research system; lead agent briefs subagents with objective and output format. URL not checked by fetch.
+lastReviewed: 2026-12-18
+hook: 'The next agent needs what was decided, not everything that was said; a short package beats a transcript until it forgets a decision.'
+watchHint: 'Compare cost, then watch which lane makes the next agent redo something already rejected.'
+predict:
+  prompt: 'Three handoffs, a long conversation. Which lane causes fewer repeated mistakes?'
+  metric: rework
+  choices:
+    - text: 'The full conversation: nothing is left out, so nothing is repeated.'
+      lane: without
+    - text: 'The five-field package: the key decision is easy to find, so less is repeated.'
+      lane: with
+example: 'A research agent hands a draft to an editor agent. The package names the goal, links the draft, lists the criteria, says the 2023 figures are unverified and asks for tracked edits. It also says why one source was rejected, so the editor does not bring it back.'
+check:
+  question: 'The package is short and clear, yet the next agent redoes a rejected approach. What was missing?'
+  answer: 'A decision, with its reason. Add a short line for each decision that closed off an option, not only the facts about the artifact.'
+models:
+  tiers: [small, mid, frontier]
+  why: 'Smaller models lose a buried decision in a long transcript more often.'

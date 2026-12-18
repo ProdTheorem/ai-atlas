@@ -22,9 +22,10 @@ const GOALS = [
   'personal-agents',
   'building-agents',
   'choosing-models',
+  'reliable-delegation',
 ]
 
-it('loads the five goals in order, and every concept and practitioner id exists', () => {
+it('loads the six goals in order, and every concept and practitioner id exists', () => {
   expect(goals.map((g) => g.id)).toEqual(GOALS)
   for (const g of goals) {
     expect(goalProblems(g, concepts, people)).toEqual([])

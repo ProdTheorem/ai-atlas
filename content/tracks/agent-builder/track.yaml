@@ -8,7 +8,8 @@ outcomes:
   - Take an agent from one call to a measured, recoverable loop in production
 sections:
   - goal: building-agents
+  - goal: reliable-delegation
   - goal: personal-agents
   - title: Going further
     practitioner: [rag-hybrid-retrieval, grounding-with-citations]
-    expert: [agent-stop-conditions, router-vs-one-big-model]
+    expert: [router-vs-one-big-model]
