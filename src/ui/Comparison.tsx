@@ -360,7 +360,7 @@ export function Comparison({
             tick < 0 ? stateAt(tl.events, tl.events.filter((e) => e.t === 0).length) : state
           const now = tl.events.filter((e) => e.t === tick)
           return (
-            <div key={name} data-testid={`lane-${name}`} style={{ flex: '1 1 440px' }}>
+            <div key={name} data-testid={`lane-${name}`} style={{ flex: '1 1 300px', minWidth: 0 }}>
               <h3>{pres?.laneLabels[name] ?? name}</h3>
               {renderer.draw(idle, VIEWPORT)}
               {tick < 0 ? (
