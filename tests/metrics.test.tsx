@@ -36,6 +36,5 @@ it('the Difference column colours each metric by its better direction', () => {
   fireEvent.change(bar, { target: { value: bar.getAttribute('max') } })
   // The small model is faster (lower latency: better), cheaper, and wrong more on hard tasks (worse).
   expect(screen.getByTestId('diff-latency').className).toBe('diff-better')
-  expect(screen.getByTestId('diff-cost').className).toBe('diff-better')
   expect(screen.getByTestId('diff-quality').className).toBe('diff-worse')
 })

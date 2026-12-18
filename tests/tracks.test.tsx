@@ -111,7 +111,7 @@ it('the sidebar links Tracks; the page shows cards and the picker; a track page 
     within(main)
       .getAllByRole('heading', { level: 2 })
       .map((h) => h.textContent),
-  ).toEqual([...tracks.map((t) => t.title), 'Help me choose'])
+  ).toEqual(['Not sure? Answer 3 questions', ...tracks.map((t) => t.title)])
   const picker = within(main).getByRole('region', { name: 'Help me choose' })
   for (const label of [
     'Writing and reviewing code',
