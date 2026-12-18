@@ -862,3 +862,44 @@ details.more summary {
 .cost-idle {
   color: var(--muted);
 }
+/* Home: one primary action; map controls are quieter (#142). */
+.built-by {
+  display: block;
+  font-size: 12px;
+  margin-top: 2px;
+}
+.quiet button,
+.quiet summary,
+button.quiet,
+.quiet input {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--muted);
+}
+.quiet button[aria-pressed='true'] {
+  background: var(--surface-2);
+  color: var(--text);
+  border-color: var(--line-2);
+}
+.home-start {
+  font-size: 15px;
+  padding: 7px 18px;
+}
+/* Map legibility (#145): summary line and a visible scroll hint for the chip row. */
+.map-summary {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.scroll-hint {
+  display: none;
+}
+@media (max-width: 1100px) {
+  .scroll-hint {
+    display: inline;
+  }
+}
+.map-legend {
+  padding-bottom: 4px;
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}

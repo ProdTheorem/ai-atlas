@@ -381,7 +381,7 @@ export function Comparison({
       <div className="step" hidden={step !== 'result'}>
         <div data-testid="results">
           <h2 id="step-result" tabIndex={-1}>
-            Results <small>(this toy model, single run, seed {seed})</small>
+            Results <small>(this toy model, single run, run #{seed})</small>
           </h2>
           {finished && a && b ? (
             <>
@@ -486,7 +486,7 @@ export function Comparison({
               </label>
             )}{' '}
             <label>
-              Seed{' '}
+              Run #{' '}
               <input
                 type="number"
                 value={seed}

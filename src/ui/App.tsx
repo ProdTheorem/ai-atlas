@@ -13,6 +13,7 @@ import { AreasPage } from './NavPages.tsx'
 import { ProgressPage } from './ProgressPage.tsx'
 import { TrackPage, TracksPage } from './TracksPage.tsx'
 import { entrance, type Origin } from './motion.ts'
+import { site } from './site.ts'
 import { isDone, useProgress, type Progress } from './progress.ts'
 import { nextUnfinished, trackConcepts, trackForGoal } from '../core/tracks.ts'
 
@@ -38,7 +39,10 @@ function Home({ concepts }: Props) {
     <main className="home">
       <header className="home-top">
         <h1>AI Atlas</h1>
-        <p>Pick a galaxy, then a star: how AI techniques work, and when they fail.</p>
+        <p>
+          A field guide to working with AI, for practising engineers
+          {site.author && <small className="built-by">Built by {site.author}</small>}
+        </p>
         {start && (
           <Link to={`/c/${start}`} className="primary home-start" data-testid="start-here">
             Start here →

@@ -347,6 +347,10 @@ export function Constellation({
 
   return (
     <section aria-label="Concept graph" className="map-page">
+      <p className="map-summary" data-testid="map-summary">
+        {galaxy.areas.length} areas · {graph.nodes.length} concepts
+        <span className="scroll-hint"> · scroll the chips for all areas →</span>
+      </p>
       <div role="group" aria-label="Legend and filters" data-testid="legend" className="map-legend">
         {CATEGORIES.map((c) => {
           const a = area.get(c)!
@@ -382,7 +386,7 @@ export function Constellation({
         })}
       </div>
       <div role="group" aria-label="Filter and view" className="map-bar">
-        <details className="filter" ref={filterRef} data-testid="filter">
+        <details className="filter quiet" ref={filterRef} data-testid="filter">
           <summary>
             Filter{levels.size + tiers.size > 0 ? ` (${levels.size + tiers.size})` : ''}
           </summary>
@@ -423,7 +427,7 @@ export function Constellation({
             Clear filters
           </button>
         )}
-        <div role="group" aria-label="Map layer" className="layer-toggle">
+        <div role="group" aria-label="Map layer" className="layer-toggle quiet">
           <button aria-pressed={!peopleOn} onClick={() => peopleOn && setLayer(false)}>
             Concepts
           </button>
@@ -436,7 +440,7 @@ export function Constellation({
           </button>
         </div>
         {view === 'graph' && !peopleOn && (
-          <div className="map-find">
+          <div className="map-find quiet">
             <input
               type="search"
               aria-label="Find a concept on the map"
@@ -464,7 +468,7 @@ export function Constellation({
           </div>
         )}
         <button
-          className="view-toggle"
+          className="view-toggle quiet"
           onClick={() => setView(view === 'graph' ? 'list' : 'graph')}
         >
           {view === 'graph' ? 'List view' : 'Graph view'}
@@ -532,24 +536,26 @@ export function Constellation({
               ))}
               {!detail &&
                 !peopleOn &&
-                galaxy.bridges.map((b) => {
-                  const a = area.get(b.from)!,
-                    z = area.get(b.to)!
-                  return (
-                    <line
-                      key={`${b.from}-${b.to}`}
-                      x1={a.x}
-                      y1={a.y}
-                      x2={z.x}
-                      y2={z.y}
-                      stroke={theme.line}
-                      strokeWidth={1 + b.count}
-                      opacity="0.35"
-                    >
-                      <title>{`${b.count} link${b.count > 1 ? 's' : ''}`}</title>
-                    </line>
-                  )
-                })}
+                galaxy.bridges
+                  .filter((b) => b.count >= 2 || cats.has(b.from) || cats.has(b.to))
+                  .map((b) => {
+                    const a = area.get(b.from)!,
+                      z = area.get(b.to)!
+                    return (
+                      <line
+                        key={`${b.from}-${b.to}`}
+                        x1={a.x}
+                        y1={a.y}
+                        x2={z.x}
+                        y2={z.y}
+                        stroke={theme.line}
+                        strokeWidth={1 + b.count}
+                        opacity="0.35"
+                      >
+                        <title>{`${b.count} link${b.count > 1 ? 's' : ''}`}</title>
+                      </line>
+                    )
+                  })}
               {galaxy.areas.map((a) => {
                 const col = AREA_COLOURS[a.id],
                   on = !cats.size || cats.has(a.id)
@@ -565,13 +571,13 @@ export function Constellation({
                     data-testid={`area-${a.id}`}
                     data-state={a.explored ? 'explored' : 'unexplored'}
                     style={{ cursor: 'pointer', pointerEvents: peopleOn ? 'none' : undefined }}
-                    opacity={(on ? 1 : 0.3) * (a.explored ? 1 : 0.55) * (peopleOn ? 0.45 : 1)}
                     onClick={() => !wasDrag() && openArea(a.id)}
                     onKeyDown={(e) =>
                       (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), openArea(a.id))
                     }
                   >
                     <ellipse
+                      opacity={(on ? 1 : 0.3) * (a.explored ? 1 : 0.55) * (peopleOn ? 0.45 : 1)}
                       cx={a.x}
                       cy={a.y}
                       rx={a.r}
@@ -605,6 +611,7 @@ export function Constellation({
                       fontSize={20 * s}
                       fill={a.explored ? theme.text : theme.muted}
                       fontFamily="var(--font)"
+                      opacity={peopleOn ? 0.5 : 1}
                     >
                       {areaLabel(a.id)}
                     </text>

@@ -30,8 +30,8 @@ export function AboutPage() {
       {site.links.length > 0 && (
         <ul aria-label="Links" data-testid="about-links">
           {site.links.map((l) => (
-            <li key={l.url}>
-              <a href={l.url}>{l.label}</a>
+            <li key={l.href}>
+              <a href={l.href}>{l.label}</a>
             </li>
           ))}
         </ul>
