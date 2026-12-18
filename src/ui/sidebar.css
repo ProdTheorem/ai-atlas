@@ -11,7 +11,7 @@
   position: sticky;
   top: 0;
   align-self: flex-start;
-  width: 248px;
+  width: var(--side-w);
   flex: none;
   height: 100vh;
   overflow-y: auto;
@@ -62,7 +62,7 @@
 .side-hits {
   margin-top: 6px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: var(--bg);
 }
 .side-hits li {
@@ -87,7 +87,7 @@
 }
 .side-section > a {
   padding: 5px 8px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   color: var(--text);
   text-decoration: none;
 }
@@ -207,7 +207,7 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-left: 3px solid var(--accent);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 .goal-stage h2 {
   margin: 4px 0;
@@ -216,4 +216,16 @@
 /* Issue #120: a quiet tick after finished lessons. */
 .side-done {
   color: var(--accent-soft);
+}
+/* Look switcher (issue #130): three small flat buttons under Your progress. */
+.theme-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0 4px;
+}
+.theme-switch button {
+  font-size: 12px;
+  padding: 3px 8px;
 }

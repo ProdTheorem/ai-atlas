@@ -46,7 +46,14 @@ export const placeholderRenderer: Renderer = {
           const p = pos.get(a.id)!
           const o = a.owner && pos.get(a.owner)
           return o && a.kind !== 'agent' ? (
-            <line key={`own-${a.id}`} x1={o.x} y1={o.y + 20} x2={p.x} y2={p.y - 18} stroke="#999" />
+            <line
+              key={`own-${a.id}`}
+              x1={o.x}
+              y1={o.y + 20}
+              x2={p.x}
+              y2={p.y - 18}
+              stroke="var(--muted)"
+            />
           ) : null
         })}
         {state.arrows.map(({ from, to }) => {
@@ -83,7 +90,7 @@ export const placeholderRenderer: Renderer = {
                 />
               )}
               <text y={a.kind === 'agent' ? 34 : 4}>{a.id}</text>
-              <text y={a.kind === 'agent' ? 47 : 32} fill="#555">
+              <text y={a.kind === 'agent' ? 47 : 32} fill="var(--muted)">
                 {a.status}
               </text>
             </g>

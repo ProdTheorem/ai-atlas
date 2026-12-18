@@ -5,7 +5,6 @@ import type { Scene } from '../core/scene.ts'
 import { goals, paths, practitioners, tracks } from '../core/content.ts'
 import { Constellation } from './Constellation.tsx'
 import { ConceptPage, type NextStop } from './ConceptPage.tsx'
-import { StarPrototypes } from './StarPrototypes.tsx'
 import { ModelsGuide } from './ModelsGuide.tsx'
 import { Playground } from './Playground.tsx'
 import { Sidebar } from './Sidebar.tsx'
@@ -120,7 +119,6 @@ export function App({ concepts, scenes }: AppProps) {
             }
           />
           <Route path="/models" element={<ModelsGuide />} />
-          <Route path="/stars" element={<StarPrototypes />} />
           <Route path="/playground" element={<Playground scenes={scenes} />} />
           <Route
             path="*"

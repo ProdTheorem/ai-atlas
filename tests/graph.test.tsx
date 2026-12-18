@@ -54,7 +54,7 @@ it('filters dim non-matching nodes, and the list view is a fallback', () => {
   const off = screen.getByTestId('node-swarm-vs-single')
   expect(off.getAttribute('aria-hidden')).toBe('true')
   expect(off.getAttribute('tabindex')).toBe('-1')
-  expect(off.querySelector('text')!.getAttribute('fill')).toBe('#9a90b5') // muted at full opacity: 6.5:1
+  expect(off.querySelector('text')!.getAttribute('fill')).toBe('var(--muted)') // muted at full opacity: 6.5:1
   expect(screen.getByTestId('node-acceptance-criteria').getAttribute('aria-hidden')).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: 'List view' }))
   expect(screen.getByTestId('concept-list').children.length).toBe(

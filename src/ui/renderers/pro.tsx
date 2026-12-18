@@ -2,21 +2,22 @@
 import type { ActorState } from '../../core/state.ts'
 import { sceneLabel, type Renderer } from './renderer.ts'
 
+/** Every value is a CSS variable from themes.css, so scenes follow the chosen theme. */
 export const theme = {
-  bg: '#150f26',
-  panel: '#1d1533',
-  line: '#6b5ba8',
-  violet: '#8b6fe0',
-  violetSoft: '#c4b5fd',
-  text: '#e4dff7',
-  muted: '#9a90b5',
-  ok: '#4ade80',
-  okBg: '#14231c',
-  okLine: '#2a7a4b',
-  bad: '#f87171',
-  badBg: '#2a1417',
-  badLine: '#c0453f',
-  warn: '#fbbf24',
+  bg: 'var(--map-bg)',
+  panel: 'var(--surface)',
+  line: 'var(--map-line)',
+  violet: 'var(--accent)',
+  violetSoft: 'var(--accent-soft)',
+  text: 'var(--text)',
+  muted: 'var(--muted)',
+  ok: 'var(--ok)',
+  okBg: 'var(--ok-bg)',
+  okLine: 'var(--ok-line)',
+  bad: 'var(--bad)',
+  badBg: 'var(--bad-bg)',
+  badLine: 'var(--bad-line)',
+  warn: 'var(--warn)',
 }
 
 type Tone = { fill: string; stroke: string; ink: string }
@@ -29,7 +30,7 @@ export function toneOf(status: string): Tone {
   if (/failed/.test(status)) return { fill: theme.badBg, stroke: theme.badLine, ink: theme.bad }
   if (/waiting/.test(status)) return { fill: theme.panel, stroke: theme.warn, ink: theme.warn }
   if (/working|progress|merging|messaging/.test(status))
-    return { fill: '#2a1f4d', stroke: theme.violet, ink: theme.violetSoft }
+    return { fill: 'var(--working-bg)', stroke: theme.violet, ink: theme.violetSoft }
   return NEUTRAL
 }
 
@@ -226,7 +227,7 @@ export const proRenderer: Renderer = {
               style={{ transform: `translate(${p.x}px, ${p.y}px)` }}
               textAnchor="middle"
               fontSize="12"
-              fontFamily="system-ui, sans-serif"
+              fontFamily="var(--font)"
             >
               {a.kind === 'agent' ? (
                 <Agent a={a} />

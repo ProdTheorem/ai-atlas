@@ -8,6 +8,7 @@ import type { Concept } from '../core/registry.ts'
 import { CATEGORIES, type Category } from '../core/schema.ts'
 import { AREA_COLOURS, areaLabel } from './areas.ts'
 import { isDone, useProgress } from './progress.ts'
+import { ThemeSwitcher } from './ThemeSwitcher.tsx'
 import './sidebar.css'
 
 const FOLD_KEY = 'atlas.sidebar.folded'
@@ -243,6 +244,7 @@ export function Sidebar({ concepts }: { concepts: Map<string, Concept> }) {
             <NavLink to="/progress" data-testid="side-progress">
               Your progress
             </NavLink>
+            <ThemeSwitcher />
           </Section>
         </nav>
       </aside>
