@@ -1,0 +1,33 @@
+id: targeted-rework
+title: Targeted rework
+takeaway: Send back only the unit that failed, with the reason, the evidence and the scope; if the cause is upstream, invalidate what depends on it.
+category: workflow
+level: core
+links:
+  - to: evaluator-optimizer-loop
+    rel: the loop this lesson scopes
+  - to: agent-self-verification
+    rel: verification is what finds the failing unit
+sources:
+  - url: https://arxiv.org/abs/2303.17651
+    author: Aman Madaan et al.
+    date: 2023-03-30
+    note: Self-Refine, iterative feedback and refinement. URL not checked by fetch.
+lastReviewed: 2026-12-18
+hook: 'When one piece fails a check, sending everything back can break the pieces that already passed.'
+watchHint: 'Count rework steps and verified units that break, then press the upstream failure case.'
+predict:
+  prompt: 'One of five units fails verification. Which lane does less rework?'
+  metric: rework
+  choices:
+    - text: 'Rewrite everything: a fresh pass over all units is the safest fix.'
+      lane: without
+    - text: 'Return only the failing unit with reason, evidence and scope.'
+      lane: with
+example: 'A release has spec, code, tests, docs and notes. The docs check fails on a wrong flag name. The rework request names the docs, quotes the failing check and limits the change to that file. The verified code and tests are not touched.'
+check:
+  question: 'The docs fail again after targeted rework. What now?'
+  answer: 'The cause is likely an upstream assumption, such as a wrong spec. Reopen that unit and invalidate every result that depended on it, then redo them.'
+models:
+  tiers: [small, mid, frontier]
+  why: 'Scoping is harness logic; weaker models also drift more when asked to rewrite everything.'

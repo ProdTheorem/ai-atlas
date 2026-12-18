@@ -1,0 +1,16 @@
+id: reliable-delegation
+title: Reliable delegation
+order: 6
+aim: 'Hand work to agents and get it back reliably: clear contracts, recovery from unknown outcomes, scoped rework and an independent check.'
+path:
+  novice:
+    [
+      acceptance-criteria,
+      harness-engineering,
+      memory-and-compaction,
+      agent-stop-conditions,
+      plan-then-execute,
+    ]
+  practitioner: [recovery-reconciliation, targeted-rework, handoff-package]
+  expert: [independent-checker, agent-self-verification, human-in-the-loop-review, data-flywheel]
+practitioners: []

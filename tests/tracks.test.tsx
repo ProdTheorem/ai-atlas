@@ -126,5 +126,10 @@ it('the sidebar links Tracks; the page shows cards and the picker; a track page 
   const sections = within(path)
     .getAllByRole('heading', { level: 2 })
     .map((h) => h.textContent)
-  expect(sections).toEqual(['Building agents', 'Personal agents', 'Going further'])
+  expect(sections).toEqual([
+    'Building agents',
+    'Reliable delegation',
+    'Personal agents',
+    'Going further',
+  ])
 })
