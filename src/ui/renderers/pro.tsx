@@ -1,6 +1,6 @@
 // "Pro" renderer (M5): flat dark-purple cards, status colours, a checkpoint gate. Same Renderer interface, no glow.
 import type { ActorState } from '../../core/state.ts'
-import type { Renderer } from './renderer.ts'
+import { sceneLabel, type Renderer } from './renderer.ts'
 
 export const theme = {
   bg: '#150f26',
@@ -154,7 +154,7 @@ export const proRenderer: Renderer = {
         height={height}
         viewBox={`0 0 ${width} ${height}`}
         role="img"
-        aria-label={state.caption}
+        aria-label={sceneLabel(state)}
       >
         <defs>
           <marker
@@ -225,7 +225,7 @@ export const proRenderer: Renderer = {
               className="scene-actor"
               style={{ transform: `translate(${p.x}px, ${p.y}px)` }}
               textAnchor="middle"
-              fontSize="11"
+              fontSize="12"
               fontFamily="system-ui, sans-serif"
             >
               {a.kind === 'agent' ? (
@@ -235,18 +235,14 @@ export const proRenderer: Renderer = {
               ) : (
                 <Card a={a} w={cardW} />
               )}
-              <text
-                y={a.kind === 'agent' ? 40 : 38}
-                fill={theme.text}
-                fontSize={rest.length > 6 ? 10 : 11}
-              >
+              <text y={a.kind === 'agent' ? 40 : 38} fill={theme.text} fontSize="12">
                 {a.id
                   .replace(/^(step|output|subtask)-/, '$1 ')
                   .replace(/^(\w+) (\d+)$/, (_m, w, n) =>
                     rest.length > 6 ? `${w[0]}${n}` : `${w} ${n}`,
                   )}
               </text>
-              <text y={a.kind === 'agent' ? 53 : 51} fill={toneOf(a.status).ink} fontSize="11">
+              <text y={a.kind === 'agent' ? 53 : 51} fill={toneOf(a.status).ink} fontSize="12">
                 {a.status}
               </text>
             </g>

@@ -1,6 +1,6 @@
 // Home graph (FR-5, FR-6.1) as a galaxy map with semantic zoom: zoomed out, each learning area is a galaxy;
 // zoomed in (or after clicking an area), concepts appear as stars and links as lines.
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { centreOf } from './motion.ts'
 import { useDismiss } from './useDismiss.ts'
@@ -25,6 +25,15 @@ const MIN_K = 0.35,
 const RADIUS = { intro: 9, core: 12, advanced: 15 } as const
 const LEVELS = ['intro', 'core', 'advanced'] as const
 type Cam = { x: number; y: number; k: number }
+
+/** Zoom to `k` keeping the map point under the viewport fraction (fx, fy) still; used by wheel and pinch. */
+export function zoomAt(c: Cam, fx: number, fy: number, k: number, W: number, H: number): Cam {
+  const nk = Math.min(MAX_K, Math.max(MIN_K, k))
+  const px = c.x - W / c.k / 2 + fx * (W / c.k),
+    py = c.y - H / c.k / 2 + fy * (H / c.k)
+  return { k: nk, x: px + (c.x - px) * (c.k / nk), y: py + (c.y - py) * (c.k / nk) }
+}
+const DRAG_PX = 6 // finger or mouse movement below this is still a tap or click
 
 /** Map view kept in the URL, so leaving for a concept and coming back returns to the same view. */
 const MAP_KEYS = ['view', 'area', 'level', 'tier', 'z', 'x', 'y', 'fly'] as const
@@ -85,21 +94,27 @@ export function Constellation({
   const anim = useRef(0)
   const svgRef = useRef<SVGSVGElement>(null)
 
-  const clamp = (c: Cam): Cam => {
-    const k = Math.min(MAX_K, Math.max(MIN_K, c.k)),
-      w = W / k / 2,
-      h = H / k / 2
-    // Zoomed out past the map the view is centred, with empty space (and background stars) around it.
-    return {
-      k,
-      x: w * 2 >= W ? W / 2 : Math.min(W - w, Math.max(w, c.x)),
-      y: h * 2 >= H ? H / 2 : Math.min(H - h, Math.max(h, c.y)),
-    }
-  }
-  const setCam = (c: Cam) => {
-    camRef.current = clamp(c)
-    setCamRaw(camRef.current)
-  }
+  const clamp = useCallback(
+    (c: Cam): Cam => {
+      const k = Math.min(MAX_K, Math.max(MIN_K, c.k)),
+        w = W / k / 2,
+        h = H / k / 2
+      // Zoomed out past the map the view is centred, with empty space (and background stars) around it.
+      return {
+        k,
+        x: w * 2 >= W ? W / 2 : Math.min(W - w, Math.max(w, c.x)),
+        y: h * 2 >= H ? H / 2 : Math.min(H - h, Math.max(h, c.y)),
+      }
+    },
+    [W, H],
+  )
+  const setCam = useCallback(
+    (c: Cam) => {
+      camRef.current = clamp(c)
+      setCamRaw(camRef.current)
+    },
+    [clamp],
+  )
   const moveTo = (target: Cam) => {
     cancelAnimationFrame(anim.current)
     const from = camRef.current,
@@ -118,6 +133,71 @@ export function Constellation({
     }
     anim.current = requestAnimationFrame(tick)
   }
+  // Drag to pan and pinch to zoom (mouse, touch and pen). Movement under DRAG_PX stays a tap, so stars still open.
+  const pointers = useRef(new Map<number, { x: number; y: number }>())
+  const gesture = useRef({ moved: false, sx: 0, sy: 0, pinch: 0 })
+  const lastType = useRef('mouse')
+  const [armed, setArmed] = useState<string | null>(null) // star previewed by a tap; the next tap opens it
+  const [q, setQ] = useState('')
+  const dist = () => {
+    const [a, b] = [...pointers.current.values()]
+    return Math.hypot(a.x - b.x, a.y - b.y)
+  }
+  const onPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
+    lastType.current = e.pointerType || 'mouse'
+    cancelAnimationFrame(anim.current)
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    const g = gesture.current
+    if (pointers.current.size === 1)
+      Object.assign(g, { moved: false, sx: e.clientX, sy: e.clientY })
+    else {
+      g.moved = true
+      g.pinch = dist()
+    }
+  }
+  const onPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    const prev = pointers.current.get(e.pointerId)
+    if (!prev) return
+    const g = gesture.current,
+      el = e.currentTarget,
+      b = el.getBoundingClientRect(),
+      c = camRef.current
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (pointers.current.size >= 2) {
+      const d = dist()
+      if (g.pinch > 0 && d > 0) {
+        const [p1, p2] = [...pointers.current.values()]
+        setCam(
+          zoomAt(
+            c,
+            ((p1.x + p2.x) / 2 - b.left) / b.width,
+            ((p1.y + p2.y) / 2 - b.top) / b.height,
+            c.k * (d / g.pinch),
+            W,
+            H,
+          ),
+        )
+      }
+      g.pinch = d
+      return
+    }
+    if (!g.moved && Math.hypot(e.clientX - g.sx, e.clientY - g.sy) > DRAG_PX) {
+      g.moved = true
+      el.setPointerCapture?.(e.pointerId)
+    }
+    if (g.moved && b.width > 0)
+      setCam({
+        ...c,
+        x: c.x - ((e.clientX - prev.x) * (W / c.k)) / b.width,
+        y: c.y - ((e.clientY - prev.y) * (H / c.k)) / b.height,
+      })
+  }
+  const onPointerEnd = (e: React.PointerEvent<SVGSVGElement>) => {
+    pointers.current.delete(e.pointerId)
+    gesture.current.pinch = 0
+  }
+  /** A click that ends a drag or pinch is not a tap. */
+  const wasDrag = () => gesture.current.moved
   const zoomBy = (f: number) => moveTo({ ...camRef.current, k: camRef.current.k * f })
 
   // Wheel zoom towards the pointer; registered natively so the page does not scroll.
@@ -128,16 +208,20 @@ export function Constellation({
       ev.preventDefault()
       const b = el.getBoundingClientRect(),
         c = camRef.current
-      const vw = W / c.k,
-        vh = H / c.k
-      const px = c.x - vw / 2 + ((ev.clientX - b.left) / b.width) * vw,
-        py = c.y - vh / 2 + ((ev.clientY - b.top) / b.height) * vh
-      const k = Math.min(MAX_K, Math.max(MIN_K, c.k * Math.exp(-ev.deltaY * 0.002)))
-      setCam({ k, x: px + (c.x - px) * (c.k / k), y: py + (c.y - py) * (c.k / k) })
+      setCam(
+        zoomAt(
+          c,
+          (ev.clientX - b.left) / b.width,
+          (ev.clientY - b.top) / b.height,
+          c.k * Math.exp(-ev.deltaY * 0.002),
+          W,
+          H,
+        ),
+      )
     }
     el.addEventListener('wheel', onWheel, { passive: false })
     return () => el.removeEventListener('wheel', onWheel)
-  }, [view, W, H])
+  }, [view, W, H, setCam])
   useEffect(() => () => cancelAnimationFrame(anim.current), [])
   // Switching layer refits the map (the people ring sits outside the areas).
   const lastLayer = useRef(peopleOn)
@@ -191,6 +275,34 @@ export function Constellation({
     if (next.has(v)) next.delete(v)
     else next.add(v)
     put(next)
+  }
+  const needle = q.trim().toLowerCase()
+  const matches = needle
+    ? graph.nodes
+        .filter(
+          (n) =>
+            visible(n) &&
+            (n.title.toLowerCase().includes(needle) ||
+              n.id.includes(needle) ||
+              concepts.get(n.id)?.takeaway.toLowerCase().includes(needle)),
+        )
+        .slice(0, 6)
+    : []
+  /** Fly to a concept's star, preview it (on touch that is the first tap) and move focus to it. */
+  const flyTo = (id: string) => {
+    const p = pos.get(id)
+    if (!p) return
+    setQ('')
+    setArmed(id)
+    setHover(id)
+    moveTo({ x: p.x, y: p.y, k: Math.max(camRef.current.k, AREA_K) })
+    setTimeout(
+      () =>
+        svgRef.current
+          ?.querySelector<SVGElement>(`[data-testid="node-${id}"]`)
+          ?.focus({ preventScroll: true }),
+      prefersReducedMotion() ? 0 : 380,
+    )
   }
   const dim = (id: string) => (hover ? id !== hover && !near!.has(id) : false)
   const openArea = (id: Category) => {
@@ -339,6 +451,34 @@ export function Constellation({
             People &amp; repos
           </button>
         </div>
+        {view === 'graph' && !peopleOn && (
+          <div className="map-find">
+            <input
+              type="search"
+              aria-label="Find a concept on the map"
+              placeholder="Find on map"
+              data-testid="map-find"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') setQ('')
+                if (e.key === 'Enter' && matches[0]) flyTo(matches[0].id)
+              }}
+            />
+            {q.trim() !== '' && (
+              <ul aria-label="Matching concepts" data-testid="map-find-results">
+                {matches.length === 0 && <li className="none">No concept matches “{q.trim()}”.</li>}
+                {matches.map((n) => (
+                  <li key={n.id}>
+                    <button data-testid={`find-${n.id}`} onClick={() => flyTo(n.id)}>
+                      {n.title}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
         <button
           className="view-toggle"
           onClick={() => setView(view === 'graph' ? 'list' : 'graph')}
@@ -373,8 +513,19 @@ export function Constellation({
               viewBox={`${cam.x - vw / 2} ${cam.y - vh / 2} ${vw} ${vh}`}
               tabIndex={0}
               onKeyDown={onKey}
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={onPointerEnd}
+              onPointerCancel={onPointerEnd}
+              onClick={(e) => {
+                // A tap on empty map closes a touch preview.
+                if (!wasDrag() && !(e.target as Element).closest('[role="link"]')) {
+                  setArmed(null)
+                  if (lastType.current === 'touch') setHover(null)
+                }
+              }}
               role="group"
-              aria-label="Atlas map. Plus and minus zoom, arrow keys pan, 0 shows all areas."
+              aria-label="Atlas map. Drag to pan, pinch or plus and minus to zoom, arrow keys pan, 0 shows all areas."
               data-testid="graph"
               data-zoom={detail ? 'detail' : 'areas'}
               style={{
@@ -382,6 +533,7 @@ export function Constellation({
                 borderRadius: 12,
                 border: `0.5px solid ${theme.line}`,
                 touchAction: 'none',
+                cursor: 'grab',
               }}
             >
               {backdrop(W, H).map((b, i) => (
@@ -423,7 +575,7 @@ export function Constellation({
                     data-state={a.explored ? 'explored' : 'unexplored'}
                     style={{ cursor: 'pointer', pointerEvents: peopleOn ? 'none' : undefined }}
                     opacity={(on ? 1 : 0.3) * (a.explored ? 1 : 0.55) * (peopleOn ? 0.45 : 1)}
-                    onClick={() => openArea(a.id)}
+                    onClick={() => !wasDrag() && openArea(a.id)}
                     onKeyDown={(e) =>
                       (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), openArea(a.id))
                     }
@@ -554,10 +706,18 @@ export function Constellation({
                       aria-label={`${n.title}${isDone(progress, n.id) ? ' (done)' : ''}: ${c.takeaway}`}
                       data-testid={`node-${n.id}`}
                       data-done={isDone(progress, n.id) || undefined}
-                      style={{ cursor: 'pointer' }}
-                      opacity={!on ? 0.3 : dim(n.id) ? 0.4 : 1}
+                      style={{ cursor: 'pointer', pointerEvents: on ? undefined : 'none' }}
                       aria-hidden={!on || undefined}
-                      onClick={(e) => open(n.id, e.currentTarget)}
+                      onClick={(e) => {
+                        if (wasDrag()) return
+                        // Touch: the first tap previews the star, the next tap on it opens the lesson.
+                        if (lastType.current === 'touch' && armed !== n.id) {
+                          setArmed(n.id)
+                          setHover(n.id)
+                          return
+                        }
+                        open(n.id, e.currentTarget)
+                      }}
                       onKeyDown={(e) => e.key === 'Enter' && open(n.id, e.currentTarget)}
                       onMouseEnter={() => setHover(n.id)}
                       onMouseLeave={() => setHover(null)}
@@ -565,22 +725,25 @@ export function Constellation({
                       onBlur={() => setHover(null)}
                     >
                       <circle cx={p.x} cy={p.y} r={r + 5 * s} fill="transparent" />
-                      <Star
-                        id={`n-${n.id}`}
-                        x={p.x}
-                        y={p.y}
-                        r={r}
-                        colour={AREA_COLOURS[n.category]}
-                        variant={star}
-                        panel={theme.panel}
-                        hollow={!isDone(progress, n.id)}
-                      />
+                      <g opacity={!on ? 0.35 : dim(n.id) ? 0.4 : 1}>
+                        <Star
+                          id={`n-${n.id}`}
+                          x={p.x}
+                          y={p.y}
+                          r={r}
+                          colour={AREA_COLOURS[n.category]}
+                          variant={star}
+                          panel={theme.panel}
+                          hollow={!isDone(progress, n.id)}
+                        />
+                      </g>
+                      {/* Labels stay full opacity (muted, not faded) so filtered-out text keeps 4.5:1 contrast. */}
                       <text
                         x={p.x}
                         y={p.y + r + 14 * s}
                         textAnchor="middle"
                         fontSize={13 * s}
-                        fill={theme.text}
+                        fill={on && !dim(n.id) ? theme.text : theme.muted}
                         fontFamily="system-ui, sans-serif"
                       >
                         {n.title}
@@ -594,6 +757,7 @@ export function Constellation({
                 className="star-peek"
                 role="tooltip"
                 data-testid="star-peek"
+                data-armed={armed === hover || undefined}
                 style={{
                   left: `${((pos.get(hover)!.x - (cam.x - vw / 2)) / vw) * 100}%`,
                   top: `${((pos.get(hover)!.y - (cam.y - vh / 2)) / vh) * 100}%`,
@@ -601,6 +765,19 @@ export function Constellation({
               >
                 <strong>{concepts.get(hover)!.title}</strong>
                 <span>{concepts.get(hover)!.hook ?? concepts.get(hover)!.takeaway}</span>
+                {armed === hover && (
+                  <button
+                    className="primary"
+                    data-testid="peek-open"
+                    onClick={(e) => {
+                      const node = svgRef.current?.querySelector(`[data-testid="node-${hover}"]`)
+                      if (node) open(hover, node)
+                      e.stopPropagation()
+                    }}
+                  >
+                    Tap again to open
+                  </button>
+                )}
               </div>
             )}
             <div className="zoom" role="group" aria-label="Zoom">
@@ -654,8 +831,9 @@ export function Constellation({
       )}
       <p style={{ color: theme.muted, fontSize: 13 }}>
         Each galaxy is a learning area; dashed ones have no lessons yet. Zoom in or click an area to
-        see concepts: colour = area, size = level. Hover to see neighbours; the bright route is the
-        "{path?.title ?? 'start here'}" path.
+        see concepts: colour = area, size = level. Hover or tap a star to see its neighbours (tap it
+        again to open); drag to pan and pinch to zoom; the bright route is the "
+        {path?.title ?? 'start here'}" path.
       </p>
     </section>
   )

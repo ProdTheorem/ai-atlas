@@ -1,5 +1,5 @@
 // Comparison lanes (FR-3): every lane of a scene plays in sync on one tick clock, then a results strip compares them.
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import {
   METRIC_BETTER,
@@ -116,9 +116,13 @@ export function Comparison({
   }, [seed, knobs]) // eslint-disable-line react-hooks/exhaustive-deps
   const [guess, setGuess] = useState<string | null>(null)
   const [exploring, setExploring] = useState(false)
+  const latest = useRef({ step, end })
+  useEffect(() => {
+    latest.current = { step, end }
+  })
   useEffect(() => {
     // On Result, a setting change shows that setup's results at once; elsewhere it returns to a paused start.
-    setTick(step === 'result' ? end : -1)
+    setTick(latest.current.step === 'result' ? latest.current.end : -1)
     setPlaying(false)
     setCopied(false)
     setGuess(null)
@@ -214,8 +218,30 @@ export function Comparison({
         : setPlaying(!playing)
   }
 
+  // The one live region: silent while autoplaying, one message per manual step, the verdict once on finish.
+  const nudgeText =
+    'Tip: go back and pick a prediction first, so the results can show how close you were. You can still watch without one.'
+  const announce = nudge
+    ? nudgeText
+    : playing || tick < 0
+      ? ''
+      : finished
+        ? `Finished. ${pres?.verdict(timelines) ?? ''}`
+        : `Step ${tick} of ${end}. ` +
+          lanes
+            .map(([name, tl]) => {
+              const now = tl.events.filter((e) => e.t === tick)
+              const text = now.length
+                ? now.map((e) => e.caption).join(' ')
+                : stateAt(tl.events, tl.events.filter((e) => e.t <= tick).length).caption
+              return `${short(name)}: ${text}`
+            })
+            .join(' ')
   return (
     <section aria-label="Comparison scene">
+      <p className="sr-only" role="status" aria-live="polite" aria-atomic="true" data-testid="live">
+        {announce}
+      </p>
       <div className="step" hidden={step !== 'predict'}>
         <h2 id="step-predict" tabIndex={-1}>
           Predict
@@ -249,12 +275,7 @@ export function Comparison({
           Watch
         </h2>
         {hint && <div className="watch-hint">{hint}</div>}
-        {nudge && (
-          <p className="nudge" role="status">
-            Tip: go back and pick a prediction first, so the results can show how close you were.
-            You can still watch without one.
-          </p>
-        )}
+        {nudge && <p className="nudge">{nudgeText}</p>}
         <div role="group" aria-label="Playback">
           <button className="primary" onClick={play}>
             {playLabel}
@@ -301,7 +322,7 @@ export function Comparison({
               <h3>{pres?.laneLabels[name] ?? name}</h3>
               {renderer.draw(idle, VIEWPORT)}
               <p>Cost so far: {state.metrics.cost}</p>
-              <ul aria-live={playing ? 'off' : 'polite'} data-testid={`caption-${name}`}>
+              <ul data-testid={`caption-${name}`}>
                 {(now.length ? now : [{ caption: state.caption }]).map((e, i) => (
                   <li key={i}>{e.caption}</li>
                 ))}
@@ -312,7 +333,7 @@ export function Comparison({
       </div>
 
       <div className="step" hidden={step !== 'result'}>
-        <div data-testid="results" aria-live="polite">
+        <div data-testid="results">
           <h2 id="step-result" tabIndex={-1}>
             Results <small>(this toy model, single run, seed {seed})</small>
           </h2>
