@@ -37,8 +37,9 @@
 .side-fold,
 .side-unfold,
 .side-menu {
-  padding: 2px 8px;
-  line-height: 1.4;
+  padding: 4px 12px;
+  font-size: 18px;
+  line-height: 1.3;
 }
 .side-unfold {
   position: fixed;
@@ -51,6 +52,20 @@
 }
 .side-search input {
   width: 100%;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  font: inherit;
+}
+.side-search input::placeholder {
+  color: var(--muted);
+}
+.side-search input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 .side-hits,
 .side-tree,
@@ -148,7 +163,7 @@
 }
 
 /* Narrow screens: the sidebar becomes a menu button that opens it over the page. */
-@media (max-width: 760px) {
+@media (max-width: 1023px) {
   .side-menu {
     display: block;
     position: fixed;
@@ -228,4 +243,46 @@
 .theme-switch button {
   font-size: 12px;
   padding: 3px 8px;
+}
+/* Issues #132/#133: Continue card, footer settings. Flat, tokens only. */
+.side-continue {
+  display: flex;
+  flex-direction: column;
+  margin-top: 12px;
+  padding: 8px 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-2);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  text-decoration: none;
+}
+.side-continue-label {
+  color: var(--accent-soft);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.sidebar {
+  display: flex;
+  flex-direction: column;
+}
+.side-nav {
+  flex: 1;
+}
+.side-settings {
+  position: sticky;
+  bottom: -32px;
+  margin: 16px -12px -32px;
+  padding: 8px 12px;
+  background: var(--surface);
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+.side-settings summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 13px;
 }

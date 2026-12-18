@@ -346,13 +346,8 @@ export function Constellation({
       : `${galaxy.areas.length} areas, ${graph.nodes.length} concepts; ${unexplored} areas unexplored. Click an area or zoom in to see its concepts.`
 
   return (
-    <section aria-label="Concept graph">
-      <div
-        role="group"
-        aria-label="Legend and filters"
-        data-testid="legend"
-        style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '12px 0' }}
-      >
+    <section aria-label="Concept graph" className="map-page">
+      <div role="group" aria-label="Legend and filters" data-testid="legend" className="map-legend">
         {CATEGORIES.map((c) => {
           const a = area.get(c)!
           return (
@@ -378,23 +373,15 @@ export function Constellation({
               />
               {areaLabel(c)}{' '}
               <small style={{ color: theme.muted }}>
-                {a.explored ? a.ids.length : 'unexplored'}
+                {a.explored
+                  ? `${a.ids.filter((id) => isDone(progress, id)).length}/${a.ids.length}`
+                  : 'unexplored'}
               </small>
             </button>
           )
         })}
       </div>
-      <div
-        role="group"
-        aria-label="Filter and view"
-        style={{
-          display: 'flex',
-          gap: 6,
-          flexWrap: 'wrap',
-          margin: '0 0 12px',
-          alignItems: 'center',
-        }}
-      >
+      <div role="group" aria-label="Filter and view" className="map-bar">
         <details className="filter" ref={filterRef} data-testid="filter">
           <summary>
             Filter{levels.size + tiers.size > 0 ? ` (${levels.size + tiers.size})` : ''}
