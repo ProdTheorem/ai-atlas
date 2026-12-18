@@ -24,6 +24,8 @@ predict:
       lane: without
     - text: 'The gate catches defects before they ship, at the price of some rework.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: "A team asks an agent to add CSV export. With only 'make it work' as the goal, the agent ships a file that breaks on commas in names. With the criteria 'quotes fields with commas; test passes on the sample file', the gate fails the first attempt and the bug is fixed before merge."
 check:
   question: "Your gate's criteria are so strict that nearly every change fails. What goes wrong, and what is the fix?"

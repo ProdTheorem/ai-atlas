@@ -30,6 +30,8 @@ predict:
       lane: without
     - text: 'A schema: decoding is constrained, so replies always parse.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: 'An agent extracts order data into JSON. Without a schema, one reply in twenty wraps the JSON in prose and the parser fails. With a schema, every reply parses, but a wrong quantity still gets through.'
 check:
   question: 'Your schema validation passes 100%. Can you ship?'

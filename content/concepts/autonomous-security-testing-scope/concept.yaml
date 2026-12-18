@@ -24,6 +24,8 @@ predict:
       lane: without
     - text: 'The guard blocks actions on unauthorised assets before they happen.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: "A team asks an agent to check its staging servers for weak settings. A vendor's server sits on the same network. Without a scope list, the agent probes it too. With a guard that checks each action against the written list of owned assets, that action is refused and logged."
 check:
   question: 'Your scope list is a wildcard for the whole network. What goes wrong, and what is the fix?'

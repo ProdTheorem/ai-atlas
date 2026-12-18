@@ -24,6 +24,8 @@ predict:
       lane: without
     - text: 'Fixing each kind once in the harness stops repeats, so it makes fewer mistakes.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: 'The agent keeps running the wrong test command. You add the right command to AGENTS.md and a script that fails on the wrong one; it never happens again.'
 check:
   question: 'When does a harness fix not pay off?'

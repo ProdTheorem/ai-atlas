@@ -30,6 +30,8 @@ predict:
       lane: without
     - text: 'Several runs get more wrong: extra runs add extra noise.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: 'A prompt change passes your test once, so you ship it. Rerun it ten times and it passes only four. The one lucky run hid a change that fails most of the time.'
 check:
   question: 'Your grader wrongly flips about 40% of results. Do more runs per change fix it?'

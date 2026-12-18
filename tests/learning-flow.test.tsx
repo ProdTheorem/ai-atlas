@@ -33,7 +33,7 @@ it('prediction is revealed in the results table, with the check answer hidden', 
   page('/c/swarm-vs-single')
   expect(screen.getByText('A real case')).toBeTruthy()
   expect(screen.getByText('Show answer').closest('details')!.open).toBe(false)
-  fireEvent.click(screen.getByLabelText('About the same'))
+  fireEvent.click(screen.getByLabelText(/^About the same/))
   const step = screen.getByRole('button', { name: 'Step forward' })
   for (let i = 0; i < 200 && !(step as HTMLButtonElement).disabled; i++) fireEvent.click(step)
   expect(screen.getByTestId('prediction-row').textContent).toMatch(

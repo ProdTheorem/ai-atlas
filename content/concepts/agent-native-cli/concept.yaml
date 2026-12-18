@@ -24,6 +24,8 @@ predict:
       lane: without
     - text: 'The CLI costs less, because each step is one call with a known result.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: 'An agent must export a report. Through the UI it reads each screen and sometimes misclicks. With a CLI whose --help and JSON output are documented, it runs one command per step. If the flags are undocumented, it guesses, and one wrong guess leads to more.'
 check:
   question: 'The CLI has no documented flags and the agent keeps failing. What do you fix first?'

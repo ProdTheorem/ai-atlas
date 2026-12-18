@@ -24,6 +24,8 @@ predict:
       lane: without
     - text: 'Planning first needs fewer: the agent takes fewer wrong turns.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: 'Asked to migrate an app from one auth library to another, an agent first lists the files, the order and the tests to run. It then avoids changing the login page before the session code it depends on.'
 check:
   question: 'When is planning first a waste?'

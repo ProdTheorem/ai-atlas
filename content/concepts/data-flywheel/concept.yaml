@@ -34,6 +34,8 @@ predict:
       lane: without
     - text: 'The flywheel lane lets more through: logging adds noise and work.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: 'A support bot once quoted a refund policy wrongly. The fix shipped, but no test was added. Two releases later a prompt edit brought the bug back and customers saw it first.'
 check:
   question: 'You log every failed conversation but never label why it failed. What does the eval set gain?'

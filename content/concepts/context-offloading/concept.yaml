@@ -28,6 +28,8 @@ predict:
       lane: without
     - text: 'Offloading is cheaper: the agent reads a small slice instead of everything.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: 'An agent runs a test suite that prints 20,000 lines of logs. Instead of pasting all of it into context, the harness saves it to a file and gives the agent a grep tool, so the agent pulls only the three failing-test lines.'
 check:
   question: 'Offloading saved budget, but the agent fixed the wrong bug. What failed?'

@@ -28,6 +28,8 @@ predict:
       lane: without
     - text: 'The agent that runs checks, since it catches and fixes many bugs first.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: 'You give the agent the test command and a lint script in AGENTS.md. It fixes two failing tests itself before it opens the PR.'
 check:
   question: 'When does self-verification fail?'

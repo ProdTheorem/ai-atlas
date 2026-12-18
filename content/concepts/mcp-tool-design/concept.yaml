@@ -28,6 +28,8 @@ predict:
       lane: without
     - text: 'The agent mostly picks the right tool first time, with few retries.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: "An agent has both 'search_docs' and 'find_documents', each described as 'searches things'. It picks one at random, gets irrelevant results and retries. Merging them into one tool, described as 'full-text search over the help centre, returns titles and links', ends the guessing."
 check:
   question: 'You cut your tools from 40 to 6 but errors stay high. What do you check next?'

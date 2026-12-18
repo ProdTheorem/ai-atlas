@@ -24,6 +24,8 @@ predict:
       lane: without
     - text: 'The five-field package: the key decision is easy to find, so less is repeated.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: 'A research agent hands a draft to an editor agent. The package names the goal, links the draft, lists the criteria, says the 2023 figures are unverified and asks for tracked edits. It also says why one source was rejected, so the editor does not bring it back.'
 check:
   question: 'The package is short and clear, yet the next agent redoes a rejected approach. What was missing?'

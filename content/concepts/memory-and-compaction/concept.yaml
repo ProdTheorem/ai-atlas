@@ -24,6 +24,8 @@ predict:
       lane: without
     - text: 'The summary plus notes file keeps key decisions, so little work is redone.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: "An agent decides on day one to use the v2 API. Hours later the raw transcript has scrolled that decision away and it builds against v1. With a notes file saying 'use v2', the compacted session keeps it, unless an over-eager summary drops an unrecorded decision."
 check:
   question: 'Compaction dropped a decision and the agent redid work. What is the fix?'

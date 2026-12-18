@@ -28,6 +28,8 @@ predict:
       lane: without
     - text: 'The sandbox stops more: damage lands in a throwaway scratch area.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: 'An agent writes a cleanup script with a bad path and an injected line that uploads a file. On the host, real files are deleted and one leaks. In a sandbox with no network and a scratch disk, the script wipes only the scratch copy, and the upload fails.'
 check:
   question: 'Your sandbox leaves outbound network open so installs work. What goes wrong, and what is the fix?'

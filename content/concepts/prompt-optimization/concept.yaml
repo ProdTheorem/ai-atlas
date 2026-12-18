@@ -28,6 +28,8 @@ predict:
       lane: without
     - text: 'The tuned prompt: it tried many more candidates against many cases.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: 'A team tunes a support-bot prompt on 5 saved tickets. It scores 5 out of 5, then fails on new tickets, because it learned those five rather than the task.'
 check:
   question: 'Your tuned prompt scores 95% on the eval set. What do you check before shipping it?'

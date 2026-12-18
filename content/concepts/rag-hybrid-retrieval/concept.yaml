@@ -28,6 +28,8 @@ predict:
       lane: without
     - text: 'Hybrid: keyword search finds exact IDs that embeddings cannot.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: "A support bot searches a help centre. 'How do I reset my password?' works with embeddings. 'ERR-4172' does not, because the code has no meaning to embed; keyword search finds the page that contains it."
 check:
   question: 'When can adding keyword search make retrieval worse?'

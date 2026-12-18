@@ -21,6 +21,7 @@ function run(rng: Rng, k: K, verify: boolean): SimEvent[] {
     },
   ]
   let t = 0
+  let shipped = 0
   draws(rng, k).forEach((d, i) => {
     const target = `change-${i + 1}`
     t += 1
@@ -52,9 +53,12 @@ function run(rng: Rng, k: K, verify: boolean): SimEvent[] {
           caption: `${target} bug caught, fixed`,
           metrics: { cost: 1 },
         })
+        t += 1
+        events.push({ t, kind: 'done', actor, target, caption: `${target} fixed, reviewed fine` })
         return
       }
     }
+    if (d.bug) shipped++
     t += 1
     events.push(
       d.bug
@@ -68,6 +72,12 @@ function run(rng: Rng, k: K, verify: boolean): SimEvent[] {
           }
         : { t, kind: 'done', actor, target, caption: `${target} reviewed fine` },
     )
+  })
+  events.push({
+    t: t + 1,
+    kind: 'done',
+    actor,
+    caption: `Done: ${shipped} ${shipped === 1 ? 'bug' : 'bugs'} shipped to review`,
   })
   return events
 }

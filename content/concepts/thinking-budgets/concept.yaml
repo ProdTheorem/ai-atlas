@@ -28,6 +28,8 @@ predict:
       lane: without
     - text: 'Matching the budget costs less: easy tasks get a small budget and hard ones a large one.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: 'Renaming a variable needs almost no thinking; finding a race condition needs a lot. Setting the maximum budget for both makes the rename slow and expensive with no better answer.'
 check:
   question: 'Your fixed budget is set to the maximum and answers are still wrong on some tasks. Is more budget the fix?'

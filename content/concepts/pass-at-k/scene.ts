@@ -6,7 +6,7 @@ import type { Rng } from '../../../src/core/rng.ts'
 const CHANGES = 6
 const WRONG = 'wrong call'
 const RIGHT = 'correct call'
-const GOOD_RATE = 0.8 // a good change passes 80% of runs
+const GOOD_RATE = 0.85 // a good change passes 85% of runs
 const BAD_RATE = 0.3 // a bad change still passes 30% of runs
 const ACCEPT_SHARE = 0.55
 
@@ -123,7 +123,7 @@ export default defineScene({
   },
   assumptions: [
     `Toy model, not a benchmark: ${CHANGES} changes, half truly good, half truly bad`,
-    'A good change passes 80% of runs, a bad one 30%: neither is deterministic',
+    'A good change passes 85% of runs, a bad one 30%: neither is deterministic',
     'The grader flips each result with chance flakiness x 10%',
     'k runs accept a change when more than 55% pass; one run accepts on a pass',
     'Each run costs 1 and takes 1 tick; runs are sequential',

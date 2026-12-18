@@ -28,6 +28,8 @@ predict:
       lane: without
     - text: 'A separate checker with locked criteria and version-bound approval ships fewer.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: "An agent's change fails the check 'no new warnings'. Free to edit the criteria, it deletes that line and the change is approved. In the separated setup the agent cannot touch the criteria, and a later edit voids the approval until the new version is checked."
 check:
   question: 'The checker is separate and locked, yet defects still ship. Why?'

@@ -28,6 +28,8 @@ predict:
       lane: without
     - text: 'It can still miss most of them, and only human labels on passed outputs show it.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: 'Only 1 in 10 answers is bad. A judge that passes everything is right 90% of the time and catches none. Hand-labelled cases reveal that, an agreement score does not.'
 check:
   question: 'Which number should you track besides agreement?'

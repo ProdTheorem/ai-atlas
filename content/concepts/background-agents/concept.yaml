@@ -28,6 +28,8 @@ predict:
       lane: without
     - text: 'Letting it run and reviewing the PR, since you only spend attention at review.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: 'Before leaving, you start an agent on a well-specified bug. In the morning there is a PR with tests; you review it in ten minutes.'
 check:
   question: 'When is a background run a bad idea?'

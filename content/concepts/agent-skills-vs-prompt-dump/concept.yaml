@@ -24,6 +24,8 @@ predict:
       lane: without
     - text: 'Skills on demand cost less: only the needed instructions are read.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: 'A coding agent has 30 house guides (release steps, migrations, style). Pasting them all into the system prompt burns thousands of tokens per call. As skills, only the one-line descriptions load, and the agent opens the release guide when it is asked to ship.'
 check:
   question: 'A skill exists for database migrations, but the agent never uses it. What is the most likely cause?'

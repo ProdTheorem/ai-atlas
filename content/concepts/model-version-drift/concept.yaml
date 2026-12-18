@@ -28,6 +28,8 @@ predict:
       lane: without
     - text: 'The pinned version ships fewer: each upgrade must pass the eval first.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: 'A support bot parses JSON from the model. A silent update starts wrapping it in prose. Parsing fails for two days until tickets pile up. With a pin, the new version fails the format eval and is never adopted.'
 check:
   question: 'You pin a model version but your eval suite has 2 cases. Why is the pin not enough?'

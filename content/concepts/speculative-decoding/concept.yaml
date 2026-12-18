@@ -26,6 +26,8 @@ predict:
       lane: without
     - text: 'Draft plus verify: several tokens are accepted per large-model pass.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: 'A chat service serves a large model. A small model from the same family drafts four tokens at a time. When the drafts match, each large-model pass yields several tokens, and answers arrive faster with the same text.'
 check:
   question: 'Why can speculative decoding make output slower?'

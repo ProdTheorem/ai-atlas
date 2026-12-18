@@ -28,6 +28,8 @@ predict:
       lane: without
     - text: 'The fleet finishes sooner, but the reviewer skims the backlog and some defects ship.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: 'A team runs six agents on six tickets and gets six pull requests in the time it took to review one. The reviewer starts skimming, and a pull request with a broken migration gets merged.'
 check:
   question: 'Your fleet writes code faster than you can review it. Name two ways to respond that do not just add reviewers.'

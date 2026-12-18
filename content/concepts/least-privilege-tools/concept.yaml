@@ -28,6 +28,8 @@ predict:
       lane: without
     - text: 'The allowlist blocks more: tools outside the list never run.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: 'A docs agent only needs to read the repo and open pull requests. Giving it just those tools means a prompt injection in a README cannot make it delete branches or push to main.'
 check:
   question: 'Least privilege is on, yet the agent still did damage with an allowed tool. How?'

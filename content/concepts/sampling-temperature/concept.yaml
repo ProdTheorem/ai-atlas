@@ -20,6 +20,8 @@ predict:
       lane: without
     - text: 'Higher temperature wastes fewer: variety stops runs repeating each other.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: 'For extracting invoice totals you want temperature 0, so the same input gives the same answer. For brainstorming ten product names you raise it, or the model repeats the same idea ten times.'
 check:
   question: 'You need varied ideas but also few nonsense answers. What do you do?'
