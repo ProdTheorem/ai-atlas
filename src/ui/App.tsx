@@ -12,6 +12,7 @@ import { AreasPage } from './NavPages.tsx'
 import { ProgressPage } from './ProgressPage.tsx'
 import { TrackPage, TracksPage } from './TracksPage.tsx'
 import { entrance, type Origin } from './motion.ts'
+import { isDone, useProgress, type Progress } from './progress.ts'
 import { trackConcepts, trackForGoal } from '../core/tracks.ts'
 
 type Props = { concepts: Map<string, Concept> }
@@ -23,10 +24,26 @@ function GoalRedirect() {
   return <Navigate replace to={to ? `/tracks/${to.track}#${to.anchor}` : '/tracks'} />
 }
 
+/** First lesson on the Start-here route that is not done yet (else its first). */
+export function startStop(ids: readonly string[], concepts: Map<string, Concept>, done: Progress) {
+  const have = ids.filter((id) => concepts.has(id))
+  return have.find((id) => !isDone(done, id)) ?? have[0]
+}
+
 function Home({ concepts }: Props) {
+  const progress = useProgress()
+  const start = startStop(paths[0]?.ids ?? [], concepts, progress)
   return (
-    <main>
-      <h1>AI Atlas</h1>
+    <main className="home">
+      <header className="home-top">
+        <h1>AI Atlas</h1>
+        <p>Pick a galaxy, then a star: how AI techniques work, and when they fail.</p>
+        {start && (
+          <Link to={`/c/${start}`} className="primary home-start" data-testid="start-here">
+            Start here →
+          </Link>
+        )}
+      </header>
       <Constellation concepts={concepts} path={paths[0]} people={practitioners} />
     </main>
   )

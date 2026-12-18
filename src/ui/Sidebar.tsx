@@ -7,7 +7,8 @@ import { Link, NavLink, useLocation, useMatch, useNavigate } from 'react-router-
 import type { Concept } from '../core/registry.ts'
 import { CATEGORIES, type Category } from '../core/schema.ts'
 import { AREA_COLOURS, areaLabel } from './areas.ts'
-import { isDone, useProgress } from './progress.ts'
+import { paths } from '../core/content.ts'
+import { isDone, useProgress, type Progress } from './progress.ts'
 import { ThemeSwitcher } from './ThemeSwitcher.tsx'
 import './sidebar.css'
 
@@ -26,6 +27,13 @@ export function areaTree(concepts: Map<string, Concept>) {
     id,
     concepts: [...concepts.values()].filter((c) => c.category === id),
   }))
+}
+
+/** The next lesson to do: first unfinished one on the Start-here route, else on any path, else any. */
+export function continueStop(concepts: Map<string, Concept>, progress: Progress) {
+  const order = [...paths.flatMap((p) => p.ids), ...concepts.keys()]
+  const id = order.find((i) => concepts.has(i) && !isDone(progress, i))
+  return id ? concepts.get(id) : undefined
 }
 
 /** The map URL that flies to an area. */
@@ -84,6 +92,7 @@ export function Sidebar({ concepts }: { concepts: Map<string, Concept> }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
+  const next = continueStop(concepts, progress)
   const doneIn = (cs: Concept[]) => cs.filter((c) => isDone(progress, c.id)).length
 
   const term = q.trim().toLowerCase()
@@ -172,7 +181,16 @@ export function Sidebar({ concepts }: { concepts: Map<string, Concept> }) {
             <span aria-current="page">{here.title}</span>
           </nav>
         )}
+        {next && (
+          <Link to={`/c/${next.id}`} className="side-continue" data-testid="side-continue">
+            <span className="side-continue-label">Continue</span>
+            <span>{next.title}</span>
+          </Link>
+        )}
         <nav aria-label="Sections" className="side-nav">
+          <Section id="learn" label="Learn">
+            <NavLink to="/tracks">Tracks</NavLink>
+          </Section>
           <Section id="explore" label="Explore">
             <NavLink
               to="/"
@@ -180,6 +198,14 @@ export function Sidebar({ concepts }: { concepts: Map<string, Concept> }) {
               className={() => (onPeople ? '' : loc.pathname === '/' ? 'active' : '')}
             >
               Map
+            </NavLink>
+            <NavLink
+              to="/?layer=people"
+              data-testid="side-people"
+              className={() => (onPeople ? 'active' : '')}
+              aria-current={onPeople ? 'page' : undefined}
+            >
+              People &amp; repos
             </NavLink>
             <NavLink to="/areas" end>
               Areas
@@ -227,26 +253,20 @@ export function Sidebar({ concepts }: { concepts: Map<string, Concept> }) {
                 </li>
               ))}
             </ul>
-            <NavLink
-              to="/?layer=people"
-              data-testid="side-people"
-              className={() => (onPeople ? 'active' : '')}
-              aria-current={onPeople ? 'page' : undefined}
-            >
-              People &amp; repos
-            </NavLink>
-            <NavLink to="/models">Choosing a model</NavLink>
           </Section>
-          <Section id="learn" label="Learn">
-            <NavLink to="/tracks">Tracks</NavLink>
+          <Section id="reference" label="Reference">
+            <NavLink to="/models">Choosing a model</NavLink>
           </Section>
           <Section id="you" label="You">
             <NavLink to="/progress" data-testid="side-progress">
               Your progress
             </NavLink>
-            <ThemeSwitcher />
           </Section>
         </nav>
+        <details className="side-settings">
+          <summary aria-label="Settings">⚙ Settings</summary>
+          <ThemeSwitcher />
+        </details>
       </aside>
     </>
   )

@@ -24,12 +24,13 @@ const sidebar = () => screen.getByRole('complementary', { name: 'Sidebar' })
 const first = [...concepts.values()][0]
 
 const SECTIONS = {
-  Explore: ['Map', 'Areas', 'People & repos', 'Choosing a model'],
   Learn: ['Tracks'],
+  Explore: ['Map', 'People & repos', 'Areas'],
+  Reference: ['Choosing a model'],
   You: ['Your progress'],
 }
 
-it('shows search on top, then Explore / Learn / You on every page; no Paths or goal items', () => {
+it('shows search on top, then Learn / Explore / Reference / You on every page; no Paths or goal items', () => {
   for (const url of ['/', '/tracks', '/areas', '/models', '/progress', `/c/${first.id}`]) {
     at(url)
     const side = within(sidebar())
@@ -99,4 +100,47 @@ it('on a concept page it shows area › concept and folds away', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Show sidebar' }))
   expect(sidebar().hasAttribute('data-folded')).toBe(false)
   expect(screen.getByRole('button', { name: 'Open menu' })).toBeTruthy() // narrow-screen menu
+})
+
+it('is open by default on the map and every page, with Continue first, then Tracks, Map, People, Areas', () => {
+  for (const url of ['/', '/tracks', `/c/${first.id}`]) {
+    at(url)
+    expect(sidebar().hasAttribute('data-folded')).toBe(false)
+    const side = within(sidebar())
+    const cont = side.getByTestId('side-continue')
+    expect(cont.textContent).toMatch(/^Continue/)
+    const order = [
+      cont,
+      side.getByRole('link', { name: 'Tracks' }),
+      side.getByRole('link', { name: 'Map' }),
+      side.getByTestId('side-people'),
+      side.getByRole('list', { name: 'Areas' }),
+      side.getByRole('link', { name: 'Choosing a model' }),
+      side.getByTestId('side-progress'),
+    ]
+    order
+      .slice(1)
+      .forEach((el, i) =>
+        expect(
+          order[i].compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy(),
+      )
+    cleanup()
+  }
+})
+
+it('only the current area is expanded, and the theme switcher lives in the footer settings', () => {
+  at(`/c/${first.id}`)
+  const open = sidebar().querySelectorAll('.side-tree details[open]')
+  expect(open.length).toBe(1)
+  const settings = sidebar().querySelector('details.side-settings')!
+  expect(within(settings as HTMLElement).getByRole('group', { name: 'Look' })).toBeTruthy()
+  expect(sidebar().querySelector('.side-nav .theme-switch')).toBeNull()
+})
+
+it('the map home leads with a Start here button into the first lesson', () => {
+  at('/')
+  const a = screen.getByTestId('start-here') as HTMLAnchorElement
+  expect(a.textContent).toMatch(/Start here/)
+  expect(a.getAttribute('href')).toMatch(/^\/c\//)
 })
