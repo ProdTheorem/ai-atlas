@@ -903,3 +903,8 @@ button.quiet,
   padding-bottom: 4px;
   mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
 }
+/* Lesson lanes sit side by side at laptop widths (#136): each lane may shrink to 300px and its scene scales with it. */
+.lanes svg {
+  max-width: 100%;
+  height: auto;
+}
