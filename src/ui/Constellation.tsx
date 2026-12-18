@@ -10,7 +10,7 @@ import type { Concept } from '../core/registry.ts'
 import { CATEGORIES, TIERS, type Category } from '../core/schema.ts'
 import { AREA_COLOURS, areaLabel } from './areas.ts'
 import { isDone, useProgress } from './progress.ts'
-import { backdrop, DEFAULT_STAR, Star, STAR_VARIANTS, type StarVariant } from './Star.tsx'
+import { backdrop, Star } from './Star.tsx'
 import { prefersReducedMotion } from './motion.ts'
 import { PEOPLE_K, PeopleOverlay, PeoplePanel, type Selection } from './PeopleLayer.tsx'
 import type { Practitioner } from '../core/practitioners.ts'
@@ -69,9 +69,6 @@ export function Constellation({
     setQs(next, { replace: !switching })
   }
   const select = (s: Selection) => setLayer(true, s)
-  const starParam = qs.get('star') as StarVariant | null
-  const star: StarVariant =
-    starParam && STAR_VARIANTS.includes(starParam) ? starParam : DEFAULT_STAR
   const [view, setView] = useState<'graph' | 'list'>(() =>
     qs.get('view') === 'list' ? 'list' : 'graph',
   )
@@ -232,7 +229,7 @@ export function Constellation({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [peopleOn])
 
-  // The current view as URL params; other params (such as ?star=) are kept.
+  // The current view as URL params; other params are kept.
   const mapParams = new URLSearchParams(qs)
   MAP_KEYS.forEach((key) => mapParams.delete(key))
   if (view === 'list') mapParams.set('view', 'list')
@@ -530,14 +527,21 @@ export function Constellation({
               data-zoom={detail ? 'detail' : 'areas'}
               style={{
                 background: theme.bg,
-                borderRadius: 12,
+                borderRadius: 'var(--radius)',
                 border: `0.5px solid ${theme.line}`,
                 touchAction: 'none',
                 cursor: 'grab',
               }}
             >
               {backdrop(W, H).map((b, i) => (
-                <circle key={`bg${i}`} cx={b.x} cy={b.y} r={b.r * s} fill="#fff" opacity={b.o} />
+                <circle
+                  key={`bg${i}`}
+                  cx={b.x}
+                  cy={b.y}
+                  r={b.r * s}
+                  fill="var(--sky-dot)"
+                  opacity={b.o}
+                />
               ))}
               {!detail &&
                 !peopleOn &&
@@ -602,8 +606,6 @@ export function Constellation({
                           y={pos.get(id)!.y}
                           r={4}
                           colour={col}
-                          variant={star}
-                          panel={theme.panel}
                           hollow={!isDone(progress, id)}
                         />
                       ))}
@@ -615,7 +617,7 @@ export function Constellation({
                       textAnchor="middle"
                       fontSize={20 * s}
                       fill={a.explored ? theme.text : theme.muted}
-                      fontFamily="system-ui, sans-serif"
+                      fontFamily="var(--font)"
                     >
                       {areaLabel(a.id)}
                     </text>
@@ -626,7 +628,7 @@ export function Constellation({
                         textAnchor="middle"
                         fontSize="13"
                         fill={theme.muted}
-                        fontFamily="system-ui, sans-serif"
+                        fontFamily="var(--font)"
                       >
                         {a.explored
                           ? `${a.ids.length} concept${a.ids.length > 1 ? 's' : ''}`
@@ -640,7 +642,7 @@ export function Constellation({
                         textAnchor="middle"
                         fontSize={13 * s}
                         fill={theme.muted}
-                        fontFamily="system-ui, sans-serif"
+                        fontFamily="var(--font)"
                       >
                         No lessons yet
                       </text>
@@ -677,7 +679,7 @@ export function Constellation({
                       y2={pb.y}
                       data-testid="edge"
                       stroke={onPath ? theme.violetSoft : theme.line}
-                      strokeWidth={(onPath ? 2.2 : 1) * s}
+                      style={{ strokeWidth: `calc(var(--link-w) * ${(onPath ? 2.2 : 1) * s}px)` }}
                       opacity={!(visible(a) && visible(b)) ? 0.1 : hover && !lit ? 0.2 : 1}
                     >
                       <title>{e.rel}</title>
@@ -732,8 +734,6 @@ export function Constellation({
                           y={p.y}
                           r={r}
                           colour={AREA_COLOURS[n.category]}
-                          variant={star}
-                          panel={theme.panel}
                           hollow={!isDone(progress, n.id)}
                         />
                       </g>
@@ -744,7 +744,7 @@ export function Constellation({
                         textAnchor="middle"
                         fontSize={13 * s}
                         fill={on && !dim(n.id) ? theme.text : theme.muted}
-                        fontFamily="system-ui, sans-serif"
+                        fontFamily="var(--font)"
                       >
                         {n.title}
                       </text>

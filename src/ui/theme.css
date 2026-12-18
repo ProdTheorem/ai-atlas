@@ -1,16 +1,4 @@
-/* Site theme: restrained dark purple, flat surfaces, no glow. Element selectors only, so markup stays plain. */
-:root {
-  --bg: #0f0a1f;
-  --surface: #1d1533;
-  --surface-2: #261b45;
-  --line: #3a2e63;
-  --line-2: #4a3a85;
-  --text: #e4dff7;
-  --muted: #9a90b5;
-  --accent: #8b6fe0;
-  --accent-soft: #c4b5fd;
-  color-scheme: dark;
-}
+/* Site theme: flat surfaces, no glow; every colour, font and spacing comes from themes.css tokens. Element selectors only, so markup stays plain. */
 * {
   box-sizing: border-box;
 }
@@ -18,11 +6,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font:
-    15px/1.6 system-ui,
-    -apple-system,
-    'Segoe UI',
-    sans-serif;
+  font: 15px/1.6 var(--font);
 }
 main {
   max-width: 1040px;
@@ -30,16 +14,22 @@ main {
   padding: 28px 20px 64px;
 }
 h1 {
-  font-size: 30px;
+  font-family: var(--head);
+  font-weight: var(--head-weight);
+  font-size: var(--h1-size);
   letter-spacing: -0.02em;
   line-height: 1.2;
   margin: 18px 0 8px;
 }
 h2 {
-  font-size: 20px;
+  font-family: var(--head);
+  font-weight: var(--head-weight);
+  font-size: var(--h2-size);
   margin: 32px 0 8px;
 }
 h3 {
+  font-family: var(--head);
+  font-weight: var(--head-weight);
   font-size: 16px;
   margin: 12px 0 6px;
 }
@@ -48,7 +38,7 @@ a {
   text-underline-offset: 3px;
 }
 a:hover {
-  color: #fff;
+  color: var(--text-strong);
 }
 small {
   color: var(--muted);
@@ -62,11 +52,11 @@ li::marker {
 }
 
 fieldset {
-  border: 1px solid var(--line);
-  border-radius: 14px;
+  border: var(--card-border);
+  border-radius: var(--radius);
   background: var(--surface);
-  padding: 14px 18px;
-  margin: 14px 0;
+  padding: calc(var(--pad) * 0.85) calc(var(--pad) * 1.1);
+  margin: calc(var(--gap) * 0.9) 0;
 }
 legend {
   color: var(--muted);
@@ -89,7 +79,7 @@ select {
   background: var(--bg);
   color: var(--text);
   border: 1px solid var(--line-2);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   padding: 4px 8px;
   font: inherit;
   font-size: 13px;
@@ -101,7 +91,7 @@ button {
   background: var(--surface-2);
   color: var(--text);
   border: 1px solid var(--line-2);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   padding: 5px 12px;
   font: inherit;
   font-size: 13px;
@@ -131,7 +121,7 @@ button:disabled {
 section[aria-label='Comparison scene'] > div[style] > div {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius);
   padding: 8px 16px 12px;
 }
 section[aria-label='Comparison scene'] h3 {
@@ -152,7 +142,7 @@ svg {
 [data-testid='results'] {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius);
   padding: 4px 18px 14px;
   margin-top: 16px;
 }
@@ -187,7 +177,7 @@ td[colspan] {
 details {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius);
   padding: 8px 18px;
   margin: 16px 0;
 }
@@ -203,9 +193,6 @@ article h1 + p {
 }
 
 /* UX pass 1: visible pressed, active, primary and focus states (critic feedback). */
-:root {
-  --line-2: #7a69bd;
-}
 button {
   transition:
     background 0.12s,
@@ -219,7 +206,7 @@ button:active:not(:disabled) {
 button[aria-pressed='true'] {
   background: var(--accent);
   border-color: var(--accent-soft);
-  color: #0f0a1f;
+  color: var(--on-accent);
   font-weight: 600;
 }
 button[aria-pressed='true']::before {
@@ -231,7 +218,7 @@ button[aria-pressed='true']:hover:not(:disabled) {
 button.primary {
   background: var(--accent);
   border-color: var(--accent-soft);
-  color: #0f0a1f;
+  color: var(--on-accent);
   font-weight: 600;
   padding: 5px 18px;
 }
@@ -318,10 +305,10 @@ svg * {
 }
 /* Difference column (#48): coloured by each metric's better direction; screen readers get the word. */
 td.diff-better {
-  color: #a8e0c0;
+  color: var(--ok-ink);
 }
 td.diff-worse {
-  color: #f0a8b8;
+  color: var(--bad-ink);
 }
 .example,
 .check {
@@ -356,7 +343,7 @@ a.button {
   background: var(--surface-2);
   color: var(--text);
   border: 1px solid var(--line-2);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   padding: 7px 14px;
   text-decoration: none;
 }
@@ -366,7 +353,7 @@ a.button:hover {
 a.button.primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--text-strong);
 }
 a.button small {
   opacity: 0.8;
@@ -461,7 +448,7 @@ footer {
   margin-top: 24px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   padding: 10px 14px;
 }
 .step-actions {
@@ -482,7 +469,7 @@ a.next-card {
   padding: 20px 22px;
   background: var(--surface-2);
   border: 1px solid var(--line-2);
-  border-radius: 10px;
+  border-radius: var(--radius);
   color: var(--text);
   text-decoration: none;
 }
@@ -542,7 +529,7 @@ button.link {
   list-style: none;
   padding: 4px 10px;
   border: 1px solid var(--line-2);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-size: 14px;
 }
 .filter summary::-webkit-details-marker {
@@ -564,7 +551,7 @@ button.link {
   min-width: 220px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   animation: popover-in 150ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 .filter-panel > div {
@@ -596,7 +583,7 @@ button.link {
   border-radius: 0;
 }
 .layer-toggle button:first-child {
-  border-radius: 6px 0 0 6px;
+  border-radius: var(--radius-sm) 0 0 6px;
 }
 .layer-toggle button:last-child {
   border-radius: 0 6px 6px 0;
@@ -614,9 +601,9 @@ button.link {
 }
 .people-panel {
   position: relative;
-  background: #1d1533;
-  border: 1px solid #3a2f55;
-  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   padding: 14px 16px;
   max-height: 70vh;
   overflow: auto;
@@ -632,7 +619,7 @@ button.link {
 }
 .people-meta,
 .people-panel .source {
-  color: #9a90b5;
+  color: var(--muted);
   font-size: 12px;
   margin: 4px 0;
 }
@@ -664,8 +651,8 @@ button.link {
   align-items: center;
   gap: 5px;
   padding: 2px 8px;
-  border: 1px solid #3a2f55;
-  border-radius: 999px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
   font-size: 12px;
   text-decoration: none;
 }

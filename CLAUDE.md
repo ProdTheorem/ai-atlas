@@ -37,6 +37,6 @@ A visual field guide to working with AI for practising engineers: trade-offs, fa
 ## Owner rules
 
 - Stop at 50% weekly usage.
-- Look: dark purple, flat, professional, no glow.
+- Look: flat, professional, no glow. Three themes (Refined dark purple = default, Paper atlas, Dusk ink) live as tokens in `src/ui/themes.css`; use `var(--…)`, never a hard-coded colour.
 - Never anything sensitive (secrets, settings, visibility, deploys, deleting data) without asking.
 - `owner-only` issues are for the owner to do.

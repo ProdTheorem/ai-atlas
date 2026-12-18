@@ -16,7 +16,7 @@ import { theme } from './renderers/pro.tsx'
 export const PEOPLE_K = 0.75
 /** At most this many lines from one practitioner, so the map stays readable. */
 export const MAX_LINES = 8
-const FONT = 'system-ui, sans-serif'
+const FONT = 'var(--font)'
 
 export type Selection = { who?: string; uses?: string }
 

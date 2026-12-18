@@ -155,7 +155,7 @@
   bottom: calc((var(--rows) - 1 - var(--to)) * 34px);
   height: 34px;
   border: 2px solid var(--accent-soft);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   pointer-events: none;
 }
 .reveal.wrong .reveal-pick {
@@ -258,7 +258,7 @@ input.timeline:active::-webkit-slider-thumb {
   padding: 6px 10px;
   background: var(--surface-2);
   border: 1px solid var(--line-2);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-size: 13px;
   pointer-events: none;
   animation: peek-in 150ms var(--ease-out) both;
@@ -300,7 +300,7 @@ input.timeline:active::-webkit-slider-thumb {
   list-style: none;
   background: var(--surface-2);
   border: 1px solid var(--line-2);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 .map-find li.none {
   padding: 6px 8px;
