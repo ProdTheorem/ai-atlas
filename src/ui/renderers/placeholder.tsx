@@ -1,6 +1,6 @@
 // Placeholder renderer (FR-8.3): plain circles, boxes and labels. No styling work until M5.
 import type { ActorState } from '../../core/state.ts'
-import type { Renderer } from './renderer.ts'
+import { sceneLabel, type Renderer } from './renderer.ts'
 
 const AGENT_Y = 50
 const BOX_Y = 150
@@ -27,7 +27,7 @@ export const placeholderRenderer: Renderer = {
         height={height}
         viewBox={`0 0 ${width} ${height}`}
         role="img"
-        aria-label={state.caption}
+        aria-label={sceneLabel(state)}
       >
         <defs>
           <marker
@@ -68,7 +68,7 @@ export const placeholderRenderer: Renderer = {
         {state.actors.map((a) => {
           const p = pos.get(a.id)!
           return (
-            <g key={a.id} transform={`translate(${p.x},${p.y})`} textAnchor="middle" fontSize="11">
+            <g key={a.id} transform={`translate(${p.x},${p.y})`} textAnchor="middle" fontSize="12">
               {a.kind === 'agent' ? (
                 <circle r="20" fill="white" stroke="black" />
               ) : (

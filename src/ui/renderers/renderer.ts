@@ -9,3 +9,9 @@ export interface Renderer {
   name: string
   draw(state: SceneState, viewport: Viewport): ReactNode
 }
+
+/** Accessible name for a scene: the caption plus every actor's status, so the picture is not caption-only. */
+export function sceneLabel(state: SceneState): string {
+  const who = state.actors.map((a) => `${a.id.replace(/-/g, ' ')}: ${a.status}`).join('; ')
+  return who ? `${state.caption} Status: ${who}.` : state.caption
+}

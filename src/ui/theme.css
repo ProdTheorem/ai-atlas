@@ -678,3 +678,9 @@ button.link {
   margin: 0;
   padding-left: 20px;
 }
+/* A visible ring on the focused star (the hit circle is the first child). */
+g[role='link']:focus-visible > circle:first-child {
+  stroke: var(--accent-soft);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
