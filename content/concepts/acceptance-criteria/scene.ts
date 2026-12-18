@@ -6,6 +6,16 @@ import type { Rng } from '../../../src/core/rng.ts'
 const ITEMS = 6
 const MAX_ATTEMPTS = 3
 const DEFECT_RATE = 0.4
+const WRITE_TICKS = 2,
+  WRITE_COST = 2,
+  CHECK_TICKS = 1,
+  CHECK_COST = 1
+const CATCH_BASE = 0.1,
+  CATCH_PER_POINT = 0.09,
+  CATCH_MAX = 0.95
+const STRICT_FROM = 6,
+  REJECT_PER_POINT = 0.1
+const pct = (x: number) => `${Math.round(x * 100)}%`
 const SHIPPED = 'ships with a defect'
 // Defects are drawn first, so both lanes see the same defects whatever the knob.
 const defectsOf = (rng: Rng) => Array.from({ length: ITEMS }, () => rng.next() < DEFECT_RATE)
@@ -17,7 +27,7 @@ function ungated(rng: Rng): SimEvent[] {
   ]
   defectsOf(rng).forEach((bad, i) => {
     const out = `output-${i + 1}`,
-      t = i * 2
+      t = i * WRITE_TICKS
     events.push(
       {
         t,
@@ -25,10 +35,10 @@ function ungated(rng: Rng): SimEvent[] {
         actor: a,
         target: out,
         caption: `agent writes ${out}`,
-        metrics: { cost: 2 },
+        metrics: { cost: WRITE_COST },
       },
       {
-        t: t + 2,
+        t: t + WRITE_TICKS,
         kind: 'done',
         actor: a,
         target: out,
@@ -36,14 +46,19 @@ function ungated(rng: Rng): SimEvent[] {
       },
     )
   })
-  events.push({ t: ITEMS * 2, kind: 'done', actor: a, caption: 'Done: nothing was checked' })
+  events.push({
+    t: ITEMS * WRITE_TICKS,
+    kind: 'done',
+    actor: a,
+    caption: 'Done: nothing was checked',
+  })
   return events
 }
 
 function gated(rng: Rng, k: { strictness: number }): SimEvent[] {
   const a = 'agent'
-  const catchRate = Math.min(0.95, 0.1 + 0.09 * k.strictness) // vague criteria miss most defects
-  const falseReject = Math.max(0, k.strictness - 6) * 0.1 // over-strict criteria reject good work
+  const catchRate = Math.min(CATCH_MAX, CATCH_BASE + CATCH_PER_POINT * k.strictness) // vague criteria miss most defects
+  const falseReject = Math.max(0, k.strictness - STRICT_FROM) * REJECT_PER_POINT // over-strict criteria reject good work
   const events: SimEvent[] = [
     {
       t: 0,
@@ -64,12 +79,12 @@ function gated(rng: Rng, k: { strictness: number }): SimEvent[] {
         target: out,
         caption:
           attempt === 1 ? `agent writes ${out}` : `agent reworks ${out} (attempt ${attempt})`,
-        metrics: { cost: 2, rework: attempt > 1 ? 1 : 0 },
+        metrics: { cost: WRITE_COST, rework: attempt > 1 ? 1 : 0 },
       })
-      t += 2
+      t += WRITE_TICKS
       const rejects = bad ? rng.next() < catchRate : rng.next() < falseReject
       const last = attempt === MAX_ATTEMPTS
-      const cost = { cost: 1, defectsCaught: bad && rejects ? 1 : 0 }
+      const cost = { cost: CHECK_COST, defectsCaught: bad && rejects ? 1 : 0 }
       if (!rejects) {
         events.push(
           gate(
@@ -81,13 +96,13 @@ function gated(rng: Rng, k: { strictness: number }): SimEvent[] {
           ),
         )
         events.push({
-          t: t + 1,
+          t: t + CHECK_TICKS,
           kind: 'done',
           actor: a,
           target: out,
           caption: bad ? `${out} ${SHIPPED}` : `${out} ships, and it is fine`,
         })
-        t += 1
+        t += CHECK_TICKS
         break
       }
       events.push(
@@ -99,7 +114,7 @@ function gated(rng: Rng, k: { strictness: number }): SimEvent[] {
           cost,
         ),
       )
-      t += 1
+      t += CHECK_TICKS
       bad = false // rework fixes the defect
       if (last) {
         events.push({
@@ -178,10 +193,10 @@ export default defineScene({
     },
   },
   assumptions: [
-    `Toy model, not a benchmark: ${ITEMS} outputs, each with a ${DEFECT_RATE * 100}% chance of a defect, 2 ticks and 1 cost per tick to write`,
-    'A gate check costs 1 tick and 1 unit; a failed check sends the output back for 2 ticks and 2 units of rework',
-    'Chance the gate catches a defect = 10% + 9% per strictness point (max 95%)',
-    'Above strictness 6, the gate also rejects good outputs: 10% more per point',
+    `Toy model, not a benchmark: ${ITEMS} outputs, each with a ${pct(DEFECT_RATE)} chance of a defect; writing takes ${WRITE_TICKS} ticks and costs ${WRITE_COST} units per write`,
+    `A gate check takes ${CHECK_TICKS} tick and costs ${CHECK_COST} unit; a failed check sends the output back for a rework write (${WRITE_TICKS} ticks, ${WRITE_COST} units, counted as 1 rework)`,
+    `Chance the gate catches a defect = ${pct(CATCH_BASE)} + ${pct(CATCH_PER_POINT)} per strictness point (max ${pct(CATCH_MAX)})`,
+    `Above strictness ${STRICT_FROM}, the gate also rejects good outputs: ${pct(REJECT_PER_POINT)} more per point`,
     `After ${MAX_ATTEMPTS} attempts an output ships anyway (the rework loop is capped)`,
     'Rework always fixes the defect it was sent back for',
   ],

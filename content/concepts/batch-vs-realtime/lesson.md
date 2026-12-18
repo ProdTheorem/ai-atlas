@@ -8,7 +8,7 @@ Use batch for bulk work nobody is waiting on: labelling, evaluations, backfills,
 
 # Watch for
 
-- Cost per request against wait per request.
+- Cost per request against wait per request (wait is in seconds; one hour is 3600).
 - Interactive requests sent to batch: cheap, but the user waits.
 - Batch turnaround is a window, not a promise of speed. Resubmit failed items; do not retry in a tight loop.
 

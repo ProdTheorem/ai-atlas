@@ -5,7 +5,8 @@ import type { Rng } from '../../../src/core/rng.ts'
 const REQUESTS = 8,
   FULL = 10,
   DISCOUNT = 0.5,
-  LIVE_WAIT = 1 // seconds
+  LIVE_WAIT = 1, // seconds
+  SECONDS_PER_HOUR = 3600 // all latency is in seconds
 type K = { urgent: number; window: number; volume: number }
 const draws = (rng: Rng) => Array.from({ length: REQUESTS }, () => rng.next())
 
@@ -39,7 +40,7 @@ function batch(rng: Rng, k: K): SimEvent[] {
   draws(rng).forEach((r, i) => {
     const call = `req-${i + 1}`,
       urgent = r < k.urgent / 10,
-      wait = k.window * 60
+      wait = k.window * SECONDS_PER_HOUR
     events.push({
       t: i,
       kind: 'done',
@@ -101,7 +102,7 @@ export default defineScene({
   assumptions: [
     `Toy model, not a benchmark or a price list: ${REQUESTS} requests, base cost ${FULL} units each`,
     `Batch costs ${DISCOUNT * 100}% of realtime; real discounts and turnaround vary by provider and change`,
-    `A realtime call answers in ${LIVE_WAIT} second; latency is in minutes for batch (window x 60) and seconds for realtime, shown as raw numbers`,
+    `Latency is in seconds in both lanes: a realtime call answers in ${LIVE_WAIT} second; a batch request waits the window in hours x ${SECONDS_PER_HOUR} (4 hours = 14400 seconds)`,
     'Every batch request waits the full window; real batches may finish earlier',
     'Each request has a chance of 10% per urgent point of having a user waiting; such a request counts as rework',
     'Answer quality is the same in both lanes',
