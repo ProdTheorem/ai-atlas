@@ -21,7 +21,7 @@
   }
 }
 .fade-in {
-  animation: fade-in 150ms linear both;
+  animation: fade-in 90ms linear both;
 }
 @keyframes fade-in {
   from {
@@ -30,7 +30,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .zoom-in {
-    animation: fade-in 150ms linear both;
+    animation: fade-in 90ms linear both;
   }
 }
 
@@ -88,7 +88,7 @@
 @media (prefers-reduced-motion: reduce) {
   .lesson .step:not([hidden]),
   .lesson[data-dir='back'] .step:not([hidden]) {
-    animation: fade-in 150ms linear both;
+    animation: fade-in 90ms linear both;
   }
   .lesson .progress::after {
     transition: none;
@@ -193,7 +193,7 @@
 /* Scene playback (issue #110): pieces ease between positions; a draggable timeline. */
 .scene-actor {
   transition: transform 300ms var(--ease-out);
-  animation: fade-in 200ms linear both;
+  animation: fade-in 90ms linear both;
 }
 .scene-actor rect,
 .scene-actor circle,
@@ -277,7 +277,7 @@ input.timeline:active::-webkit-slider-thumb {
 }
 @media (prefers-reduced-motion: reduce) {
   .star-peek {
-    animation: fade-in 150ms linear both;
+    animation: fade-in 90ms linear both;
   }
 }
 

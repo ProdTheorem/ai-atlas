@@ -29,15 +29,6 @@ export function Star({
         strokeWidth={hollow ? Math.max(k, 0.8) : 'var(--node-stroke-w)'}
         style={hollow ? undefined : { strokeWidth: `calc(var(--node-stroke-w) * ${r / 7}px)` }}
       />
-      {hollow && (
-        <path
-          className="star-slash"
-          d={`M${x - r * 0.55},${y + r * 0.55} L${x + r * 0.55},${y - r * 0.55}`}
-          stroke={colour}
-          strokeWidth={Math.max(k, 0.8)}
-          style={{ display: 'var(--node-slash)' }}
-        />
-      )}
     </g>
   )
 }

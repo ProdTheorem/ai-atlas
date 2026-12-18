@@ -54,27 +54,29 @@ export function ProgressPage({
 
       <section aria-labelledby="pp-badges">
         <h2 id="pp-badges">Badges</h2>
-        {badges.length ? (
-          <ul className="pp-badges">
-            {badges.map((b) => (
-              <li
-                key={`${b.kind}-${b.id}`}
-                className="pp-badge fade-in"
-                data-testid={`badge-${b.id}`}
-                style={
-                  {
-                    '--c': (b.kind === 'Area' && AREA_COLOURS[b.id as Category]) || 'var(--accent)',
-                  } as CSSProperties
-                }
-              >
-                <span aria-hidden="true">✓</span> {b.title}
-                <small> · {b.kind} complete</small>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="side-muted">Finish every lesson in an area to earn its badge.</p>
-        )}
+        <ul className="pp-badges">
+          {[
+            ...areas.map((a) => ({ ...a, kind: 'Area' })),
+            ...trackCounts.map((t) => ({ ...t, kind: 'Track' })),
+          ].map((b) => (
+            <li
+              key={`${b.kind}-${b.id}`}
+              className={b.complete ? 'pp-badge fade-in' : 'pp-badge pp-badge-todo'}
+              data-testid={b.complete ? `badge-${b.id}` : `badge-todo-${b.id}`}
+              style={
+                {
+                  '--c': (b.kind === 'Area' && AREA_COLOURS[b.id as Category]) || 'var(--accent)',
+                } as CSSProperties
+              }
+            >
+              <span aria-hidden="true">{b.complete ? '✓' : '○'}</span> {b.title}
+              <small>
+                {' '}
+                · {b.kind} {b.complete ? 'complete' : 'not yet earned'}
+              </small>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section aria-labelledby="pp-milestones">
