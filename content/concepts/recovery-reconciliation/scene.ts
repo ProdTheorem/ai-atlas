@@ -128,6 +128,7 @@ export default defineScene({
       { label: 'Show the failure case: a concurrent run races the check', knob: 'race', value: 10 },
     ],
     metrics: ['ticks', 'cost', 'rework'],
+    metricLabels: { rework: 'Duplicate PRs' },
     verdict: ({ blind: a, reconciling: b }) => {
       const [x, y] = [duplicates(a), duplicates(b)]
       const note = `Duplicates: ${x} with blind retry, ${y} with the id check.`

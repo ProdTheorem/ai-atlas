@@ -24,7 +24,7 @@ hook: 'An agent that passes once may fail the next run, so one run can approve a
 watchHint: 'Compare wrong verdicts in each lane: one run decides on one coin flip, k runs vote.'
 predict:
   prompt: 'Six changes, some truly good and some truly bad. Which lane gets more verdicts wrong?'
-  metric: defectsCaught
+  metric: rework
   choices:
     - text: 'One run gets more wrong: a lucky pass or unlucky fail decides.'
       lane: without

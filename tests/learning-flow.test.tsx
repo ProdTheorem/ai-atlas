@@ -32,10 +32,11 @@ it('learning fields are optional', () => {
 it('prediction is revealed in the results table, with the check answer hidden', () => {
   page('/c/swarm-vs-single')
   expect(screen.getByText('A real case')).toBeTruthy()
-  expect(screen.getByText('Show answer').closest('details')!.open).toBe(false)
+  expect(screen.getByTestId('check-choices').querySelectorAll('button').length).toBeGreaterThan(1)
   fireEvent.click(screen.getByLabelText(/^About the same/))
   const step = screen.getByRole('button', { name: 'Step forward' })
   for (let i = 0; i < 200 && !(step as HTMLButtonElement).disabled; i++) fireEvent.click(step)
+  fireEvent.click(screen.getByTestId('continue')) // to Result: the reveal plays there
   expect(screen.getByTestId('prediction-row').textContent).toMatch(
     /You picked About the same.*actual/,
   )

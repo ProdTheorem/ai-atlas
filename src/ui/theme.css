@@ -769,3 +769,66 @@ main.home .map > svg {
     opacity: 0.85;
   }
 }
+
+/* Lesson flow (issue #135): pick beat, outcome chip, expandable prose, Check choices. */
+.pick-beat {
+  margin: 8px 0;
+  padding: 6px 12px;
+  border-left: 3px solid var(--accent-soft);
+  background: var(--surface);
+  animation: fade-in 250ms var(--ease-out) both;
+}
+.outcome-chip {
+  display: inline-block;
+  margin: 8px 0;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--ok-line);
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+  animation: fade-in 250ms var(--ease-out) both;
+}
+.outcome-chip.wrong {
+  border-color: var(--bad-line);
+  background: var(--bad-bg);
+  color: var(--bad-ink);
+}
+details.more {
+  margin: 6px 0;
+  padding: 6px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+details.more summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.check-choices {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  max-width: 640px;
+}
+.check-choice {
+  width: 100%;
+  text-align: left;
+  white-space: normal;
+}
+.check-choice.right {
+  border-color: var(--ok-line);
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+}
+.check-choice.wrong {
+  border-color: var(--bad-line);
+  background: var(--bad-bg);
+  color: var(--bad-ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pick-beat,
+  .outcome-chip {
+    animation: none;
+  }
+}

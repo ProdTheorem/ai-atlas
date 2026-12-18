@@ -8,6 +8,7 @@ import type { Concept } from '../core/registry.ts'
 import { CATEGORIES, type Category } from '../core/schema.ts'
 import { AREA_COLOURS, areaLabel } from './areas.ts'
 import { paths } from '../core/content.ts'
+import { nextUnfinished } from '../core/tracks.ts'
 import { isDone, useProgress, type Progress } from './progress.ts'
 import { ThemeSwitcher } from './ThemeSwitcher.tsx'
 import './sidebar.css'
@@ -32,7 +33,10 @@ export function areaTree(concepts: Map<string, Concept>) {
 /** The next lesson to do: first unfinished one on the Start-here route, else on any path, else any. */
 export function continueStop(concepts: Map<string, Concept>, progress: Progress) {
   const order = [...paths.flatMap((p) => p.ids), ...concepts.keys()]
-  const id = order.find((i) => concepts.has(i) && !isDone(progress, i))
+  const id = nextUnfinished(
+    order.filter((i) => concepts.has(i)),
+    (i) => isDone(progress, i),
+  )
   return id ? concepts.get(id) : undefined
 }
 

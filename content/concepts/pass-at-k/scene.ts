@@ -48,7 +48,7 @@ function judge(rng: Rng, flake: number, runsPer: number, intro: string): SimEven
         name,
         accept,
         `${name} ${accept ? 'accepted' : 'rejected'}: ${right ? RIGHT : WRONG}`,
-        !accept && !c.good ? { defectsCaught: 1 } : undefined,
+        right ? undefined : { rework: 1 },
       ),
     )
     t += 1
@@ -108,7 +108,8 @@ export default defineScene({
       { label: 'Show the failure case: k too small', knob: 'runs', value: 1 },
       { label: 'Show the failure case: flaky grader', knob: 'flake', value: 4 },
     ],
-    metrics: ['ticks', 'cost', 'defectsCaught'],
+    metrics: ['ticks', 'cost', 'rework'],
+    metricLabels: { rework: 'Wrong verdicts (lower is better)' },
     verdict: (t) => {
       const [x, y] = [wrongCalls(t.oneRun), wrongCalls(t.kRuns)]
       const note = `Wrong verdicts: ${x} with one run, ${y} with k runs.`

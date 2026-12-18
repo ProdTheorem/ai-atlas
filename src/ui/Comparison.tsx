@@ -13,6 +13,7 @@ import { stateAt } from '../core/state.ts'
 import { prefersReducedMotion } from './motion.ts'
 import { renderers } from './renderers/index.ts'
 import { Reveal } from './Reveal.tsx'
+import { lessonKey } from './keys.ts'
 
 const TICK_MS = 600
 const SEEDS = 20
@@ -46,6 +47,8 @@ const val = (m: Partial<Record<MetricName, number>>, k: MetricName) => m[k] ?? 0
 const direction = (k: MetricName, a: number, b: number) =>
   a === b ? 'same' : (METRIC_BETTER[k] === 'higher') === b > a ? 'better' : 'worse'
 const TIE = 'tie'
+/** Drop a trailing full stop so labels can sit inside a sentence. */
+const bare = (s: string) => s.replace(/[.\s]+$/, '')
 
 /** The concept page's steps. The scene owns Predict, Watch and Result; the page owns the rest. */
 export type Step = 'hook' | 'predict' | 'watch' | 'result' | 'check' | 'next'
@@ -106,6 +109,8 @@ export function Comparison({
   const lanes = Object.entries(timelines)
   const end = Math.max(...lanes.map(([, tl]) => tl.metrics.ticks))
   const finished = tick >= end
+  const finishedRef = useRef(finished)
+  finishedRef.current = finished
 
   useEffect(() => {
     const next = new URLSearchParams(params)
@@ -139,6 +144,14 @@ export function Comparison({
   }, [playing, tick, finished])
   useEffect(() => onFinished?.(finished), [finished]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (latest.current.step === 'watch' && !finishedRef.current && lessonKey(e) === 'forward')
+        go(latest.current.end)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const set = (name: string, v: number) => setKnobs({ ...k, [name]: v })
   // Reduced motion: Start/Play steps once per press and never autoplays.
   const go = (t: number) => {
@@ -147,6 +160,7 @@ export function Comparison({
   }
   const pres = scene.presentation
   const [a, b] = lanes.map(([, tl]) => tl)
+  const label = (m: string) => pres?.metricLabels?.[m as MetricName] ?? METRIC_LABEL[m] ?? m
   const short = (n: string) => (pres?.laneLabels[n] ?? n).replace(/ \(.*\)$/, '')
   const [many, setMany] = useState<Record<string, Partial<Record<MetricName, number>>> | null>(null)
   useEffect(() => setMany(null), [knobs, scene])
@@ -163,7 +177,9 @@ export function Comparison({
   }
   // Predict-then-reveal: the reader picks the lane that comes out ahead on one metric before Start.
   const metric = predict?.metric ?? 'ticks'
-  const metricName = (METRIC_LABEL[metric] ?? metric).replace(/ \(.*\)$/, '').toLowerCase()
+  const metricName = label(metric)
+    .replace(/ \(.*\)$/, '')
+    .toLowerCase()
   const prompt =
     predict?.prompt ?? `Before you press Start: which lane will do better on ${metricName}?`
   const actual =
@@ -223,7 +239,7 @@ export function Comparison({
     'Tip: go back and pick a prediction first, so the results can show how close you were. You can still watch without one.'
   const announce = nudge
     ? nudgeText
-    : playing || tick < 0
+    : step !== 'watch' || playing || tick < 0
       ? ''
       : finished
         ? `Finished. ${pres?.verdict(timelines) ?? ''}`
@@ -237,6 +253,24 @@ export function Comparison({
               return `${short(name)}: ${text}`
             })
             .join(' ')
+  const failureRow = (repredict: boolean) =>
+    pres && pres.failures.length > 0 ? (
+      <div role="group" aria-label="Failure cases" className="row failures">
+        <span>Try a failure case:</span>
+        {pres.failures.map((f) => (
+          <button
+            key={f.label}
+            aria-pressed={k[f.knob] === f.value}
+            onClick={() => {
+              setKnobs({ ...k, [f.knob]: f.value })
+              if (repredict) onStep('predict') // predict again for the new setup
+            }}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+    ) : null
   return (
     <section aria-label="Comparison scene">
       <p className="sr-only" role="status" aria-live="polite" aria-atomic="true" data-testid="live">
@@ -274,6 +308,12 @@ export function Comparison({
         <h2 id="step-watch" tabIndex={-1}>
           Watch
         </h2>
+        {guess && (
+          <p className="pick-beat" data-testid="pick-beat">
+            <span aria-hidden="true">●</span> Locked in: {bare(choiceLabel(guess))}.{' '}
+            {tick < 0 ? 'Press Start to see if you are right.' : 'Watch to see if you are right.'}
+          </p>
+        )}
         {hint && <div className="watch-hint">{hint}</div>}
         {nudge && <p className="nudge">{nudgeText}</p>}
         <div role="group" aria-label="Playback">
@@ -282,6 +322,9 @@ export function Comparison({
           </button>
           <button onClick={() => go(tick + 1)} disabled={finished}>
             Step forward
+          </button>
+          <button onClick={() => go(end)} disabled={finished} data-testid="skip-end">
+            Skip to end
           </button>
           <input
             type="range"
@@ -301,6 +344,7 @@ export function Comparison({
           </strong>
           <small className="toy">Toy model: an illustration, not a benchmark</small>
         </div>
+        {failureRow(false)}
       </div>
 
       <div
@@ -342,7 +386,18 @@ export function Comparison({
               <p className="verdict">
                 <strong>{pres?.verdict(timelines) ?? ''}</strong>
               </p>
-              {
+              {guess && (
+                <p
+                  className={`outcome-chip ${guess === actual ? 'right' : 'wrong'}`}
+                  data-testid="outcome-chip"
+                >
+                  <span aria-hidden="true">{guess === actual ? '✓' : '✗'}</span>{' '}
+                  {guess === actual
+                    ? `You called it: ${bare(choiceLabel(actual))}.`
+                    : `You picked ${bare(choiceLabel(guess))}. The answer: ${bare(choiceLabel(actual))}.`}
+                </p>
+              )}
+              {step === 'result' && (
                 <Reveal
                   rows={[
                     ...lanes.map(([n, tl]) => ({
@@ -356,14 +411,14 @@ export function Comparison({
                   ]}
                   winner={actual}
                   guess={guess}
-                  metricName={METRIC_LABEL[metric] ?? metric}
+                  metricName={label(metric)}
                   summary={
                     guess
-                      ? `You picked ${choiceLabel(guess)}${predict?.choices ? '' : ` to do better on ${metricName}`}; actual: ${choiceLabel(actual)}.`
+                      ? `You picked ${bare(choiceLabel(guess))}${predict?.choices ? '' : ` to do better on ${metricName}`}; actual: ${bare(choiceLabel(actual))}.`
                       : undefined
                   }
                 />
-              }
+              )}
               <table>
                 <thead>
                   <tr>
@@ -374,23 +429,25 @@ export function Comparison({
                   </tr>
                 </thead>
                 <tbody>
-                  {metricsShown.map((m) => (
-                    <tr key={m}>
-                      <th>{METRIC_LABEL[m] ?? m}</th>
-                      <td>{val(a.metrics, m)}</td>
-                      <td>{val(b.metrics, m)}</td>
-                      <td
-                        className={`diff-${direction(m, val(a.metrics, m), val(b.metrics, m))}`}
-                        data-testid={`diff-${m}`}
-                      >
-                        {sign(val(b.metrics, m) - val(a.metrics, m))}
-                        <span className="sr-only">
-                          {' '}
-                          ({direction(m, val(a.metrics, m), val(b.metrics, m))})
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
+                  {metricsShown
+                    .filter((m) => m !== metric || metricsShown.length < 2) // the bars above show this one
+                    .map((m) => (
+                      <tr key={m}>
+                        <th>{label(m)}</th>
+                        <td>{val(a.metrics, m)}</td>
+                        <td>{val(b.metrics, m)}</td>
+                        <td
+                          className={`diff-${direction(m, val(a.metrics, m), val(b.metrics, m))}`}
+                          data-testid={`diff-${m}`}
+                        >
+                          {sign(val(b.metrics, m) - val(a.metrics, m))}
+                          <span className="sr-only">
+                            {' '}
+                            ({direction(m, val(a.metrics, m), val(b.metrics, m))})
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
                 </tbody>
               </table>
             </>
@@ -480,7 +537,7 @@ export function Comparison({
               <tbody>
                 {metricsShown.map((m) => (
                   <tr key={m}>
-                    <th>{METRIC_LABEL[m] ?? m}</th>
+                    <th>{label(m)}</th>
                     <td>{val(many[lanes[0][0]], m).toFixed(1)}</td>
                     <td>{val(many[lanes[1][0]], m).toFixed(1)}</td>
                   </tr>
@@ -493,7 +550,7 @@ export function Comparison({
             <dl>
               {metricsShown.map((m) => (
                 <div key={m}>
-                  <dt>{METRIC_LABEL[m] ?? m}</dt>
+                  <dt>{label(m)}</dt>
                   <dd>{METRIC_HELP[m] ?? ''}</dd>
                 </div>
               ))}
@@ -512,23 +569,7 @@ export function Comparison({
 
       <div className="step" hidden={step !== 'next'}>
         {finale}
-        {pres && pres.failures.length > 0 && (
-          <div role="group" aria-label="Failure cases" className="row failures">
-            <span>Try a failure case:</span>
-            {pres.failures.map((f) => (
-              <button
-                key={f.label}
-                aria-pressed={k[f.knob] === f.value}
-                onClick={() => {
-                  setKnobs({ ...k, [f.knob]: f.value })
-                  onStep('predict') // predict again for the new setup
-                }}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
-        )}
+        {failureRow(true)}
       </div>
     </section>
   )

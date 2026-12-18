@@ -8,14 +8,18 @@ import type { Practitioner } from '../core/practitioners.ts'
 import type { Concept } from '../core/registry.ts'
 import {
   goalAnchor,
+  nextUnfinished,
+  pickReasons,
   PICKER,
   recommendTrack,
   trackSections,
+  trackProgress,
   trackStats,
   type Track,
 } from '../core/tracks.ts'
 import { AREA_COLOURS, areaLabel } from './areas.ts'
 import { prefersReducedMotion } from './motion.ts'
+import { isDone, useProgress } from './progress.ts'
 import './tracks.css'
 
 type Props = { concepts: Map<string, Concept>; goals: Goal[]; tracks: Track[] }
@@ -32,8 +36,29 @@ function Areas({ areas }: { areas: Concept['category'][] }) {
   )
 }
 
-function Picker({ tracks }: { tracks: Track[] }) {
-  const [answers, setAnswers] = useState<(number | undefined)[]>([])
+/** "n of N" with a thin bar; the bar is decoration, the words carry the meaning. */
+function Meter({ done, total }: { done: number; total: number }) {
+  return (
+    <div className="track-meter" data-testid="track-meter">
+      <span>
+        {done} of {total} done
+      </span>
+      <span className="track-bar" aria-hidden="true">
+        <span style={{ width: `${total ? (100 * done) / total : 0}%` }} />
+      </span>
+    </div>
+  )
+}
+
+function Picker({
+  answers,
+  setAnswers,
+  tracks,
+}: {
+  answers: (number | undefined)[]
+  setAnswers: (f: (a: (number | undefined)[]) => (number | undefined)[]) => void
+  tracks: Track[]
+}) {
   const pick = recommendTrack(
     answers,
     tracks.map((t) => t.id),
@@ -41,7 +66,7 @@ function Picker({ tracks }: { tracks: Track[] }) {
   const track = tracks.find((t) => t.id === pick)
   return (
     <section aria-label="Help me choose" className="track-picker">
-      <h2>Help me choose</h2>
+      <h2>Not sure? Answer 3 questions</h2>
       {PICKER.map((q, i) => (
         <fieldset key={q.id}>
           <legend>{q.question}</legend>
@@ -61,6 +86,10 @@ function Picker({ tracks }: { tracks: Track[] }) {
       {track && (
         <p role="status" className="track-pick fade-in" key={track.id}>
           Try <Link to={`/tracks/${track.id}`}>{track.title}</Link>: {track.role}
+          <br />
+          <span className="side-muted">
+            It matches: {pickReasons(answers, track.id).join('; ')}.
+          </span>
         </p>
       )}
     </section>
@@ -68,15 +97,23 @@ function Picker({ tracks }: { tracks: Track[] }) {
 }
 
 export function TracksPage({ concepts, goals, tracks }: Props) {
+  const progress = useProgress()
+  const [answers, setAnswers] = useState<(number | undefined)[]>([])
+  const pick = recommendTrack(
+    answers,
+    tracks.map((t) => t.id),
+  )
   return (
     <main className="tracks fade-in">
       <h1>Tracks</h1>
       <p>Choose a specialization. Each track strings goal paths together, novice to expert.</p>
+      <Picker answers={answers} setAnswers={setAnswers} tracks={tracks} />
       <ul className="track-cards">
         {tracks.map((t) => {
           const s = trackStats(t, goals, concepts)
           return (
-            <li key={t.id} className="track-card">
+            <li key={t.id} className="track-card" data-recommended={t.id === pick ? '' : undefined}>
+              {t.id === pick && <p className="track-badge">Recommended for you</p>}
               <h2>
                 <Link to={`/tracks/${t.id}`}>{t.title}</Link>
               </h2>
@@ -91,11 +128,11 @@ export function TracksPage({ concepts, goals, tracks }: Props) {
               <p className="track-meta">
                 {s.lessons} lessons · {s.time}
               </p>
+              <Meter {...trackProgress(t, goals, concepts, (id) => isDone(progress, id))} />
             </li>
           )
         })}
       </ul>
-      <Picker tracks={tracks} />
     </main>
   )
 }
@@ -107,6 +144,7 @@ export function TrackPage({
   people = [],
 }: Props & { people?: Practitioner[] }) {
   const id = useParams().id
+  const progress = useProgress()
   const hash = useLocation().hash.slice(1)
   const track = tracks.find((t) => t.id === id)
   // Scroll to a goal's section (`#goal-<id>`); jump instead of glide under reduced motion.
@@ -125,6 +163,10 @@ export function TrackPage({
       </main>
     )
   const s = trackStats(track, goals, concepts)
+  const tp = trackProgress(track, goals, concepts, (cid) => isDone(progress, cid))
+  const nextId = nextUnfinished(tp.ids, (cid) => isDone(progress, cid))
+  const nextTitle = nextId ? concepts.get(nextId)?.title : undefined
+  const state = { track: track.id }
   return (
     <main className="track fade-in">
       <p className="side-muted">
@@ -136,6 +178,14 @@ export function TrackPage({
         {s.lessons} lessons · {s.time}
       </p>
       <Areas areas={s.areas} />
+      <Meter done={tp.done} total={tp.total} />
+      {nextId ? (
+        <Link to={`/c/${nextId}`} state={state} className="button primary track-continue">
+          {tp.done ? 'Continue' : 'Start'}: {nextTitle}
+        </Link>
+      ) : (
+        tp.total > 0 && <p className="track-done">Track complete. Pick any lesson to revisit it.</p>
+      )}
       <ol aria-label="Track path" className="goal-path">
         {trackSections(track, goals).map((sec) => {
           const goal = goals.find((g) => g.id === sec.goal)
@@ -152,21 +202,50 @@ export function TrackPage({
             >
               <h2>{sec.title}</h2>
               {sec.aim && <p className="side-muted">{sec.aim}</p>}
-              {sec.stages.map((st) => (
-                <div key={st.stage} className="goal-stage">
-                  <h3>{st.title}</h3>
+              {sec.stages.map((st, si) => {
+                // Later stages stay folded (titles only) until the stage before is finished.
+                const earlier = sec.stages.slice(0, si).flatMap((x) => x.ids)
+                const locked = earlier.some((cid) => !isDone(progress, cid) && concepts.has(cid))
+                const body = (
                   <ol>
                     {st.ids.map((cid) => (
                       <li key={cid}>
-                        <Link to={`/c/${cid}`}>{concepts.get(cid)?.title ?? cid}</Link>
+                        {isDone(progress, cid) && (
+                          <span className="lesson-check" role="img" aria-label="Done">
+                            ✓
+                          </span>
+                        )}
+                        <Link to={`/c/${cid}`} state={state}>
+                          {concepts.get(cid)?.title ?? cid}
+                        </Link>
                         {concepts.get(cid) && (
                           <span className="side-muted">: {concepts.get(cid)!.takeaway}</span>
                         )}
                       </li>
                     ))}
                   </ol>
-                </div>
-              ))}
+                )
+                return (
+                  <div key={st.stage} className="goal-stage">
+                    {locked ? (
+                      <details>
+                        <summary>
+                          <h3>
+                            {st.title}{' '}
+                            <small className="side-muted">({st.ids.length} lessons)</small>
+                          </h3>
+                        </summary>
+                        {body}
+                      </details>
+                    ) : (
+                      <>
+                        <h3>{st.title}</h3>
+                        {body}
+                      </>
+                    )}
+                  </div>
+                )
+              })}
               {who.length > 0 && (
                 <p className="track-who">
                   Who does this:{' '}
