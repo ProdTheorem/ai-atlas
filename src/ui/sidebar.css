@@ -286,3 +286,13 @@
   color: var(--muted);
   font-size: 13px;
 }
+
+.side-about {
+  display: block;
+  padding: 6px 12px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.side-about.active {
+  color: var(--text);
+}

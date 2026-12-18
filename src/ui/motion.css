@@ -320,3 +320,9 @@ input.timeline:active::-webkit-slider-thumb {
 .star-peek[data-armed] {
   pointer-events: auto;
 }
+
+/* Interactive text never fades in (#144): the Predict options are readable from the first frame. */
+.lesson .step.step-predict:not([hidden]),
+.lesson[data-dir='back'] .step.step-predict:not([hidden]) {
+  animation: none;
+}

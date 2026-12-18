@@ -67,7 +67,7 @@ it('seed, copy link, tick counter, scrubber and Run N seeds live in the Explore 
   expect(shown(drawer)).toBe(false)
   expect(drawer.querySelector('summary')!.textContent).toBe('Explore the model')
   for (const el of [
-    screen.getByLabelText(/Seed/),
+    screen.getByLabelText(/Run #/),
     screen.getByText('Copy link to this setup'),
     screen.getByText(/tick \d+\//),
     screen.getByLabelText('Playback progress'),

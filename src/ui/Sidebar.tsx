@@ -267,6 +267,9 @@ export function Sidebar({ concepts }: { concepts: Map<string, Concept> }) {
             </NavLink>
           </Section>
         </nav>
+        <NavLink to="/about" className="side-about" data-testid="side-about">
+          About this project
+        </NavLink>
         <details className="side-settings">
           <summary aria-label="Settings">⚙ Settings</summary>
           <ThemeSwitcher />

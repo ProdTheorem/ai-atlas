@@ -16,7 +16,7 @@ const page = (url: string) =>
 
 it('seed and knobs in the URL are restored on load', () => {
   page('/c/semantic-cache?seed=7&strictness=9')
-  expect((screen.getByLabelText(/Seed/) as HTMLInputElement).value).toBe('7')
+  expect((screen.getByLabelText(/Run #/) as HTMLInputElement).value).toBe('7')
   expect((screen.getByLabelText(/Similarity threshold/) as HTMLInputElement).value).toBe('9')
 })
 
