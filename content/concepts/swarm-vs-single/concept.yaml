@@ -30,6 +30,8 @@ predict:
       lane: without
     - text: 'The swarm: independent subtasks run at the same time.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: 'Researching five unrelated competitors splits cleanly, so five agents finish much faster than one. Refactoring one tightly coupled module does not: agents clash and spend the gain on merging.'
 check:
   question: 'When does adding more agents make a task slower?'

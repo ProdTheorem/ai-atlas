@@ -34,6 +34,8 @@ predict:
       lane: without
     - text: 'The own-eval pick fits better: it tests your tasks directly.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: 'Model A ranks first publicly, but on 30 of your support tickets it misses refund rules that model C gets right. A one-afternoon eval shows it before you sign a contract.'
 check:
   question: 'Your private eval has 5 easy tasks and every model passes all of them. What do you learn?'

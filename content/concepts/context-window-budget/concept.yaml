@@ -28,6 +28,8 @@ predict:
       lane: without
     - text: 'It stays pinned, and later turns still follow it.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: "A long session starts with 'never edit the billing folder'. Appended tool output fills the window and the oldest text, that rule, is dropped. Pinning it keeps it in view, while old tool output is compacted."
 check:
   question: 'What does compaction cost you?'

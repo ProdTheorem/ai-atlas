@@ -28,6 +28,8 @@ predict:
       lane: without
     - text: 'Review leaves less rework: defects are caught before they ship.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: 'An agent opens ten pull requests a day. Reviewing all ten catches problems early in the day, but by the eighth the reviewer skims. Reviewing only the risky ones keeps attention where it matters.'
 check:
   question: 'Why might reviewing every output ship more defects than reviewing a risky subset?'

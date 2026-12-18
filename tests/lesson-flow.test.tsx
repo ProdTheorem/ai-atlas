@@ -113,7 +113,7 @@ it('a lesson opened from a track ends with "Next in <track>"; N goes there', () 
 it('Watch: Skip to end finishes the run, and the picked answer is shown as a beat', () => {
   page('/c/swarm-vs-single')
   fireEvent.click(screen.getByTestId('continue')) // hook -> predict
-  fireEvent.click(screen.getByLabelText('About the same'))
+  fireEvent.click(screen.getByLabelText(/^About the same/))
   expect(screen.getByTestId('pick-beat').textContent).toContain('Locked in')
   fireEvent.click(screen.getByTestId('skip-end'))
   expect(screen.getByTestId('status').textContent).toBe('Finished')

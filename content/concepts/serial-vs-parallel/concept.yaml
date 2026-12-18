@@ -28,6 +28,8 @@ predict:
       lane: without
     - text: 'Parallel: workers run at once, so the total time is shorter.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: 'Running the lint, unit and type-check jobs in parallel cuts a 9-minute CI run to 4 minutes. The deploy step still waits, because it depends on all three passing.'
 check:
   question: 'You split work across four workers but it got no faster. What is the likely reason?'

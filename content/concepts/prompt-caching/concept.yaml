@@ -24,6 +24,8 @@ predict:
       lane: without
     - text: 'Caching costs less: later calls read the prefix at a discount.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: 'A coding assistant sends a 10,000-token system prompt and repo summary on every call. Cached reads of that prefix cost a fraction of normal input; if the summary is edited each call, every call pays the write premium instead.'
 check:
   question: 'When does caching cost more than no caching?'

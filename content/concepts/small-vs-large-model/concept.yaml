@@ -28,6 +28,8 @@ predict:
       lane: without
     - text: 'The small model costs less: it is far cheaper per task, though sometimes wrong.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: 'Classifying support tickets into five categories works well with a small model at a fraction of the cost. Drafting a legal-sounding reply to an angry customer is where the large model earns its price.'
 check:
   question: 'The small model looks great in the demo but fails in production. What did you skip?'

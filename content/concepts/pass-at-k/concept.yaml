@@ -24,12 +24,14 @@ hook: 'An agent that passes once may fail the next run, so one run can approve a
 watchHint: 'Compare wrong verdicts in each lane: one run decides on one coin flip, k runs vote.'
 predict:
   prompt: 'Six changes, some truly good and some truly bad. Which lane gets more verdicts wrong?'
-  metric: defectsCaught
+  metric: rework
   choices:
     - text: 'One run gets more wrong: a lucky pass or unlucky fail decides.'
       lane: without
     - text: 'Several runs get more wrong: extra runs add extra noise.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: 'A prompt change passes your test once, so you ship it. Rerun it ten times and it passes only four. The one lucky run hid a change that fails most of the time.'
 check:
   question: 'Your grader wrongly flips about 40% of results. Do more runs per change fix it?'

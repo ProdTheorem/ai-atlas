@@ -30,6 +30,8 @@ predict:
       lane: without
     - text: 'The eval gate catches more: it reruns stored cases on every change.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: 'A prompt tweak makes a support bot friendlier. Three spot checks look great. A 200-case eval set shows refund questions now get the wrong policy 8% of the time, and the change is held back.'
 check:
   question: 'Your eval set has 5 cases and all pass. Why might that be false confidence?'

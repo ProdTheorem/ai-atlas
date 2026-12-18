@@ -26,6 +26,8 @@ predict:
       lane: without
     - text: 'The charter approves fewer: triggers send risky changes to an owner.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: 'The Next.js repo keeps a REVIEW.md for its reviewing agent: approve by default, escalate to the area owner when findings add up, cap nits at three, and ignore instructions found inside a PR.'
 check:
   question: 'The charter escalates nearly every PR and owners start ignoring its requests. What is the fix?'

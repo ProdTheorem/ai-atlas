@@ -24,6 +24,8 @@ predict:
       lane: without
     - text: 'The loop critiques and revises the draft, so quality ends higher at a higher cost.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: "An agent drafts a SQL migration. A second model reviews it against a checklist and finds a missing index; the agent fixes it. Stopping at 'checklist passes' ends the loop. With no stop rule, the reviewer keeps finding style nits and the bill grows."
 check:
   question: 'Your loop has run eight rounds and quality has barely moved. What is missing, and what do you add?'

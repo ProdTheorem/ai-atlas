@@ -48,7 +48,7 @@ it('no spoilers: takeaway and "The idea" only after Results; watchHint is the hi
   const watchFor = screen.getByText(concepts.get('swarm-vs-single')!.watchHint!)
   expect([takeaway, idea, when, watchFor].some(shown)).toBe(false)
   next()
-  fireEvent.click(screen.getByLabelText('About the same')) // a pick auto-advances to Watch
+  fireEvent.click(screen.getByLabelText(/^About the same/)) // a pick auto-advances to Watch
   expect(current()).toBe('Watch')
   expect(shown(watchFor)).toBe(true)
   expect(shown(takeaway)).toBe(false)

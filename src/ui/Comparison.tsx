@@ -160,6 +160,7 @@ export function Comparison({
   }
   const pres = scene.presentation
   const [a, b] = lanes.map(([, tl]) => tl)
+  const label = (m: string) => pres?.metricLabels?.[m as MetricName] ?? METRIC_LABEL[m] ?? m
   const short = (n: string) => (pres?.laneLabels[n] ?? n).replace(/ \(.*\)$/, '')
   const [many, setMany] = useState<Record<string, Partial<Record<MetricName, number>>> | null>(null)
   useEffect(() => setMany(null), [knobs, scene])
@@ -176,7 +177,9 @@ export function Comparison({
   }
   // Predict-then-reveal: the reader picks the lane that comes out ahead on one metric before Start.
   const metric = predict?.metric ?? 'ticks'
-  const metricName = (METRIC_LABEL[metric] ?? metric).replace(/ \(.*\)$/, '').toLowerCase()
+  const metricName = label(metric)
+    .replace(/ \(.*\)$/, '')
+    .toLowerCase()
   const prompt =
     predict?.prompt ?? `Before you press Start: which lane will do better on ${metricName}?`
   const actual =
@@ -408,7 +411,7 @@ export function Comparison({
                   ]}
                   winner={actual}
                   guess={guess}
-                  metricName={METRIC_LABEL[metric] ?? metric}
+                  metricName={label(metric)}
                   summary={
                     guess
                       ? `You picked ${bare(choiceLabel(guess))}${predict?.choices ? '' : ` to do better on ${metricName}`}; actual: ${bare(choiceLabel(actual))}.`
@@ -430,7 +433,7 @@ export function Comparison({
                     .filter((m) => m !== metric || metricsShown.length < 2) // the bars above show this one
                     .map((m) => (
                       <tr key={m}>
-                        <th>{METRIC_LABEL[m] ?? m}</th>
+                        <th>{label(m)}</th>
                         <td>{val(a.metrics, m)}</td>
                         <td>{val(b.metrics, m)}</td>
                         <td
@@ -534,7 +537,7 @@ export function Comparison({
               <tbody>
                 {metricsShown.map((m) => (
                   <tr key={m}>
-                    <th>{METRIC_LABEL[m] ?? m}</th>
+                    <th>{label(m)}</th>
                     <td>{val(many[lanes[0][0]], m).toFixed(1)}</td>
                     <td>{val(many[lanes[1][0]], m).toFixed(1)}</td>
                   </tr>
@@ -547,7 +550,7 @@ export function Comparison({
             <dl>
               {metricsShown.map((m) => (
                 <div key={m}>
-                  <dt>{METRIC_LABEL[m] ?? m}</dt>
+                  <dt>{label(m)}</dt>
                   <dd>{METRIC_HELP[m] ?? ''}</dd>
                 </div>
               ))}

@@ -24,6 +24,8 @@ predict:
       lane: without
     - text: 'Tracking state and querying by id first finds the original, so no duplicates.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: "An agent calls 'create PR' and the connection drops. A blind retry opens a second PR with the same branch. If it first looks up PRs by the branch name, it finds the first one and marks the action Confirmed."
 check:
   question: 'The agent checks whether the PR exists, finds none, creates it, and still ends with two. Why?'

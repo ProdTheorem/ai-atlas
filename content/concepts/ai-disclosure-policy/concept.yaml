@@ -24,6 +24,8 @@ predict:
       lane: without
     - text: 'The policy costs less: undisclosed AI work is closed before a full review.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: 'Ghostty requires outside contributors to name the AI tool and how much it helped, and to explain the change without it. Maintainers are exempt, and the policy says it is not anti-AI.'
 check:
   question: 'The policy is in place, yet unexplained AI PRs still reach maintainers. Why?'

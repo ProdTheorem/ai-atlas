@@ -28,6 +28,8 @@ predict:
       lane: without
     - text: 'The agent follows the file, so it gets fewer wrong.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: 'A monorepo has an AGENTS.md at the root and a short one in codex-rs/tui; the agent reads the nearest file when it edits there, so local rules apply only where they matter.'
 check:
   question: 'What goes wrong when the file is old?'

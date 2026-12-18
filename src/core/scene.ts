@@ -50,6 +50,8 @@ export type Presentation = Readonly<{
   /** One button per failure case: sets a knob to a value. */
   failures: readonly { label: string; knob: string; value: number }[]
   metrics?: readonly MetricName[]
+  /** Per-scene names for a metric when the generic one misleads, e.g. rework -> "Duplicate PRs". */
+  metricLabels?: Readonly<Partial<Record<MetricName, string>>>
   verdict: (tl: Readonly<Record<string, Timeline>>) => string
 }>
 

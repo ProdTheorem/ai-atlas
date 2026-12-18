@@ -28,6 +28,8 @@ predict:
       lane: without
     - text: 'Step traces: the failing step is visible, so there is no re-running.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: 'A support bot retrieves, plans, calls a tool and answers. A wrong answer is logged, nothing else. With a trace you see the retrieval returned the wrong page; without one you replay all four steps by hand.'
 check:
   question: 'What goes wrong if you trace only a small sample of requests?'

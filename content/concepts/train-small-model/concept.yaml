@@ -28,6 +28,8 @@ predict:
       lane: without
     - text: 'The fine-tuned small model: each request is cheaper.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: 'A team labels 500 support tickets and fine-tunes a small model to tag them. At a million tickets a month it is far cheaper than prompting a large model. After a product launch, tickets mention new features the small model never saw, and its accuracy drops.'
 check:
   question: 'Why can a fine-tuned model score well on its test set and fail in production?'

@@ -24,6 +24,8 @@ predict:
       lane: without
     - text: 'The chain gets more answers right, at the price of time and cost.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: 'A team generates a report in one prompt: outline, draft, and tone all at once. On hard briefs it drifts off-topic. Split into outline, draft and check steps, each gated, it stays on target. On a one-line summary the same three steps only add delay.'
 check:
   question: 'Your chain has five steps but the task is a simple rewrite. What goes wrong, and what is the fix?'

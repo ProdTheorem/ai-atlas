@@ -30,6 +30,8 @@ predict:
       lane: without
     - text: 'Scoped access has fewer: out-of-scope actions are blocked or need approval.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: 'OpenClaw runs on your own machine and answers over chat apps. Pairing unknown senders, sandboxing tools and reading its security guide before exposing it are the delegation limits, set before the agent has your keys.'
 check:
   question: 'The agent asks approval for almost everything and you now tap yes without reading. What went wrong?'

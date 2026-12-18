@@ -28,6 +28,8 @@ predict:
       lane: without
     - text: 'Quote checks catch bad quotes before they ship, at some extra cost.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: "A support bot answers 'refunds take 14 days' and cites the policy page. The page says 30 days. With the citation unchecked, the answer looks sourced and ships. A check that the quote appears in the page fails it, and the bot re-retrieves."
 check:
   question: 'Your answers all carry citations, yet users still report wrong facts. What is likely missing, and what is the fix?'

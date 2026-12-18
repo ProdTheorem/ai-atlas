@@ -24,6 +24,8 @@ predict:
       lane: without
     - text: 'Batch costs less: the same work at a discount, and nobody is waiting.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: 'A team labels 50,000 support tickets overnight. Batch halves the bill and the results are ready by morning. Sending a live chat reply through the same batch would cost less too, but the user would wait minutes or hours for it.'
 check:
   question: 'When is batch the wrong choice?'

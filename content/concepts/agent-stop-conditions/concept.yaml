@@ -28,6 +28,8 @@ predict:
       lane: without
     - text: 'The capped agent stops early on hopeless tasks, so it spends fewer steps.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: 'A coding agent keeps retrying a test that fails because of a missing credential. With a 6-step cap it stops and hands back a note, instead of spending 14 steps and making unrelated edits.'
 check:
   question: 'What is the risk of setting the cap very low?'

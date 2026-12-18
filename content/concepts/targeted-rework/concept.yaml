@@ -24,6 +24,8 @@ predict:
       lane: without
     - text: 'Return only the failing unit with reason, evidence and scope.'
       lane: with
+    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+      lane: tie
 example: 'A release has spec, code, tests, docs and notes. The docs check fails on a wrong flag name. The rework request names the docs, quotes the failing check and limits the change to that file. The verified code and tests are not touched.'
 check:
   question: 'The docs fail again after targeted rework. What now?'
