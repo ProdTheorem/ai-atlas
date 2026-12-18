@@ -43,8 +43,8 @@ it('one step at a time: Hook → Predict → Watch → Result → Check → Next
 it('no spoilers: takeaway and "The idea" only after Results; watchHint is the hint on Watch', () => {
   page('/c/swarm-vs-single')
   const takeaway = screen.getByText('Takeaway:')
-  const idea = screen.getByRole('heading', { name: 'The idea', hidden: true })
-  const when = screen.getByRole('heading', { name: /When to use/, hidden: true })
+  const idea = screen.getByText('The idea', { selector: 'summary' })
+  const when = screen.getByText(/When to use/, { selector: 'summary' })
   const watchFor = screen.getByText(concepts.get('swarm-vs-single')!.watchHint!)
   expect([takeaway, idea, when, watchFor].some(shown)).toBe(false)
   next()

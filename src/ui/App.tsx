@@ -7,13 +7,13 @@ import { Constellation } from './Constellation.tsx'
 import { ConceptPage, type NextStop } from './ConceptPage.tsx'
 import { ModelsGuide } from './ModelsGuide.tsx'
 import { Playground } from './Playground.tsx'
-import { Sidebar } from './Sidebar.tsx'
+import { continueStop, Sidebar } from './Sidebar.tsx'
 import { AreasPage } from './NavPages.tsx'
 import { ProgressPage } from './ProgressPage.tsx'
 import { TrackPage, TracksPage } from './TracksPage.tsx'
 import { entrance, type Origin } from './motion.ts'
 import { isDone, useProgress, type Progress } from './progress.ts'
-import { trackConcepts, trackForGoal } from '../core/tracks.ts'
+import { nextUnfinished, trackConcepts, trackForGoal } from '../core/tracks.ts'
 
 type Props = { concepts: Map<string, Concept> }
 type AppProps = Props & { scenes: Map<string, Scene> }
@@ -61,11 +61,12 @@ function nextOnPath(id: string, concepts: Map<string, Concept>): NextStop | unde
 function ConceptRoute({ concepts, scenes }: AppProps) {
   const concept = concepts.get(useParams().id ?? '')
   // The map passes its URL (zoom, pan, filters) in router state; keep it as the reader moves on.
-  const state = useLocation().state as { map?: string; from?: Origin } | null
+  const state = useLocation().state as { map?: string; from?: Origin; track?: string } | null
+  const progress = useProgress()
   const mapHref = state?.map ?? '/'
   // Opened from a star: grow out of it. The star position is not passed on to later links.
   const enter = entrance(state?.from)
-  const linkState = state?.map ? { map: state.map } : null
+  const linkState = state?.map || state?.track ? { map: state.map, track: state.track } : null
   const main = useRef<HTMLElement>(null)
   const from = state?.from
   // The star's centre, relative to the lesson's box, is where the circle starts.
@@ -76,6 +77,39 @@ function ConceptRoute({ concepts, scenes }: AppProps) {
     el.style.setProperty('--ox', `${from.x - b.left}px`)
     el.style.setProperty('--oy', `${from.y - b.top}px`)
   }, [from])
+  const track = tracks.find((t) => t.id === state?.track)
+  const inTrack =
+    concept && track
+      ? nextUnfinished(
+          trackConcepts(track, goals).filter((i) => concepts.has(i)),
+          (i) => isDone(progress, i),
+          concept.id,
+        )
+      : undefined
+  const route = concept && !inTrack ? continueStop(concepts, progress) : undefined
+  const next: NextStop | undefined =
+    concept &&
+    (inTrack && track
+      ? {
+          id: inTrack,
+          title: concepts.get(inTrack)!.title,
+          path: track.title,
+          label: `Next in ${track.title}`,
+          why: 'Your next unfinished lesson in this track.',
+        }
+      : (nextOnPath(concept.id, concepts) ??
+        (route && route.id !== concept.id
+          ? {
+              id: route.id,
+              title: route.title,
+              path: 'your route',
+              label: 'Up next',
+              why: 'The next lesson you have not finished.',
+            }
+          : undefined)))
+  const checkPool = [...concepts.values()].flatMap((c) =>
+    c.check ? [{ id: c.id, category: c.category, answer: c.check.answer }] : [],
+  )
   if (!concept)
     return (
       <main>
@@ -89,7 +123,8 @@ function ConceptRoute({ concepts, scenes }: AppProps) {
       <ConceptPage
         key={concept.id}
         concept={concept}
-        next={nextOnPath(concept.id, concepts)}
+        next={next}
+        checkPool={checkPool}
         mapHref={mapHref}
         linkState={linkState}
         scene={scenes.get(concept.id)}
