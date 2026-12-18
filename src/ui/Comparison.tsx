@@ -276,7 +276,7 @@ export function Comparison({
       <p className="sr-only" role="status" aria-live="polite" aria-atomic="true" data-testid="live">
         {announce}
       </p>
-      <div className="step" hidden={step !== 'predict'}>
+      <div className="step step-predict" hidden={step !== 'predict'}>
         <h2 id="step-predict" tabIndex={-1}>
           Predict
         </h2>
@@ -355,17 +355,19 @@ export function Comparison({
         {lanes.map(([name, tl]) => {
           const upTo = tl.events.filter((e) => e.t <= tick)
           const state = stateAt(tl.events, upTo.length)
-          // Before Start, draw the agents idle (the leading spawn events) so the panel is not empty.
+          // Before Start, draw the scene's first frame (everything placed at t=0) so the panel is not empty.
           const idle =
-            tick < 0
-              ? stateAt(tl.events, tl.events.filter((e) => e.kind === 'spawn' && e.t === 0).length)
-              : state
+            tick < 0 ? stateAt(tl.events, tl.events.filter((e) => e.t === 0).length) : state
           const now = tl.events.filter((e) => e.t === tick)
           return (
             <div key={name} data-testid={`lane-${name}`} style={{ flex: '1 1 440px' }}>
               <h3>{pres?.laneLabels[name] ?? name}</h3>
               {renderer.draw(idle, VIEWPORT)}
-              <p>Cost so far: {state.metrics.cost}</p>
+              {tick < 0 ? (
+                <p className="cost-idle">Cost counts up here once you press Start.</p>
+              ) : (
+                <p>Cost so far: {state.metrics.cost}</p>
+              )}
               <ul data-testid={`caption-${name}`}>
                 {(now.length ? now : [{ caption: state.caption }]).map((e, i) => (
                   <li key={i}>{e.caption}</li>

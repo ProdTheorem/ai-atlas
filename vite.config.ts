@@ -26,7 +26,24 @@ function validateConcepts(): Plugin {
   }
 }
 
+/** Counts `it(`/`test(` calls under tests/ so the About page never hard-codes a number. */
+function countTests(): number {
+  const dir = join(import.meta.dirname, 'tests')
+  return readdirSync(dir)
+    .filter((f) => /\.test\.tsx?$/.test(f))
+    .reduce(
+      (n, f) =>
+        n + (readFileSync(join(dir, f), 'utf8').match(/^\s*(it|test)(\.each\b|\()/gm) ?? []).length,
+      0,
+    )
+}
+const countLessons = () =>
+  readdirSync(join(import.meta.dirname, 'content', 'concepts')).filter((id) =>
+    existsSync(join(import.meta.dirname, 'content', 'concepts', id, 'concept.yaml')),
+  ).length
+
 export default defineConfig({
+  define: { __TEST_COUNT__: countTests(), __LESSON_COUNT__: countLessons() },
   plugins: [validateConcepts(), react()],
   test: { include: ['tests/**/*.test.{ts,tsx}'] },
 })

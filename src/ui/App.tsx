@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
+import { AboutPage } from './AboutPage.tsx'
 import { Link, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import type { Concept } from '../core/registry.ts'
 import type { Scene } from '../core/scene.ts'
@@ -171,6 +172,7 @@ export function App({ concepts, scenes }: AppProps) {
             }
           />
           <Route path="/models" element={<ModelsGuide />} />
+          <Route path="/about" element={<AboutPage />} />
           <Route path="/playground" element={<Playground scenes={scenes} />} />
           <Route
             path="*"

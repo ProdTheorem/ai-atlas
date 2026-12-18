@@ -842,3 +842,23 @@ details.more summary {
     animation: none;
   }
 }
+
+/* About page (#143) */
+.about {
+  max-width: 46rem;
+}
+.about-flow {
+  padding: 12px 14px;
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--surface-2);
+  border-radius: 6px;
+  color: var(--text);
+}
+.about-note {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.cost-idle {
+  color: var(--muted);
+}
