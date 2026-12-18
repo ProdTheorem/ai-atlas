@@ -206,3 +206,37 @@ export function trackForGoal(
   const t = tracks.find((t) => trackSections(t, goals).some((s) => s.goal === goal))
   return t && { track: t.id, anchor: goalAnchor(goal) }
 }
+
+/**
+ * The next lesson to do in `order`: the first not-done one after `after`, else the first not-done
+ * one before it (so a reader who skipped ahead is still led back). Undefined when all are done.
+ */
+export function nextUnfinished(
+  order: readonly string[],
+  isDone: (id: string) => boolean,
+  after?: string,
+): string | undefined {
+  const i = after ? order.indexOf(after) : -1
+  return (
+    order.slice(i + 1).find((id) => !isDone(id)) ?? order.find((id) => !isDone(id) && id !== after)
+  )
+}
+
+/** Done and total lessons of a track (only lessons that exist). */
+export function trackProgress(
+  t: Track,
+  goals: readonly Goal[],
+  concepts: ReadonlyMap<string, unknown>,
+  isDone: (id: string) => boolean,
+) {
+  const ids = trackConcepts(t, goals).filter((id) => concepts.has(id))
+  return { done: ids.filter(isDone).length, total: ids.length, ids }
+}
+
+/** The picked options that point at `trackId`, as short reasons for "why this track". */
+export function pickReasons(answers: readonly (number | undefined)[], trackId: string): string[] {
+  return PICKER.flatMap((q, i) => {
+    const o = answers[i] === undefined ? undefined : q.options[answers[i]!]
+    return o?.tracks.includes(trackId) ? [o.label] : []
+  })
+}
