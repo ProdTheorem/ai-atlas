@@ -49,6 +49,7 @@ it('no spoilers: takeaway and "The idea" only after Results; watchHint is the hi
   expect([takeaway, idea, when, watchFor].some(shown)).toBe(false)
   next()
   fireEvent.click(screen.getByLabelText(/^About the same/)) // a pick auto-advances to Watch
+  fireEvent.click(screen.getByTestId('lock-in'))
   expect(current()).toBe('Watch')
   expect(shown(watchFor)).toBe(true)
   expect(shown(takeaway)).toBe(false)

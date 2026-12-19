@@ -126,6 +126,14 @@ const ownsEnter = (t: EventTarget | null) =>
   t instanceof Element &&
   !!t.closest('a, button, input, select, textarea, summary, [contenteditable]')
 
+/** Source notes keep an internal "URL not checked" remark in the data; readers don't see it. */
+const readerNote = (note?: string) => {
+  const t = note
+    ?.replace(/\s*(URL )?not checked( by fetch)?( tonight)?\.?/gi, '')
+    .replace(/[\s;]+$/, '')
+  return t ? `: ${t}` : ''
+}
+
 /** Where the reader goes after this concept: the next stop on a learning path, if any. */
 export type NextStop = { id: string; title: string; path: string; why?: string; label?: string }
 
@@ -176,6 +184,11 @@ export function ConceptPage({
   )
   const [watchDone, setWatchDone] = useState(false)
   const at = order.indexOf(step)
+  const continueRef = useRef<HTMLButtonElement>(null)
+  // When the Watch run ends, Continue takes focus so Enter carries on, as the hint says.
+  useEffect(() => {
+    if (step === 'watch' && watchDone) continueRef.current?.focus()
+  }, [step, watchDone])
   const canContinue = step !== 'next' && (step !== 'watch' || watchDone)
   const advance = useCallback(() => {
     if (canContinue) setStep(order[at + 1])
@@ -277,6 +290,10 @@ export function ConceptPage({
           </Link>
         </div>
       )}
+    </nav>
+  )
+  const sources = (
+    <section id="sources" aria-label="Sources and related" className="sources-block" tabIndex={-1}>
       {concept.links.length > 0 && (
         <>
           <h3>Related concepts</h3>
@@ -296,17 +313,15 @@ export function ConceptPage({
           </ul>
         </>
       )}
-      <details>
-        <summary>Sources</summary>
-        <ul>
-          {concept.sources.map((s) => (
-            <li key={s.url}>
-              <a href={s.url}>{s.author}</a> ({s.date}){s.note ? `: ${s.note}` : ''}
-            </li>
-          ))}
-        </ul>
-      </details>
-    </nav>
+      <h3>Sources</h3>
+      <ul>
+        {concept.sources.map((s) => (
+          <li key={s.url}>
+            <a href={s.url}>{s.author}</a> ({s.date}){readerNote(s.note)}
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 
   return (
@@ -320,6 +335,22 @@ export function ConceptPage({
               <strong data-testid="review-due"> · review due</strong>
             )}
           </small>
+          {(concept.sources.length > 0 || concept.links.length > 0) && (
+            <small>
+              {' · '}
+              <a
+                href="#sources"
+                data-testid="sources-link"
+                onClick={(e) => {
+                  e.preventDefault()
+                  document.getElementById('sources')?.scrollIntoView?.({ block: 'start' })
+                  document.getElementById('sources')?.focus()
+                }}
+              >
+                Sources ({concept.sources.length}) · Related ({concept.links.length})
+              </a>
+            </small>
+          )}
         </p>
         <ol
           className="progress"
@@ -388,6 +419,7 @@ export function ConceptPage({
           <button
             className="primary"
             data-testid="continue"
+            ref={continueRef}
             onClick={advance}
             disabled={!canContinue}
           >
@@ -400,6 +432,7 @@ export function ConceptPage({
           </small>
         </div>
       )}
+      {sources}
     </article>
   )
 }

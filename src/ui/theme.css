@@ -292,10 +292,22 @@ svg * {
   color: var(--text);
 }
 .predict .row {
-  display: flex;
-  flex-direction: column; /* outcome sentences read best stacked */
+  display: grid;
   gap: 10px;
-  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.predict .row label {
+  display: grid;
+  grid-template-columns: auto 1fr; /* radio column, label column */
+  align-items: start;
+  gap: 8px;
+  text-align: left;
+}
+.predict .row input[type='radio'] {
+  margin: 3px 0 0;
+}
+.sources-block {
+  margin-top: 24px;
 }
 .predict input[type='radio'] {
   accent-color: var(--accent);
