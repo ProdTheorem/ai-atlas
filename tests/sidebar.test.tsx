@@ -102,7 +102,11 @@ it('on a concept page it shows area › concept and folds away', () => {
   expect(screen.getByRole('button', { name: 'Open menu' })).toBeTruthy() // narrow-screen menu
 })
 
-it('is open by default on the map and every page, with Continue first, then Tracks, Map, People, Areas', () => {
+it('is open by default on the map and every page, with Continue first (once a lesson is done), then Tracks, Map, People, Areas', () => {
+  localStorage.setItem(
+    'atlas.progress',
+    JSON.stringify({ v: 1, done: { [first.id]: '2026-01-01' }, right: [] }),
+  )
   for (const url of ['/', '/tracks', `/c/${first.id}`]) {
     at(url)
     expect(sidebar().hasAttribute('data-folded')).toBe(false)
@@ -133,7 +137,7 @@ it('only the current area is expanded, and the theme switcher lives in the foote
   at(`/c/${first.id}`)
   const open = sidebar().querySelectorAll('.side-tree details[open]')
   expect(open.length).toBe(1)
-  const settings = sidebar().querySelector('details.side-settings')!
+  const settings = sidebar().querySelector('div.side-settings')!
   expect(within(settings as HTMLElement).getByRole('group', { name: 'Look' })).toBeTruthy()
   expect(sidebar().querySelector('.side-nav .theme-switch')).toBeNull()
 })
@@ -143,4 +147,9 @@ it('the map home leads with a Start here button into the first lesson', () => {
   const a = screen.getByTestId('start-here') as HTMLAnchorElement
   expect(a.textContent).toMatch(/Start here/)
   expect(a.getAttribute('href')).toMatch(/^\/c\//)
+})
+
+it('first visit shows no Continue card', () => {
+  at('/')
+  expect(within(sidebar()).queryByTestId('side-continue')).toBeNull()
 })

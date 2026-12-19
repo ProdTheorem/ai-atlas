@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // #57: the concept page shows one step at a time, without spoilers, and ends on a Next card.
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { concepts, scenes } from '../src/core/content.ts'
@@ -21,7 +21,9 @@ const page = (url: string) =>
     </MemoryRouter>,
   )
 const visibleH2 = () =>
-  screen.getAllByRole('heading', { level: 2 }).map((h) => (h.textContent ?? '').split(' (')[0])
+  within(screen.getByRole('main'))
+    .getAllByRole('heading', { level: 2 })
+    .map((h) => (h.textContent ?? '').split(' (')[0])
 const current = () =>
   screen.getByTestId('progress').querySelector('[aria-current="step"]')?.textContent
 

@@ -47,9 +47,9 @@ export const flyTo = (area: Category) => `/?fly=${area}`
 function Section({ id, label, children }: { id: string; label: string; children: ReactNode }) {
   return (
     <div role="group" aria-labelledby={`side-${id}`} className="side-section">
-      <span id={`side-${id}`} className="side-group">
+      <h2 id={`side-${id}`} className="side-group">
         {label}
-      </span>
+      </h2>
       {children}
     </div>
   )
@@ -96,7 +96,8 @@ export function Sidebar({ concepts }: { concepts: Map<string, Concept> }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  const next = continueStop(concepts, progress)
+  // Continue only once a lesson is done: a first visit has nothing to continue.
+  const next = Object.keys(progress.done).length ? continueStop(concepts, progress) : undefined
   const doneIn = (cs: Concept[]) => cs.filter((c) => isDone(progress, c.id)).length
 
   const term = q.trim().toLowerCase()
@@ -128,6 +129,9 @@ export function Sidebar({ concepts }: { concepts: Map<string, Concept> }) {
         >
           »
         </button>
+      )}
+      {menu && (
+        <div className="side-scrim" data-testid="side-scrim" onClick={() => setMenu(false)} />
       )}
       <aside
         id="sidebar"
@@ -270,10 +274,9 @@ export function Sidebar({ concepts }: { concepts: Map<string, Concept> }) {
         <NavLink to="/about" className="side-about" data-testid="side-about">
           About this project
         </NavLink>
-        <details className="side-settings">
-          <summary aria-label="Settings">⚙ Settings</summary>
+        <div className="side-settings">
           <ThemeSwitcher />
-        </details>
+        </div>
       </aside>
     </>
   )

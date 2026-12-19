@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { applyTheme, initialTheme, THEMES, type ThemeId } from './themes.ts'
 
-/** Three buttons in the sidebar's YOU section; the pressed one is the look on screen. */
+/** Three buttons in the sidebar footer, always visible; the pressed one is the look on screen. */
 export function ThemeSwitcher() {
   const [theme, setTheme] = useState<ThemeId>(() => {
     const t = initialTheme()
