@@ -1,0 +1,101 @@
+/* Decision card (#159) and compare (#169). Flat, tokens only. */
+.decision {
+  max-width: 60rem;
+}
+.dc-kicker {
+  color: var(--muted);
+  margin: 0;
+  text-transform: uppercase;
+  font-size: 0.8em;
+  letter-spacing: 0.05em;
+}
+.dc-verdict {
+  font-size: 1.15em;
+  color: var(--text-strong);
+  border-left: 3px solid var(--accent);
+  padding-left: var(--pad);
+}
+.dc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--gap);
+}
+.dc-part {
+  background: var(--surface);
+  border: var(--card-border);
+  border-radius: var(--radius);
+  padding: var(--pad);
+  margin-top: var(--gap);
+}
+.dc-grid .dc-part {
+  margin-top: 0;
+}
+.dc-part h2 {
+  font-size: 1em;
+  margin: 0 0 0.5em;
+}
+.dc-part p,
+.dc-part ul {
+  margin: 0.3em 0;
+}
+.dc-metric {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em 1em;
+  align-items: baseline;
+}
+.dc-win {
+  border-radius: var(--radius-pill);
+  padding: 0 0.5em;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.dc-win-with {
+  background: var(--ok-bg);
+  border-color: var(--ok-line);
+  color: var(--ok-ink);
+}
+.dc-win-without {
+  background: var(--bad-bg);
+  border-color: var(--bad-line);
+  color: var(--bad-ink);
+}
+.dc-note,
+.dc-sources {
+  color: var(--muted);
+  font-size: 0.9em;
+}
+.dc-actions {
+  display: flex;
+  gap: var(--gap);
+  align-items: center;
+  margin-top: var(--gap);
+}
+.dc-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
+  margin-bottom: var(--gap);
+}
+.dc-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+  color: var(--muted);
+}
+.dc-table td,
+.dc-table th {
+  vertical-align: top;
+}
+.dc-table tbody th {
+  white-space: nowrap;
+  color: var(--muted);
+  font-weight: normal;
+}
+.dc-table ul {
+  margin: 0;
+  padding-left: 1.1em;
+}
+.dc-table p {
+  margin: 0;
+}

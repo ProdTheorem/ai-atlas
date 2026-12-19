@@ -336,3 +336,13 @@
     padding-top: 52px;
   }
 }
+.side-hits li:has(.side-hit-card) {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.side-hit-card {
+  flex: none;
+  font-size: 0.85em;
+  color: var(--muted);
+}
