@@ -7,6 +7,7 @@ import { goals, paths, practitioners, tracks } from '../core/content.ts'
 import { Constellation } from './Constellation.tsx'
 import { ConceptPage, type NextStop } from './ConceptPage.tsx'
 import { ModelsGuide } from './ModelsGuide.tsx'
+import { ComparePage, DecisionPage } from './DecisionPage.tsx'
 import { Playground } from './Playground.tsx'
 import { continueStop, Sidebar } from './Sidebar.tsx'
 import { AreasPage } from './NavPages.tsx'
@@ -157,7 +158,7 @@ export function App({ concepts, scenes }: AppProps) {
   return (
     <div className="shell">
       <Sidebar concepts={concepts} />
-      {!useLocation().pathname.startsWith('/c/') && <RouteTitle />}
+      {!/^\/(c|d)\//.test(useLocation().pathname) && <RouteTitle />}
       <div className="content">
         <Routes>
           <Route path="/" element={<Home concepts={concepts} />} />
@@ -176,6 +177,8 @@ export function App({ concepts, scenes }: AppProps) {
           />
           <Route path="/areas" element={<AreasPage concepts={concepts} />} />
           <Route path="/c/:id" element={<ConceptRoute concepts={concepts} scenes={scenes} />} />
+          <Route path="/d/:id" element={<DecisionPage concepts={concepts} scenes={scenes} />} />
+          <Route path="/compare" element={<ComparePage concepts={concepts} scenes={scenes} />} />
           <Route
             path="/progress"
             element={

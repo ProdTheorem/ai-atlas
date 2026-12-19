@@ -30,6 +30,7 @@ const FIXED: Record<string, string> = {
   '/models': 'Choosing a model',
   '/about': 'About',
   '/playground': 'Playground',
+  '/compare': 'Compare',
 }
 
 /** Title for non-lesson routes; lessons set their own. */

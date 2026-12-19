@@ -173,6 +173,15 @@ export function Sidebar({ concepts }: { concepts: Map<string, Concept> }) {
                     <Link to={`/c/${c.id}`} onClick={() => setQ('')}>
                       {c.title}
                     </Link>
+                    <Link
+                      to={`/d/${c.id}`}
+                      className="side-hit-card"
+                      aria-label={`Decision card: ${c.title}`}
+                      title="Decision card: the answer on one screen"
+                      onClick={() => setQ('')}
+                    >
+                      Answer
+                    </Link>
                   </li>
                 ))
               ) : (
