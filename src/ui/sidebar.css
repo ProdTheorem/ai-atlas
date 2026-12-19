@@ -8,6 +8,7 @@
   min-width: 0;
 }
 .sidebar {
+  display: flex; /* before the narrow-screen rules, so they can hide it */
   position: sticky;
   top: 0;
   align-self: flex-start;
@@ -178,8 +179,16 @@
   .sidebar[data-folded] {
     display: none;
   }
-  .sidebar[data-menu='open'] {
+  .side-scrim {
     display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 6;
+    background: var(--bg);
+    opacity: 0.7;
+  }
+  .sidebar[data-menu='open'] {
+    display: flex;
     position: fixed;
     z-index: 7;
     left: 0;
@@ -200,6 +209,7 @@
   border-top: 1px solid var(--line);
 }
 .side-group {
+  margin: 0;
   padding: 2px 8px 4px;
   color: var(--muted);
   font-size: 11px;
@@ -265,26 +275,23 @@
   text-transform: uppercase;
 }
 .sidebar {
-  display: flex;
   flex-direction: column;
 }
 .side-nav {
   flex: 1;
 }
+/* Theme switch sits in normal flow under About, so nothing is covered. */
 .side-settings {
-  position: sticky;
-  bottom: -32px;
-  margin: 16px -12px -32px;
-  padding: 8px 12px;
-  background: var(--surface);
-  border: 0;
+  margin: 8px -12px -32px;
+  padding: 8px 12px 32px;
   border-top: 1px solid var(--line);
-  border-radius: 0;
 }
-.side-settings summary {
-  cursor: pointer;
-  color: var(--muted);
-  font-size: 13px;
+.side-settings .theme-switch {
+  margin: 0;
+  padding: 0;
+}
+.side-scrim {
+  display: none;
 }
 
 .side-about {
@@ -295,4 +302,37 @@
 }
 .side-about.active {
   color: var(--text);
+}
+
+/* Touch screens (#155): 44px rows for radios and chips; the menu button leaves the title clear. */
+@media (max-width: 768px) {
+  .shell > .content main {
+    padding-top: 56px;
+  }
+  .map-legend button,
+  .filter-panel button,
+  .chip,
+  .predict label {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .predict label {
+    display: flex;
+    gap: 8px;
+  }
+  .predict input[type='radio'] {
+    width: 20px;
+    height: 20px;
+  }
+  .theme-switch button {
+    min-height: 44px;
+  }
+}
+
+/* Folded sidebar: leave room under the » button so it never sits on a page's first line. */
+@media (min-width: 1024px) {
+  .sidebar[data-folded] ~ .content main {
+    padding-top: 52px;
+  }
 }

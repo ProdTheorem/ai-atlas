@@ -27,6 +27,7 @@ const LEVELS = ['intro', 'core', 'advanced'] as const
 type Cam = { x: number; y: number; k: number }
 
 /** Zoom to `k` keeping the map point under the viewport fraction (fx, fy) still; used by wheel and pinch. */
+const MIN_LABEL_PX = 11
 export function zoomAt(c: Cam, fx: number, fy: number, k: number, W: number, H: number): Cam {
   const nk = Math.min(MAX_K, Math.max(MIN_K, k))
   const px = c.x - W / c.k / 2 + fx * (W / c.k),
@@ -90,6 +91,14 @@ export function Constellation({
   const camRef = useRef(cam)
   const anim = useRef(0)
   const svgRef = useRef<SVGSVGElement>(null)
+  const [mapPx, setMapPx] = useState(W) // rendered map width in px
+  useEffect(() => {
+    const el = svgRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => setMapPx(el.clientWidth || W))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
 
   const clamp = useCallback(
     (c: Cam): Cam => {
@@ -316,6 +325,8 @@ export function Constellation({
   const vw = W / cam.k,
     vh = H / cam.k
   const s = 1 / cam.k // keeps text and strokes a steady size on screen
+  // Text size in map units that renders at base px, but never under 11px even when the map shrinks (#155).
+  const fs = (base: number) => Math.max(base, (MIN_LABEL_PX * W) / mapPx) * s
   const onKey = (e: React.KeyboardEvent) => {
     const c = camRef.current,
       d = vw * 0.15
@@ -343,10 +354,13 @@ export function Constellation({
     ? `${shown} of ${graph.nodes.length} concepts shown${shown === 0 ? ': none match these filters, so clear a filter.' : ''}`
     : peopleOn
       ? `${people.length} people and repos around ${graph.nodes.length} concepts. Click one to see the concepts it uses, or a concept to see who uses it.`
-      : `${galaxy.areas.length} areas, ${graph.nodes.length} concepts; ${unexplored} areas unexplored. Click an area or zoom in to see its concepts.`
+      : `${galaxy.areas.length} areas, ${graph.nodes.length} concepts; ${unexplored} areas have no lessons yet. Click an area or zoom in to see its concepts.`
 
   return (
-    <section aria-label="Concept graph" className="map-page">
+    <section aria-labelledby="map-heading" className="map-page">
+      <h2 id="map-heading" className="sr-only">
+        Concept map
+      </h2>
       <p className="map-summary" data-testid="map-summary">
         {galaxy.areas.length} areas · {graph.nodes.length} concepts
         <span className="scroll-hint"> · scroll the chips for all areas →</span>
@@ -608,7 +622,7 @@ export function Constellation({
                         detail ? a.y - a.r * 0.78 - 6 * s : a.y + (a.explored ? a.r * 0.78 + 22 : 4)
                       }
                       textAnchor="middle"
-                      fontSize={20 * s}
+                      fontSize={fs(20)}
                       fill={a.explored ? theme.text : theme.muted}
                       fontFamily="var(--font)"
                       opacity={peopleOn ? 0.5 : 1}
@@ -620,7 +634,7 @@ export function Constellation({
                         x={a.x}
                         y={a.explored ? a.y + a.r * 0.78 + 40 : a.y + 24}
                         textAnchor="middle"
-                        fontSize="13"
+                        fontSize={fs(13)}
                         fill={theme.muted}
                         fontFamily="var(--font)"
                       >
@@ -634,7 +648,7 @@ export function Constellation({
                         x={a.x}
                         y={a.y}
                         textAnchor="middle"
-                        fontSize={13 * s}
+                        fontSize={fs(13)}
                         fill={theme.muted}
                         fontFamily="var(--font)"
                       >
@@ -736,7 +750,7 @@ export function Constellation({
                         x={p.x}
                         y={p.y + r + 14 * s}
                         textAnchor="middle"
-                        fontSize={13 * s}
+                        fontSize={fs(13)}
                         fill={on && !dim(n.id) ? theme.text : theme.muted}
                         fontFamily="var(--font)"
                       >
