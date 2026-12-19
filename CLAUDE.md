@@ -26,7 +26,7 @@ A visual field guide to working with AI for practising engineers: trade-offs, fa
 ## Work loop
 
 1. The owner gives ideas in chat or with the Idea issue form (label `inbox`).
-2. The main session triages them into issues: labels, 2–4 acceptance-criteria checkboxes, size and model. Clear ones become `ready`.
+2. The main session triages them into issues: labels, 2–4 acceptance-criteria checkboxes, size and model. Clear ones become `ready`. Before an idea of size M or bigger becomes `ready`, run the `sceptic` agent (`.claude/agents/sceptic.md`) on it and note its verdict in the issue.
 3. Only `ready` issues get built: one session per issue, one branch, one PR with `Closes #N`, merged when CI is green. Status comes from merged PRs, not hand-edited lists.
 4. A session reads this file, its issue, and only the files it changes. Report acceptance criteria as pass/fail and stop to ask when something is unclear.
 
