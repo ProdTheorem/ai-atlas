@@ -332,7 +332,41 @@ export function Comparison({
         )}
         {hint && <div className="watch-hint">{hint}</div>}
         {nudge && <p className="nudge">{nudgeText}</p>}
-        <div role="group" aria-label="Playback">
+      </div>
+
+      {/* The stage: both lanes side by side when there is room, narration inside, controls docked under. */}
+      <div
+        className="stage"
+        data-testid="stage"
+        hidden={!(step === 'watch' || (step === 'result' && exploring))}
+      >
+        <div className="lanes">
+          {lanes.map(([name, tl]) => {
+            const upTo = tl.events.filter((e) => e.t <= tick)
+            const state = stateAt(tl.events, upTo.length)
+            // Before Start, draw the scene's first frame (everything placed at t=0) so the panel is not empty.
+            const idle =
+              tick < 0 ? stateAt(tl.events, tl.events.filter((e) => e.t === 0).length) : state
+            const now = tl.events.filter((e) => e.t === tick)
+            return (
+              <div key={name} className="lane" data-testid={`lane-${name}`}>
+                <h3>{pres?.laneLabels[name] ?? name}</h3>
+                {renderer.draw(idle, VIEWPORT)}
+                {tick < 0 ? (
+                  <p className="cost-idle">Cost counts up here once you press Start.</p>
+                ) : (
+                  <p>Cost so far: {state.metrics.cost}</p>
+                )}
+                <ul className="narration" data-testid={`caption-${name}`}>
+                  {(now.length ? now : [{ caption: state.caption }]).map((e, i) => (
+                    <li key={i}>{e.caption}</li>
+                  ))}
+                </ul>
+              </div>
+            )
+          })}
+        </div>
+        <div role="group" aria-label="Playback" hidden={step !== 'watch'}>
           <button className="primary" onClick={play}>
             {playLabel}
           </button>
@@ -360,39 +394,8 @@ export function Comparison({
           </strong>
           <small className="toy">Toy model: an illustration, not a benchmark</small>
         </div>
-        {failureRow(false)}
       </div>
-
-      <div
-        className="lanes"
-        hidden={!(step === 'watch' || (step === 'result' && exploring))}
-        style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}
-      >
-        {lanes.map(([name, tl]) => {
-          const upTo = tl.events.filter((e) => e.t <= tick)
-          const state = stateAt(tl.events, upTo.length)
-          // Before Start, draw the scene's first frame (everything placed at t=0) so the panel is not empty.
-          const idle =
-            tick < 0 ? stateAt(tl.events, tl.events.filter((e) => e.t === 0).length) : state
-          const now = tl.events.filter((e) => e.t === tick)
-          return (
-            <div key={name} data-testid={`lane-${name}`} style={{ flex: '1 1 300px', minWidth: 0 }}>
-              <h3>{pres?.laneLabels[name] ?? name}</h3>
-              {renderer.draw(idle, VIEWPORT)}
-              {tick < 0 ? (
-                <p className="cost-idle">Cost counts up here once you press Start.</p>
-              ) : (
-                <p>Cost so far: {state.metrics.cost}</p>
-              )}
-              <ul data-testid={`caption-${name}`}>
-                {(now.length ? now : [{ caption: state.caption }]).map((e, i) => (
-                  <li key={i}>{e.caption}</li>
-                ))}
-              </ul>
-            </div>
-          )
-        })}
-      </div>
+      {step === 'watch' && failureRow(false)}
 
       <div className="step" hidden={step !== 'result'}>
         <div data-testid="results">
