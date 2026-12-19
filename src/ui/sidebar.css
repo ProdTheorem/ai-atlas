@@ -329,3 +329,10 @@
     min-height: 44px;
   }
 }
+
+/* Folded sidebar: leave room under the » button so it never sits on a page's first line. */
+@media (min-width: 1024px) {
+  .sidebar[data-folded] ~ .content main {
+    padding-top: 52px;
+  }
+}
