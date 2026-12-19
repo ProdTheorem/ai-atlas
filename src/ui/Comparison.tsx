@@ -355,7 +355,7 @@ export function Comparison({
                 {tick < 0 ? (
                   <p className="cost-idle">Cost counts up here once you press Start.</p>
                 ) : (
-                  <p>Cost so far: {state.metrics.cost}</p>
+                  <p>Cost so far: {state.metrics.cost} units</p>
                 )}
                 <ul className="narration" data-testid={`caption-${name}`}>
                   {(now.length ? now : [{ caption: state.caption }]).map((e, i) => (
@@ -454,7 +454,7 @@ export function Comparison({
                     .filter((m) => m !== metric || metricsShown.length < 2) // the bars above show this one
                     .map((m) => (
                       <tr key={m}>
-                        <th>{label(m)}</th>
+                        <th title={METRIC_HELP[m]}>{label(m)}</th>
                         <td>{val(a.metrics, m)}</td>
                         <td>{val(b.metrics, m)}</td>
                         <td
@@ -558,7 +558,7 @@ export function Comparison({
               <tbody>
                 {metricsShown.map((m) => (
                   <tr key={m}>
-                    <th>{label(m)}</th>
+                    <th title={METRIC_HELP[m]}>{label(m)}</th>
                     <td>{val(many[lanes[0][0]], m).toFixed(1)}</td>
                     <td>{val(many[lanes[1][0]], m).toFixed(1)}</td>
                   </tr>

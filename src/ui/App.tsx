@@ -93,6 +93,10 @@ function ConceptRoute({ concepts, scenes }: AppProps) {
           concept.id,
         )
       : undefined
+  const trackIds = track ? trackConcepts(track, goals).filter((i) => concepts.has(i)) : []
+  const trackAt = concept ? trackIds.indexOf(concept.id) + 1 : 0
+  const trackPos =
+    track && trackAt > 0 ? { title: track.title, at: trackAt, total: trackIds.length } : undefined
   const route = concept && !inTrack ? continueStop(concepts, progress) : undefined
   const next: NextStop | undefined =
     concept &&
@@ -131,6 +135,7 @@ function ConceptRoute({ concepts, scenes }: AppProps) {
         key={concept.id}
         concept={concept}
         next={next}
+        trackPos={trackPos}
         checkPool={checkPool}
         mapHref={mapHref}
         linkState={linkState}

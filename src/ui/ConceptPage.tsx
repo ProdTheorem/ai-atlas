@@ -6,7 +6,7 @@ import { reviewDue } from '../core/review.ts'
 import type { Concept } from '../core/registry.ts'
 import type { Scene } from '../core/scene.ts'
 import { Comparison, type Step } from './Comparison.tsx'
-import { progressStore } from './progress.ts'
+import { progressStore, useProgress } from './progress.ts'
 import { checkChoices, scoreCheck, type CheckPoolItem } from '../core/check.ts'
 
 /** Minimal lesson rendering: "#" headings and blank-line paragraphs. Real styling waits for M5. */
@@ -140,6 +140,12 @@ const readerNote = (note?: string) => {
 }
 
 /** Where the reader goes after this concept: the next stop on a learning path, if any. */
+const LEVEL_HELP = {
+  intro: 'Intro: what it is and why it matters. Start here.',
+  core: 'Core: the trade-offs and failure modes you meet in real work.',
+  advanced: 'Advanced: internals and measurement.',
+} as const
+export type TrackPos = { title: string; at: number; total: number }
 export type NextStop = { id: string; title: string; path: string; why?: string; label?: string }
 
 export function ConceptPage({
@@ -148,6 +154,7 @@ export function ConceptPage({
   known,
   titles,
   next,
+  trackPos,
   mapHref = '/',
   linkState,
   checkPool,
@@ -158,6 +165,8 @@ export function ConceptPage({
   /** Concept titles by id, so related links read as names. Falls back to the id. */
   titles?: ReadonlyMap<string, string>
   next?: NextStop
+  /** Where this lesson sits in the track it was opened from, if any. */
+  trackPos?: TrackPos
   /** The map URL to return to, with its zoom, pan and filters. */
   mapHref?: string
   /** Router state carried on concept links, so "Back to map" keeps the map view. */
@@ -295,11 +304,23 @@ export function ConceptPage({
           ? `This concept ${rel} it; next stop on the ${next.path} path.`
           : `${rel[0].toUpperCase()}${rel.slice(1)}. Next stop on the ${next.path} path.`
         : `Next stop on the ${next.path} path.`))
+  const predictedRight = useProgress().right.includes(concept.id)
   const finale = (
     <nav aria-label="Next" className="next-step" data-testid="next-step">
       <h2 id="step-next" tabIndex={-1}>
         Next
       </h2>
+      <div className="finish-recap" data-testid="finish-recap">
+        <p>
+          <strong>Remember:</strong> {concept.takeaway}
+        </p>
+        {predictedRight && <p data-testid="finish-predict">You predicted this one right.</p>}
+        {trackPos && (
+          <p data-testid="finish-track">
+            Lesson {trackPos.at} of {trackPos.total} in {trackPos.title}
+          </p>
+        )}
+      </div>
       {next ? (
         <Link className="next-card" to={`/c/${next.id}`} state={linkState}>
           <small>{next.label ?? `Next on this path · ${next.path}`}</small>
@@ -360,7 +381,8 @@ export function ConceptPage({
         <h1>{concept.title}</h1>
         <p className="meta">
           <small>
-            {concept.category} · {concept.level} · reviewed {concept.lastReviewed}
+            {concept.category} · <abbr title={LEVEL_HELP[concept.level]}>{concept.level}</abbr> ·
+            reviewed {concept.lastReviewed}
             {reviewDue(concept.lastReviewed) && (
               <strong data-testid="review-due"> · review due</strong>
             )}

@@ -963,3 +963,10 @@ button.quiet,
   max-width: 100%;
   height: auto;
 }
+
+.finish-recap {
+  margin: 0 0 12px;
+}
+.finish-recap p {
+  margin: 0.25rem 0;
+}
