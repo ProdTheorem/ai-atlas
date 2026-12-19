@@ -112,6 +112,7 @@ it('exactly one prediction choice counts as right', () => {
     page(`/c/${id}`)
     fireEvent.click(screen.getByTestId('continue'))
     fireEvent.click(within(screen.getByTestId('predict')).getAllByRole('radio')[i])
+    fireEvent.click(screen.getByTestId('lock-in'))
     finishRun()
     right.push(loadProgress().right.includes(id))
     cleanup()

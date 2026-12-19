@@ -122,6 +122,7 @@ it('Watch: Skip to end finishes the run, and the picked answer is shown as a bea
   page('/c/swarm-vs-single')
   fireEvent.click(screen.getByTestId('continue')) // hook -> predict
   fireEvent.click(screen.getByLabelText(/^About the same/))
+  fireEvent.click(screen.getByTestId('lock-in'))
   expect(screen.getByTestId('pick-beat').textContent).toContain('Locked in')
   fireEvent.click(screen.getByTestId('skip-end'))
   expect(screen.getByTestId('status').textContent).toBe('Finished')
@@ -146,4 +147,20 @@ it('Check: a wrong pick shows the right answer; a right pick confirms', () => {
   fireEvent.click(buttons[0])
   expect(screen.getByText(/Right\.|Not quite/)).toBeTruthy()
   expect(box.querySelector('.check-choice.right')).toBeTruthy()
+})
+
+it('Predict: a pick only selects until Lock in; Watch ending focuses Continue; header links Sources', () => {
+  page('/c/swarm-vs-single')
+  fireEvent.click(screen.getByTestId('continue')) // hook -> predict
+  const lock = screen.getByTestId('lock-in') as HTMLButtonElement
+  expect(lock.disabled).toBe(true)
+  fireEvent.click(screen.getByLabelText(/^About the same/))
+  expect(lock.disabled).toBe(false)
+  expect(screen.getByTestId('predict').closest('.step')?.hasAttribute('hidden')).toBe(false)
+  fireEvent.click(lock)
+  fireEvent.click(screen.getByTestId('skip-end'))
+  expect(document.activeElement).toBe(screen.getByTestId('continue'))
+  expect(screen.getByTestId('sources-link').textContent).toMatch(
+    /^Sources \(\d+\) · Related \(\d+\)$/,
+  )
 })

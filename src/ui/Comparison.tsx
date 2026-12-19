@@ -119,7 +119,10 @@ export function Comparison({
     if (next.toString() !== params.toString())
       setParams(next, { replace: true, state: routerState }) // keeps the map view for "Back to map"
   }, [seed, knobs]) // eslint-disable-line react-hooks/exhaustive-deps
-  const [guess, setGuess] = useState<string | null>(null)
+  // A pick only selects; Lock in commits it (Enter and Space on a radio never move on by themselves).
+  const [pick, setPick] = useState<string | null>(null)
+  const [locked, setLocked] = useState(false)
+  const guess = locked ? pick : null
   const [exploring, setExploring] = useState(false)
   const latest = useRef({ step, end })
   useEffect(() => {
@@ -130,7 +133,8 @@ export function Comparison({
     setTick(latest.current.step === 'result' ? latest.current.end : -1)
     setPlaying(false)
     setCopied(false)
-    setGuess(null)
+    setPick(null)
+    setLocked(false)
     setNudge(false)
   }, [seed, knobs]) // any change returns to a paused start
   useEffect(() => {
@@ -290,17 +294,28 @@ export function Comparison({
                   type="radio"
                   name="predict"
                   value={c}
-                  checked={guess === c}
+                  checked={pick === c}
                   onChange={() => {
-                    setGuess(c)
+                    setPick(c)
                     setNudge(false)
-                    onStep('watch') // auto-advance: a pick is the answer to this step
                   }}
-                />{' '}
-                {label}
+                />
+                <span>{label}</span>
               </label>
             ))}
           </div>
+          <button
+            type="button"
+            className="primary"
+            data-testid="lock-in"
+            disabled={pick === null}
+            onClick={() => {
+              setLocked(true)
+              onStep('watch')
+            }}
+          >
+            Lock in
+          </button>
         </fieldset>
       </div>
 

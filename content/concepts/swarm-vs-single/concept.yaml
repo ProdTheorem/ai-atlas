@@ -26,11 +26,11 @@ predict:
   prompt: 'Same task, one agent or several. Which lane finishes first?'
   metric: ticks
   choices:
-    - text: 'The single agent: no handoffs, no context copies, no clashes to fix.'
+    - text: 'The single agent: it has nothing to hand over and nobody to clash with.'
       lane: without
     - text: 'The swarm: independent subtasks run at the same time.'
       lane: with
-    - text: 'About the same: it can tie when the knob is low or the failure never happens; use the failure button to see when the lanes split.'
+    - text: 'About the same: with little to split up, or with no clashes, the two can tie.'
       lane: tie
 example: 'Researching five unrelated competitors splits cleanly, so five agents finish much faster than one. Refactoring one tightly coupled module does not: agents clash and spend the gain on merging.'
 check:
