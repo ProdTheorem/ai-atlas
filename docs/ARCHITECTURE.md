@@ -22,7 +22,7 @@ src/ui      React: App routes, Comparison, ConceptPage, Constellation, ModelsGui
 
 ## UI (`src/ui`)
 
-Routes: `/` galaxy and graph (`Constellation`), `/c/:id` concept page, `/models` model guide, `/playground`, `/stars` (star prototypes, pending a pick). `Comparison` plays two lanes with Start/pause/step, predict-then-reveal, knobs, failure presets, results table and metric glossary; seed and knobs sync to the URL query. Reduced motion defaults to step mode.
+Routes: `/` galaxy and graph (`Constellation`), `/c/:id` concept page, `/d/:id` decision card, `/compare` side-by-side compare, `/tracks` and `/tracks/:id` learning tracks, `/models` model guide, `/about`, `/playground`. `Comparison` plays two lanes with Start/pause/step, predict-then-reveal, knobs, failure presets, results table and metric glossary; seed and knobs sync to the URL query. Reduced motion defaults to step mode.
 
 ## Renderer
 
