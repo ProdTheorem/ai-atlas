@@ -128,7 +128,7 @@ export function buildTracks(
 export const PICKER: {
   id: string
   question: string
-  options: { label: string; tracks: string[] }[]
+  options: { label: string; tracks: string[]; only?: boolean }[]
 }[] = [
   {
     id: 'day',
@@ -139,6 +139,8 @@ export const PICKER: {
       { label: 'Testing, QA or keeping things running', tracks: ['eval-reliability-engineer'] },
       { label: 'Security, review or policy', tracks: ['ai-safety-engineer'] },
       { label: 'Platform, infrastructure or budget', tracks: ['model-cost-specialist'] },
+      // `only`: this answer decides on its own, whatever the other questions say.
+      { label: 'New to AI engineering?', tracks: ['first-hour'], only: true },
     ],
   },
   {
@@ -183,6 +185,8 @@ export function recommendTrack(
   order: readonly string[],
 ): string | undefined {
   if (PICKER.some((_, i) => answers[i] === undefined)) return undefined
+  const first = PICKER[0].options[answers[0]!]
+  if (first?.only && order.includes(first.tracks[0])) return first.tracks[0]
   const score = new Map(order.map((id) => [id, 0]))
   PICKER.forEach((q, i) => {
     for (const id of q.options[answers[i]!]?.tracks ?? [])

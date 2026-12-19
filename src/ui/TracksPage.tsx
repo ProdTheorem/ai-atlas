@@ -20,6 +20,7 @@ import {
 import { AREA_COLOURS, areaLabel } from './areas.ts'
 import { prefersReducedMotion } from './motion.ts'
 import { isDone, useProgress } from './progress.ts'
+import { GlossText } from './Term.tsx'
 import './tracks.css'
 
 type Props = { concepts: Map<string, Concept>; goals: Goal[]; tracks: Track[] }
@@ -121,7 +122,9 @@ export function TracksPage({ concepts, goals, tracks }: Props) {
               <p className="track-label">You’ll be able to</p>
               <ul>
                 {t.outcomes.map((o) => (
-                  <li key={o}>{o}</li>
+                  <li key={o}>
+                    <GlossText text={o} />
+                  </li>
                 ))}
               </ul>
               <Areas areas={s.areas} />
@@ -173,7 +176,9 @@ export function TrackPage({
         <Link to="/tracks">Tracks</Link>
       </p>
       <h1>{track.title}</h1>
-      <p className="goal-aim">{track.role}</p>
+      <p className="goal-aim">
+        <GlossText text={track.role} />
+      </p>
       <p className="track-meta">
         {s.lessons} lessons · {s.time}
       </p>
@@ -219,7 +224,9 @@ export function TrackPage({
                           {concepts.get(cid)?.title ?? cid}
                         </Link>
                         {concepts.get(cid) && (
-                          <span className="side-muted">: {concepts.get(cid)!.takeaway}</span>
+                          <span className="side-muted">
+                            : <GlossText text={concepts.get(cid)!.takeaway} />
+                          </span>
                         )}
                       </li>
                     ))}

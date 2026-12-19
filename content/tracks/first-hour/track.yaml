@@ -1,0 +1,16 @@
+id: first-hour
+title: First hour
+order: 6
+role: You are new to AI engineering and want the five ideas everything else builds on.
+outcomes:
+  - Say what "done" means before an agent starts
+  - Tell a real improvement from a lucky run
+  - Hand work to another agent without losing what was decided
+sections:
+  - title: Five ideas to start with
+    novice:
+      - acceptance-criteria
+      - eval-gate-vs-vibes
+      - pass-at-k
+      - context-window-budget
+      - handoff-package
