@@ -72,7 +72,18 @@ export const conceptSchema = z.strictObject({
   /** What to look for in the lanes, shown above them on the Watch step. */
   watchHint: z.string().min(1).optional(),
   example: z.string().min(1).optional(),
-  check: z.strictObject({ question: z.string().min(1), answer: z.string().min(1) }).optional(),
+  check: z
+    .strictObject({
+      question: z.string().min(1),
+      answer: z.string().min(1),
+      // Own wrong choices, each with a one-line why. Used instead of other lessons' answers when present.
+      wrong: z
+        .array(z.strictObject({ text: z.string().min(1), why: z.string().min(1) }))
+        .min(1)
+        .max(3)
+        .optional(),
+    })
+    .optional(),
   /** Optional hint: which model tiers this technique matters most for. */
   models: z
     .strictObject({ tiers: z.array(z.enum(TIERS)).min(1), why: z.string().min(1) })

@@ -70,7 +70,10 @@ function Sections({ text }: { text: string }) {
 /** Check: pick one of a few answers and get feedback; with no distractors, fall back to Show answer. */
 function Check({ concept, pool }: { concept: Concept; pool?: readonly CheckPoolItem[] }) {
   const check = concept.check!
-  const choices = pool ? checkChoices(concept.id, concept.category, check.answer, pool) : []
+  const choices =
+    pool || check.wrong
+      ? checkChoices(concept.id, concept.category, check.answer, pool ?? [], 2, check.wrong)
+      : []
   const [picked, setPicked] = useState<number | null>(null)
   useEffect(() => setPicked(null), [concept.id])
   if (!choices.length)
@@ -98,6 +101,7 @@ function Check({ concept, pool }: { concept: Concept; pool?: readonly CheckPoolI
             >
               {c.text}
             </button>
+            {picked !== null && c.why && <small className="check-why">{c.why}</small>}
           </li>
         ))}
       </ul>

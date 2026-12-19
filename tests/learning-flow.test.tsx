@@ -29,6 +29,14 @@ it('learning fields are optional', () => {
   expect(() => parseConcept({ ...base, check: { question: 'q' } }, 'x')).toThrow(/check.answer/)
 })
 
+it('check.wrong is optional and validated', () => {
+  const ck = { question: 'q', answer: 'a' }
+  expect(
+    parseConcept({ ...base, check: { ...ck, wrong: [{ text: 'w', why: 'y' }] } }, 'x').check?.wrong,
+  ).toHaveLength(1)
+  expect(() => parseConcept({ ...base, check: { ...ck, wrong: [{ text: 'w' }] } }, 'x')).toThrow()
+})
+
 it('prediction is revealed in the results table, with the check answer hidden', () => {
   page('/c/swarm-vs-single')
   expect(screen.getByText('A real case')).toBeTruthy()

@@ -59,6 +59,14 @@ it('Check: choices are stable, contain exactly one right answer; scoring marks i
   const right = ch.findIndex((c) => c.right)
   expect(scoreCheck(ch, right).right).toBe(true)
   expect(scoreCheck(ch, (right + 1) % 3).right).toBe(false)
+  const own = checkChoices('me', 'x', 'mine', pool, 2, [{ text: 'bad', why: 'because' }])
+  expect(own.map((c) => c.text).sort()).toEqual(['bad', 'mine']) // own wrong choices replace the pool
+  expect(
+    scoreCheck(
+      own,
+      own.findIndex((c) => !c.right),
+    ).feedback,
+  ).toContain('because')
   expect(checkChoices('me', 'x', 'mine', [pool[3]])).toEqual([]) // no distractors: caller falls back
 })
 

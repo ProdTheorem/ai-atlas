@@ -40,6 +40,7 @@ function big(rng: Rng, k: K): SimEvent[] {
       actor: 'big',
       target: task,
       caption: d.luck < 0.05 ? `${task} ${WRONG}` : `${task} is correct`,
+      ...(d.luck < 0.05 ? {} : { metrics: { quality: 1 } }),
     })
     t += 2
   })
@@ -87,6 +88,7 @@ function routed(rng: Rng, k: K): SimEvent[] {
       caption: bad
         ? `${task} ${WRONG}${toSmall && d.hard ? ': hard task misjudged' : ''}`
         : `${task} is correct`,
+      ...(bad ? {} : { metrics: { quality: 1 } }),
     })
     t += dur
   })
@@ -128,11 +130,13 @@ export default defineScene({
       { label: 'Show the failure case: lazy router', knob: 'threshold', value: 10 },
       { label: 'Show where it helps: balanced router', knob: 'threshold', value: 5 },
     ],
-    metrics: ['ticks', 'cost'],
+    metrics: ['ticks', 'cost', 'quality'],
+    metricLabels: { quality: 'Correct answers' },
     verdict: (t) => {
       const [a, b] = [wrong(t.big), wrong(t.routed)]
       const [ca, cb] = [t.big.metrics.cost, t.routed.metrics.cost]
-      const note = `Wrong answers: ${a} with one big model, ${b} routed. Cost: ${ca} vs ${cb}.`
+      const [qa, qb] = [t.big.metrics.quality ?? 0, t.routed.metrics.quality ?? 0]
+      const note = `Correct answers: ${qa} with one big model, ${qb} routed (wrong: ${a} vs ${b}). Cost: ${ca} vs ${cb}.`
       if (b >= a + 3)
         return `${note} The router sent hard tasks down the weak path: the savings cost correctness.`
       if (cb >= ca)
