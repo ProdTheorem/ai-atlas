@@ -2,6 +2,7 @@
 // (issue #123): Explore (Map, Areas as a tree with counts, People & repos, Choosing a model), Learn
 // (Tracks, which hold the goal paths) and You (Your progress). Folds away on wide screens; a menu
 // button opens it on narrow ones.
+import { searchConcepts } from './search.ts'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useMatch, useNavigate } from 'react-router-dom'
 import type { Concept } from '../core/registry.ts'
@@ -100,9 +101,7 @@ export function Sidebar({ concepts }: { concepts: Map<string, Concept> }) {
   const doneIn = (cs: Concept[]) => cs.filter((c) => isDone(progress, c.id)).length
 
   const term = q.trim().toLowerCase()
-  const hits = term
-    ? [...concepts.values()].filter((c) => c.title.toLowerCase().includes(term)).slice(0, 8)
-    : []
+  const hits = term ? searchConcepts(concepts.values(), term) : []
   const open = (id: string) => {
     setQ('')
     nav(`/c/${id}`)
