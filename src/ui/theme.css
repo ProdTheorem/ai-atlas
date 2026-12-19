@@ -118,11 +118,54 @@ button:disabled {
   font-size: 13px;
 }
 
-section[aria-label='Comparison scene'] > div[style] > div {
+/* Watch stage (#161, #153): one framed player, lanes side by side when there is room, narration inside each lane, controls docked under. */
+.stage {
+  container-type: inline-size;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 8px 16px 12px;
+  margin: 12px 0 16px;
+  overflow: hidden;
+}
+.stage .lanes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.stage .lane {
+  min-width: 0;
+  padding: 8px 16px 10px;
+}
+.stage .lane + .lane {
+  border-top: 1px solid var(--line);
+}
+@container (min-width: 620px) {
+  .stage .lanes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stage .lane + .lane {
+    border-top: none;
+    border-left: 1px solid var(--line);
+  }
+}
+.stage .lane h3 {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+.stage .lane p {
+  margin: 4px 0;
+  font-size: 13px;
+}
+.stage .narration {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  font-size: 13px;
+  min-height: 2.8em;
+}
+.stage [role='group'][aria-label='Playback'] {
+  margin: 0;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--surface-2);
 }
 section[aria-label='Comparison scene'] h3 {
   color: var(--accent-soft);
