@@ -3,7 +3,8 @@
 // lesson content has to change. Deterministic per lesson, so the order is stable between visits.
 
 export type CheckPoolItem = { id: string; category: string; answer: string }
-export type CheckChoice = { text: string; right: boolean }
+export type CheckChoice = { text: string; right: boolean; why?: string }
+export type OwnWrong = { text: string; why: string }
 
 const hash = (s: string) => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7)
 
@@ -14,7 +15,16 @@ export function checkChoices(
   answer: string,
   pool: readonly CheckPoolItem[],
   wrong = 2,
+  own?: readonly OwnWrong[],
 ): CheckChoice[] {
+  if (own?.length)
+    return [
+      { text: answer, right: true },
+      ...own.map((o) => ({ text: o.text, right: false, why: o.why })),
+    ]
+      .map((c) => ({ c, k: hash(id + c.text) }))
+      .sort((a, b) => a.k - b.k)
+      .map((x) => x.c)
   const seen = new Set([answer])
   const others = pool
     .filter((p) => p.id !== id && !seen.has(p.answer) && seen.add(p.answer))
@@ -34,5 +44,9 @@ export function checkChoices(
 /** Score one pick: whether it was right and the feedback line. */
 export function scoreCheck(choices: readonly CheckChoice[], picked: number) {
   const right = choices[picked]?.right === true
-  return { right, feedback: right ? 'Right.' : 'Not quite. The right answer is highlighted.' }
+  const why = choices[picked]?.why
+  return {
+    right,
+    feedback: right ? 'Right.' : `Not quite. ${why ?? 'The right answer is highlighted.'}`,
+  }
 }
