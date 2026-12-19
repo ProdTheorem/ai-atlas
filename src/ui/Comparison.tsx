@@ -115,7 +115,8 @@ export function Comparison({
   useEffect(() => {
     const next = new URLSearchParams(params)
     next.set('seed', String(seed))
-    for (const [name, v] of Object.entries(knobs)) next.set(name, String(v))
+    for (const [name, v] of Object.entries(k)) next.set(name, String(v))
+    if (step !== 'hook' || params.has('step')) next.set('step', step) // params may lag the step
     if (next.toString() !== params.toString())
       setParams(next, { replace: true, state: routerState }) // keeps the map view for "Back to map"
   }, [seed, knobs]) // eslint-disable-line react-hooks/exhaustive-deps

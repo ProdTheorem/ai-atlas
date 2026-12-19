@@ -14,6 +14,7 @@ import { ProgressPage } from './ProgressPage.tsx'
 import { TrackPage, TracksPage } from './TracksPage.tsx'
 import { entrance, type Origin } from './motion.ts'
 import { site } from './site.ts'
+import { routeTitle, usePageTitle } from './pageTitle.ts'
 import { isDone, useProgress, type Progress } from './progress.ts'
 import { nextUnfinished, trackConcepts, trackForGoal } from '../core/tracks.ts'
 
@@ -65,6 +66,7 @@ function nextOnPath(id: string, concepts: Map<string, Concept>): NextStop | unde
 
 function ConceptRoute({ concepts, scenes }: AppProps) {
   const concept = concepts.get(useParams().id ?? '')
+  usePageTitle(concept?.title ?? 'Concept not found', concept?.hook)
   // The map passes its URL (zoom, pan, filters) in router state; keep it as the reader moves on.
   const state = useLocation().state as { map?: string; from?: Origin; track?: string } | null
   const progress = useProgress()
@@ -140,10 +142,17 @@ function ConceptRoute({ concepts, scenes }: AppProps) {
   )
 }
 
+/** Titles every non-lesson page; lessons title themselves. */
+function RouteTitle() {
+  usePageTitle(routeTitle(useLocation().pathname))
+  return null
+}
+
 export function App({ concepts, scenes }: AppProps) {
   return (
     <div className="shell">
       <Sidebar concepts={concepts} />
+      {!useLocation().pathname.startsWith('/c/') && <RouteTitle />}
       <div className="content">
         <Routes>
           <Route path="/" element={<Home concepts={concepts} />} />

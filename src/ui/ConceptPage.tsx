@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { lessonKey } from './keys.ts'
 import { reviewDue } from '../core/review.ts'
 import type { Concept } from '../core/registry.ts'
@@ -176,7 +176,33 @@ export function ConceptPage({
     ...(concept.check ? (['check'] as const) : []),
   ]
   const order: Step[] = [...steps, 'next']
-  const [step, setStepRaw] = useState<Step>('hook')
+  // The step is mirrored in the URL (?step=result): links open it, and back/forward move between steps.
+  const [params, setParams] = useSearchParams()
+  const { state: routerState } = useLocation()
+  const asked = params.get('step') as Step | null
+  const urlStep: Step = asked && order.includes(asked) ? asked : 'hook'
+  const [step, setStepRaw] = useState<Step>(urlStep)
+  const seenUrl = useRef(urlStep)
+  const seenStep = useRef(step)
+  useEffect(() => {
+    // The URL changed (link, back/forward): follow it.
+    if (urlStep === seenUrl.current) return
+    seenUrl.current = seenStep.current = urlStep
+    setStepRaw(urlStep)
+  }, [urlStep])
+  useEffect(() => {
+    // The reader moved: push a history entry so back returns to the previous step.
+    if (step === seenStep.current) return
+    seenStep.current = seenUrl.current = step
+    setParams(
+      (p) => {
+        const n = new URLSearchParams(p)
+        n.set('step', step)
+        return n
+      },
+      { state: routerState },
+    )
+  }, [step]) // eslint-disable-line react-hooks/exhaustive-deps
   // Which way the reader moved, so the new step slides in from that side.
   const [dir, setDir] = useState<'fwd' | 'back'>('fwd')
   const setStep = useCallback(
@@ -198,7 +224,6 @@ export function ConceptPage({
     if (canContinue) setStep(order[at + 1])
   }, [canContinue, at, setStep]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => setStepRaw('hook'), [concept.id])
   // Done once the reader moves past the last step (Check, when the lesson has one).
   useEffect(() => {
     if (step === 'next') progressStore.finish(concept.id)
