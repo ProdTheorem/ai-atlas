@@ -1,5 +1,6 @@
 title: Start here
 ids:
+  - sampling-temperature
   - swarm-vs-single
   - serial-vs-parallel
   - acceptance-criteria

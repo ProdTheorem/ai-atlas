@@ -36,6 +36,10 @@ export function ProgressPage({
   const areas = groupCounts(p, areaGroups(concepts)).filter((a) => a.total > 0)
   const trackCounts = groupCounts(p, tracks)
   const done = Object.keys(p.done).filter((id) => concepts.has(id)).length
+  // The first track the reader has started but not finished, and its next lesson.
+  const started = trackCounts.find((t) => t.done > 0 && !t.complete)
+  const contId = started?.ids.find((i) => !(i in p.done))
+  const cont = started && contId ? { id: contId, track: started.title } : undefined
   const badges = [
     ...areas.filter((a) => a.complete).map((a) => ({ ...a, kind: 'Area' })),
     ...trackCounts.filter((t) => t.complete).map((t) => ({ ...t, kind: 'Track' })),
@@ -51,6 +55,14 @@ export function ProgressPage({
       <p className="side-muted">
         A lesson counts as done when you finish its Check step. Saved in this browser only.
       </p>
+
+      {cont && (
+        <p>
+          <Link className="button primary" to={`/c/${cont.id}`} data-testid="continue-track">
+            Continue your track: {cont.track} · {concepts.get(cont.id)?.title}
+          </Link>
+        </p>
+      )}
 
       <section aria-labelledby="pp-badges">
         <h2 id="pp-badges">Badges</h2>
