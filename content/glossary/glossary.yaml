@@ -1,0 +1,28 @@
+# Plain one-line definitions for the inline glossary (issue #163). Add a term here and it is
+# underlined wherever it appears in a lesson takeaway or track page. `aliases` are other spellings.
+# Wording for "acceptance criteria" and "quality gate" follows docs/VOCABULARY.md.
+- term: handoff
+  aliases: [handoffs]
+  definition: 'Passing work from one agent or person to the next, with what they need to carry on.'
+- term: eval
+  aliases: [evals]
+  definition: 'A repeatable test that scores how well a model or agent does a task.'
+- term: pass@k
+  definition: 'The chance that at least one of k tries gets a correct answer.'
+- term: orchestration
+  definition: 'Coordinating several agents or steps so they work toward one result.'
+- term: context
+  aliases: [context window]
+  definition: 'Everything the model can see at once while answering: instructions, history and files.'
+- term: acceptance criteria
+  definition: 'Testable conditions that say a task is done right.'
+- term: quality gate
+  definition: 'A check that must pass before anything ships.'
+- term: token
+  aliases: [tokens]
+  definition: 'A small chunk of text, about three-quarters of a word, which is how models count and bill input.'
+- term: prompt caching
+  definition: 'Reusing an already-processed prompt prefix so repeat calls are cheaper and faster.'
+- term: guardrail
+  aliases: [guardrails]
+  definition: 'A rule or check that stops an agent doing something it should not.'

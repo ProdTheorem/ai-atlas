@@ -4,6 +4,7 @@ import { parsePath } from './schema.ts'
 import { buildPractitioners } from './practitioners.ts'
 import { buildGoals } from './goals.ts'
 import { buildTracks } from './tracks.ts'
+import { buildGlossary } from './glossary.ts'
 import { parse as parseYaml } from 'yaml'
 import type { LearningPath } from './graph.ts'
 import type { Scene } from './scene.ts'
@@ -62,3 +63,13 @@ const trackFiles = import.meta.glob<string>('/content/tracks/*/track.yaml', {
   eager: true,
 })
 export const tracks = buildTracks(trackFiles, goals, concepts)
+
+// content/glossary/glossary.yaml: plain one-line definitions for the inline glossary (issue #163).
+const glossaryFiles = import.meta.glob<string>('/content/glossary/glossary.yaml', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+})
+export const glossary = Object.entries(glossaryFiles).flatMap(([file, text]) =>
+  buildGlossary(text, file),
+)

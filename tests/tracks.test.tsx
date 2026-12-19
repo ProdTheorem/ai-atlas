@@ -29,9 +29,10 @@ const TRACKS = [
   'eval-reliability-engineer',
   'ai-safety-engineer',
   'model-cost-specialist',
+  'first-hour',
 ]
 
-it('loads the five tracks in order; every goal and concept id exists and every goal is used', () => {
+it('loads the tracks in order; every goal and concept id exists and every goal is used', () => {
   expect(tracks.map((t) => t.id)).toEqual(TRACKS)
   for (const t of tracks) {
     expect(trackProblems(t, goals, concepts)).toEqual([])

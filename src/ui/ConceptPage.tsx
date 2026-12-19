@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { GlossText } from './Term.tsx'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { lessonKey } from './keys.ts'
 import { reviewDue } from '../core/review.ts'
@@ -273,7 +274,7 @@ export function ConceptPage({
   const explanation = (
     <section aria-label="What the results mean" className="explain">
       <p className="takeaway">
-        <strong>Takeaway:</strong> {concept.takeaway}
+        <strong>Takeaway:</strong> <GlossText text={concept.takeaway} />
       </p>
       <Sections text={explain} />
       {hook && example && (
