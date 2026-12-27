@@ -1,6 +1,6 @@
 // Site-wide owner details, read by the home screen and the About page.
-// TODO(owner): set `author` to your name and add `links` you want public (the repo is private,
-// so only add links you are happy to share). While `author` is null nothing is shown.
+// TODO(owner): set `author` to your name and add `links` you want public (this file
+// is public, so only add links you are happy to share). While `author` is null nothing is shown.
 export interface SiteLink {
   label: string
   href: string

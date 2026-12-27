@@ -44,6 +44,7 @@
     "vitest": "^5.1.2"
   },
   "private": true,
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=22.18"

@@ -1,6 +1,6 @@
 # AI Atlas
 
-A visual field guide to working with AI for practising engineers: trade-offs, failure modes and metrics first, plain takeaways for beginners. Each technique is a concept folder that plays as an animated with-vs-without scene, linked in a galaxy and graph. Private repo `ProdTheorem/ai-atlas`.
+A visual field guide to working with AI for practising engineers: trade-offs, failure modes and metrics first, plain takeaways for beginners. Each technique is a concept folder that plays as an animated with-vs-without scene, linked in a galaxy and graph. Repo `ProdTheorem/ai-atlas`.
 
 ## Working rules
 
@@ -36,7 +36,6 @@ A visual field guide to working with AI for practising engineers: trade-offs, fa
 
 ## Owner rules
 
-- Stop at 50% weekly usage.
 - Look: flat, professional, no glow. Three themes (Refined dark purple = default, Paper atlas, Dusk ink) live as tokens in `src/ui/themes.css`; use `var(--…)`, never a hard-coded colour.
 - Never anything sensitive (secrets, settings, visibility, deploys, deleting data) without asking.
 - `owner-only` issues are for the owner to do.

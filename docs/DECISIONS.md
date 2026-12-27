@@ -16,8 +16,7 @@ One dated line per decision (owner unless noted). Newest last.
 - 2026-12-16: M5 style is a restrained dark-purple "pro" look (flat cards, no glow), replacing the "cute" idea.
 - 2026-12-16: A Start button, not autoplay.
 - 2026-12-17: Merge PRs once CI is green, except for anything sensitive (secrets, settings, visibility, deploys, deleting data); show one preview screenshot after each merge.
-- 2026-12-17: Stop work at 50% weekly usage.
-- 2026-12-17: Deploy (GitHub Pages) comes last; the repo is private, so it is owner-only.
+- 2026-12-17: Deploy (GitHub Pages) comes last and is owner-only.
 - 2026-12-17: Model filters use an optional `models.tiers` hint on concepts plus a "Choosing a model" guide (PR #20).
 - 2026-12-17: Learning flow v2: predict, worked example, check question, fewer visible controls (PR #21).
 - 2026-12-17: Work is tracked in GitHub issues (Idea form, then triage to `ready`); `docs/IDEAS.md` and the CLAUDE.md milestone list are retired.
