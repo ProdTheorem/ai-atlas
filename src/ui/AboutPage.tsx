@@ -102,8 +102,7 @@ export function AboutPage() {
       <h2>Continuous integration</h2>
       <p data-testid="about-ci">
         On every pull request GitHub Actions runs: lint, type-check, build, then the test suite. A
-        change merges only when all four pass. (The repository is private, so there is no public
-        status badge.)
+        change merges only when all four pass.
       </p>
     </main>
   )
